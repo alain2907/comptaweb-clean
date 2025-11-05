@@ -1,0 +1,36 @@
+import { Module } from '@nestjs/common';
+import { TypeOrmModule } from '@nestjs/typeorm';
+import { ConfigModule } from '@nestjs/config';
+import { AppController } from './app.controller';
+import { AppService } from './app.service';
+import { EntreprisesModule } from './entreprises/entreprises.module';
+import { EcrituresModule } from './ecritures/ecritures.module';
+import { ComptesModule } from './comptes/comptes.module';
+import { JournauxModule } from './journaux/journaux.module';
+import { FECModule } from './fec/fec.module';
+import { Journal } from './journaux/journal.entity';
+import { Exercice } from './exercices/exercice.entity';
+
+@Module({
+  imports: [
+    ConfigModule.forRoot({
+      isGlobal: true,
+    }),
+    TypeOrmModule.forRoot({
+      type: 'sqlite',
+      database: process.env.DB_PATH || 'data/comptabilite.sqlite',
+      entities: [__dirname + '/**/*.entity{.ts,.js}'],
+      synchronize: true, // En dev uniquement !
+      logging: false, // Désactivé pour réduire le bruit dans les logs
+    }),
+    TypeOrmModule.forFeature([Journal, Exercice]),
+    EntreprisesModule,
+    EcrituresModule,
+    ComptesModule,
+    JournauxModule,
+    FECModule,
+  ],
+  controllers: [AppController],
+  providers: [AppService],
+})
+export class AppModule {}
