@@ -123,13 +123,32 @@ export class FECService {
         ecrituresMap.get(key)!.push(line);
       }
 
-      // Vérifier que l'exercice existe
-      const exercice = await this.exerciceRepository.findOne({
+      // Détecter l'année depuis les données FEC
+      let yearFromFEC = new Date().getFullYear();
+      if (fecLines.length > 0 && fecLines[0].EcritureDate) {
+        try {
+          const firstDate = this.parseFECDate(fecLines[0].EcritureDate);
+          yearFromFEC = firstDate.getFullYear();
+        } catch (e) {
+          // Utiliser l'année actuelle en cas d'erreur
+        }
+      }
+
+      // Vérifier ou créer l'exercice
+      let exercice = await this.exerciceRepository.findOne({
         where: { id: exerciceId },
       });
 
       if (!exercice) {
-        throw new Error('Exercice introuvable');
+        // Créer l'exercice automatiquement avec l'année détectée
+        exercice = this.exerciceRepository.create({
+          entreprise_id: entrepriseId,
+          annee: yearFromFEC,
+          date_debut: new Date(`${yearFromFEC}-01-01`),
+          date_fin: new Date(`${yearFromFEC}-12-31`),
+          cloture: false,
+        });
+        exercice = await this.exerciceRepository.save(exercice);
       }
 
       // Importer chaque écriture

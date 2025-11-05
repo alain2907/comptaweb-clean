@@ -20,6 +20,7 @@ export class EntreprisesService {
   async findAll(): Promise<Entreprise[]> {
     return await this.entrepriseRepository.find({
       where: { actif: true },
+      relations: ['exercices'],
       order: { raison_sociale: 'ASC' },
     });
   }

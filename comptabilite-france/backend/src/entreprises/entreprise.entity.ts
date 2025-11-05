@@ -4,7 +4,9 @@ import {
   PrimaryGeneratedColumn,
   CreateDateColumn,
   UpdateDateColumn,
+  OneToMany,
 } from 'typeorm';
+import { Exercice } from '../exercices/exercice.entity';
 
 @Entity('entreprises')
 export class Entreprise {
@@ -49,6 +51,9 @@ export class Entreprise {
 
   @Column({ type: 'boolean', default: true })
   actif: boolean;
+
+  @OneToMany(() => Exercice, (exercice) => exercice.entreprise)
+  exercices: Exercice[];
 
   @CreateDateColumn()
   date_creation: Date;

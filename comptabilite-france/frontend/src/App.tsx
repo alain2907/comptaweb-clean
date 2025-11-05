@@ -59,6 +59,8 @@ function App() {
   const [importFile, setImportFile] = useState<File | null>(null);
   const [importResult, setImportResult] = useState<ImportFECResult | null>(null);
   const [importing, setImporting] = useState(false);
+  const [openMenu, setOpenMenu] = useState<string | null>(null);
+  const [editingEntreprise, setEditingEntreprise] = useState<Entreprise | null>(null);
 
   // === DEBUG: flag + store ===
   const [showDebug, setShowDebug] = useState<boolean>(
@@ -144,6 +146,26 @@ function App() {
       window.removeEventListener('unhandledrejection', onRej);
     };
   }, [showDebug]);
+
+  // Auto-effacer les messages de succès après 5 secondes
+  useEffect(() => {
+    if (success) {
+      const timer = setTimeout(() => {
+        setSuccess(null);
+      }, 5000);
+      return () => clearTimeout(timer);
+    }
+  }, [success]);
+
+  // Auto-effacer les messages d'erreur après 5 secondes
+  useEffect(() => {
+    if (error) {
+      const timer = setTimeout(() => {
+        setError(null);
+      }, 5000);
+      return () => clearTimeout(timer);
+    }
+  }, [error]);
 
   useEffect(() => {
     loadEntreprises();
@@ -932,38 +954,150 @@ function App() {
     { id: 'rapports' as Page, label: 'Rapports', icon: '📊' },
   ];
 
+  const topMenus = [
+    {
+      label: 'Fichier',
+      items: [
+        { label: 'Créer une entreprise…', action: () => setCurrentPage('entreprises') },
+        { label: 'Modifier l\'entreprise…', action: () => setCurrentPage('entreprises') },
+        { label: 'Supprimer une entreprise…', action: () => setCurrentPage('entreprises') },
+        { label: '—', action: () => {}, separator: true },
+        { label: 'Créer un dossier de comptabilité…', action: () => alert('Création de dossier à venir') },
+        { label: 'Ouvrir la comptabilité d\'une entreprise…', action: () => setCurrentPage('entreprises') },
+        { label: 'Fermer la comptabilité en cours', action: () => setSelectedEntreprise(null) },
+        { label: 'Vérifier la comptabilité en cours…', action: () => alert('Vérification à venir') },
+        { label: 'Supprimer un dossier de comptabilité…', action: () => alert('Suppression de dossier à venir') },
+        { label: '—', action: () => {}, separator: true },
+        { label: 'Importer…', action: () => setCurrentPage('import-fec') },
+        { label: 'Exporter…', action: () => alert('Export à venir') },
+        { label: '—', action: () => {}, separator: true },
+        { label: 'Gérer les relevés bancaires…', action: () => alert('Gestion des relevés à venir') },
+        { label: 'Intégrer les relevés bancaires…', action: () => alert('Intégration des relevés à venir') },
+        { label: '—', action: () => {}, separator: true },
+        { label: 'Liste des entreprises…', action: () => setCurrentPage('entreprises') },
+        { label: 'Liste des institutions…', action: () => alert('Liste des institutions à venir') },
+        { label: '—', action: () => {}, separator: true },
+        { label: 'Format d\'impression…', action: () => alert('Format d\'impression à venir') },
+        { label: 'Imprimer…', action: () => window.print() },
+      ]
+    },
+    {
+      label: 'Édition',
+      items: [
+        { label: 'Saisie rapide', action: () => setCurrentPage('saisie') },
+        { label: 'Nouvelle écriture', action: () => setCurrentPage('saisie') },
+        { label: 'Modifier écriture', action: () => setCurrentPage('liste') },
+      ]
+    },
+    {
+      label: 'Paramétrage',
+      items: [
+        { label: 'Entreprises', action: () => setCurrentPage('entreprises') },
+        { label: 'Plan comptable', action: () => setCurrentPage('comptes') },
+        { label: 'Journaux', action: () => setCurrentPage('journaux') },
+      ]
+    },
+    {
+      label: 'Écritures',
+      items: [
+        { label: 'Saisie au kilomètre', action: () => setCurrentPage('saisie') },
+        { label: 'Liste des écritures', action: () => setCurrentPage('liste') },
+        { label: 'Rechercher', action: () => setCurrentPage('liste') },
+      ]
+    },
+    {
+      label: 'Comptes',
+      items: [
+        { label: 'Plan comptable', action: () => setCurrentPage('comptes') },
+        { label: 'Consultation compte', action: () => setCurrentPage('comptes') },
+      ]
+    },
+    {
+      label: 'États',
+      items: [
+        { label: 'Balance générale', action: () => setCurrentPage('balances') },
+        { label: 'Grand livre', action: () => setCurrentPage('grands-livres') },
+        { label: 'Journaux', action: () => setCurrentPage('journaux') },
+        { label: 'Rapports', action: () => setCurrentPage('rapports') },
+      ]
+    },
+    {
+      label: 'Modèles',
+      items: [
+        { label: 'Écritures types', action: () => alert('Modèles à venir') },
+        { label: 'Abonnements', action: () => alert('Abonnements à venir') },
+      ]
+    },
+    {
+      label: 'Fenêtre',
+      items: [
+        { label: 'Réorganiser', action: () => {} },
+      ]
+    },
+    {
+      label: 'Aide',
+      items: [
+        { label: 'Documentation', action: () => window.open('https://github.com/alain2907/comptabilite-france', '_blank') },
+        { label: 'À propos', action: () => alert('Comptabilité France v1.0\nGestion comptable française') },
+      ]
+    },
+  ];
+
   return (
     <div className="min-h-screen bg-gray-50">
-      {/* Menu horizontal */}
-      <nav className="bg-blue-900 text-white shadow-lg">
-        <div className="max-w-7xl mx-auto px-4">
-          <div className="flex items-center justify-between h-16">
-            <div className="flex items-center space-x-8">
-              <h1 className="text-xl font-bold">Comptabilité France</h1>
-              <div className="flex space-x-1">
-                {menuItems.map((item) => (
+      {/* Menu horizontal classique */}
+      <nav className="bg-white border-b border-gray-200 shadow-sm">
+        <div className="px-2">
+          <div className="flex items-center h-10">
+            {/* Menus déroulants */}
+            <div className="flex items-center space-x-0">
+              {topMenus.map((menu) => (
+                <div key={menu.label} className="relative">
                   <button
-                    key={item.id}
-                    onClick={() => setCurrentPage(item.id)}
-                    className={`px-4 py-2 rounded transition ${
-                      currentPage === item.id
-                        ? 'bg-blue-700 text-white'
-                        : 'text-blue-100 hover:bg-blue-800'
-                    }`}
+                    onClick={() => setOpenMenu(openMenu === menu.label ? null : menu.label)}
+                    onMouseEnter={() => openMenu && setOpenMenu(menu.label)}
+                    className="px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 focus:bg-gray-100"
                   >
-                    <span className="mr-2">{item.icon}</span>
-                    {item.label}
+                    {menu.label}
                   </button>
-                ))}
-              </div>
+                  {openMenu === menu.label && (
+                    <>
+                      <div
+                        className="fixed inset-0 z-10"
+                        onClick={() => setOpenMenu(null)}
+                      />
+                      <div className="absolute left-0 mt-0 w-56 bg-white border border-gray-200 shadow-lg z-20 py-1">
+                        {menu.items.map((item, idx) => (
+                          item.separator ? (
+                            <div key={idx} className="border-t border-gray-200 my-1" />
+                          ) : (
+                            <button
+                              key={idx}
+                              onClick={() => {
+                                item.action();
+                                setOpenMenu(null);
+                              }}
+                              className="w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-600"
+                            >
+                              {item.label}
+                            </button>
+                          )
+                        ))}
+                      </div>
+                    </>
+                  )}
+                </div>
+              ))}
             </div>
+
+            {/* Sélecteur d'entreprise à droite */}
             {selectedEntreprise && entreprises.length > 0 && (
-              <div className="text-sm">
-                <span className="text-blue-200">Entreprise : </span>
+              <div className="ml-auto flex items-center space-x-2 text-sm">
+                <span className="text-gray-600">Entreprise :</span>
                 <select
                   value={selectedEntreprise}
                   onChange={(e) => setSelectedEntreprise(Number(e.target.value))}
-                  className="bg-blue-800 text-white border-none rounded px-2 py-1"
+                  className="border border-gray-300 rounded px-2 py-1 text-sm"
                 >
                   {entreprises.map((e) => (
                     <option key={e.id} value={e.id}>{e.raison_sociale}</option>
@@ -1553,15 +1687,353 @@ function App() {
           {currentPage === 'entreprises' && (
             <div className="bg-white rounded-lg shadow-lg p-8">
               <h2 className="text-2xl font-bold text-gray-900 mb-6">Gestion des entreprises</h2>
-              <div className="space-y-4">
-                {entreprises.map((e) => (
-                  <div key={e.id} className="p-4 bg-gray-50 rounded border">
-                    <h3 className="font-semibold text-lg">{e.raison_sociale}</h3>
-                    {e.siret && <p className="text-sm text-gray-600">SIRET: {e.siret}</p>}
-                    {e.forme_juridique && <p className="text-sm text-gray-600">{e.forme_juridique}</p>}
+
+              {/* Formulaire création entreprise */}
+              <div className="mb-8 p-6 bg-blue-50 rounded-lg border border-blue-200">
+                <h3 className="font-semibold text-lg mb-4">Créer une nouvelle entreprise</h3>
+                <form onSubmit={async (e) => {
+                  e.preventDefault();
+                  const form = e.target as HTMLFormElement;
+                  const formData = new FormData(form);
+                  try {
+                    // Créer l'entreprise
+                    const newEntreprise = await entreprisesApi.create({
+                      raison_sociale: formData.get('raison_sociale') as string,
+                      siret: formData.get('siret') as string || undefined,
+                      forme_juridique: formData.get('forme_juridique') as string || undefined,
+                      adresse: formData.get('adresse') as string || undefined,
+                      code_postal: formData.get('code_postal') as string || undefined,
+                      ville: formData.get('ville') as string || undefined,
+                    });
+
+                    // Créer l'exercice associé
+                    const dateDebut = formData.get('exercice_date_debut') as string;
+                    const dateFin = formData.get('exercice_date_fin') as string;
+                    const annee = new Date(dateDebut).getFullYear();
+
+                    await fetch('http://localhost:3001/api/exercices', {
+                      method: 'POST',
+                      headers: { 'Content-Type': 'application/json' },
+                      body: JSON.stringify({
+                        entreprise_id: newEntreprise.id,
+                        annee: annee,
+                        date_debut: dateDebut,
+                        date_fin: dateFin,
+                        cloture: false,
+                      }),
+                    });
+
+                    setEntreprises([...entreprises, newEntreprise]);
+                    setSelectedEntreprise(newEntreprise.id);
+                    setSuccess('Entreprise et exercice créés avec succès !');
+                    form.reset();
+                  } catch (err) {
+                    setError('Erreur lors de la création de l\'entreprise');
+                  }
+                }} className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                      Raison sociale <span className="text-red-500">*</span>
+                    </label>
+                    <input
+                      type="text"
+                      name="raison_sociale"
+                      required
+                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                    />
                   </div>
-                ))}
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">SIRET</label>
+                    <input
+                      type="text"
+                      name="siret"
+                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">Forme juridique</label>
+                    <select
+                      name="forme_juridique"
+                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                    >
+                      <option value="">Sélectionner...</option>
+                      <option value="SARL">SARL</option>
+                      <option value="SAS">SAS</option>
+                      <option value="SASU">SASU</option>
+                      <option value="EURL">EURL</option>
+                      <option value="SA">SA</option>
+                      <option value="SNC">SNC</option>
+                      <option value="EI">Entreprise Individuelle</option>
+                      <option value="MICRO">Micro-entreprise</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">Adresse</label>
+                    <input
+                      type="text"
+                      name="adresse"
+                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">Code postal</label>
+                    <input
+                      type="text"
+                      name="code_postal"
+                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">Ville</label>
+                    <input
+                      type="text"
+                      name="ville"
+                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                      Date de début exercice <span className="text-red-500">*</span>
+                    </label>
+                    <input
+                      type="date"
+                      name="exercice_date_debut"
+                      required
+                      defaultValue={`${new Date().getFullYear()}-01-01`}
+                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                      Date de fin exercice <span className="text-red-500">*</span>
+                    </label>
+                    <input
+                      type="date"
+                      name="exercice_date_fin"
+                      required
+                      defaultValue={`${new Date().getFullYear()}-12-31`}
+                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                    />
+                  </div>
+                  <div className="md:col-span-2">
+                    <button
+                      type="submit"
+                      className="w-full py-2 px-4 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium"
+                    >
+                      Créer l'entreprise
+                    </button>
+                  </div>
+                </form>
               </div>
+
+              {/* Liste des entreprises */}
+              <div>
+                <h3 className="font-semibold text-lg mb-4">Entreprises existantes</h3>
+                {entreprises.length === 0 ? (
+                  <p className="text-gray-500">Aucune entreprise créée pour le moment</p>
+                ) : (
+                  <div className="space-y-4">
+                    {entreprises.map((e) => (
+                      <div
+                        key={e.id}
+                        className={`p-4 rounded border transition ${
+                          selectedEntreprise === e.id
+                            ? 'bg-blue-50 border-blue-400 border-2'
+                            : 'bg-gray-50 border-gray-300 hover:border-gray-400'
+                        }`}
+                      >
+                        <div className="flex items-center justify-between">
+                          <div className="flex-1 cursor-pointer" onClick={() => setSelectedEntreprise(e.id)}>
+                            <h3 className="font-semibold text-lg">{e.raison_sociale}</h3>
+                            {e.siret && <p className="text-sm text-gray-600">SIRET: {e.siret}</p>}
+                            {e.forme_juridique && <p className="text-sm text-gray-600">{e.forme_juridique}</p>}
+                            {e.adresse && <p className="text-sm text-gray-600">{e.adresse}</p>}
+                            {(e.code_postal || e.ville) && (
+                              <p className="text-sm text-gray-600">{e.code_postal} {e.ville}</p>
+                            )}
+                            {e.exercices && e.exercices.length > 0 && (
+                              <div className="mt-2 pt-2 border-t border-gray-200">
+                                <p className="text-xs font-medium text-gray-700 mb-1">Exercices comptables :</p>
+                                {e.exercices.map((ex: any) => (
+                                  <p key={ex.id} className="text-xs text-gray-600">
+                                    📅 {ex.annee} : {new Date(ex.date_debut).toLocaleDateString('fr-FR')} → {new Date(ex.date_fin).toLocaleDateString('fr-FR')}
+                                    {ex.cloture && <span className="ml-2 text-red-600 font-medium">(Clôturé)</span>}
+                                  </p>
+                                ))}
+                              </div>
+                            )}
+                          </div>
+                          <div className="flex items-center space-x-2">
+                            {selectedEntreprise === e.id ? (
+                              <span className="px-3 py-1 bg-blue-600 text-white text-sm rounded-full">
+                                Active
+                              </span>
+                            ) : (
+                              <button
+                                onClick={async (ev) => {
+                                  ev.stopPropagation();
+                                  setSelectedEntreprise(e.id);
+
+                                  // Charger les exercices de l'entreprise
+                                  if (e.exercices && e.exercices.length > 0) {
+                                    // Sélectionner le premier exercice non clôturé ou le premier exercice
+                                    const exerciceOuvert = e.exercices.find((ex: any) => !ex.cloture) || e.exercices[0];
+                                    setSelectedExercice(exerciceOuvert.id);
+                                  }
+
+                                  setCurrentPage('dashboard');
+                                }}
+                                className="px-4 py-2 bg-green-600 text-white text-sm rounded hover:bg-green-700 font-medium"
+                              >
+                                📂 Ouvrir
+                              </button>
+                            )}
+                            <button
+                              onClick={(ev) => {
+                                ev.stopPropagation();
+                                setEditingEntreprise(e);
+                              }}
+                              className="px-3 py-1 bg-yellow-500 text-white text-sm rounded hover:bg-yellow-600"
+                            >
+                              ✏️ Modifier
+                            </button>
+                            <button
+                              onClick={(ev) => {
+                                ev.stopPropagation();
+                                if (confirm(`Êtes-vous sûr de vouloir supprimer "${e.raison_sociale}" ?`)) {
+                                  entreprisesApi.delete(e.id)
+                                    .then(() => {
+                                      setEntreprises(entreprises.filter(ent => ent.id !== e.id));
+                                      if (selectedEntreprise === e.id) setSelectedEntreprise(null);
+                                      setSuccess('Entreprise supprimée avec succès');
+                                    })
+                                    .catch(() => setError('Erreur lors de la suppression'));
+                                }
+                              }}
+                              className="px-3 py-1 bg-red-500 text-white text-sm rounded hover:bg-red-600"
+                            >
+                              🗑️ Supprimer
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              {/* Modal de modification entreprise */}
+              {editingEntreprise && (
+                <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+                  <div className="bg-white rounded-lg shadow-xl p-8 max-w-2xl w-full mx-4 max-h-[90vh] overflow-y-auto">
+                    <h3 className="text-xl font-bold mb-4">Modifier l'entreprise</h3>
+                    <form onSubmit={async (e) => {
+                      e.preventDefault();
+                      const form = e.target as HTMLFormElement;
+                      const formData = new FormData(form);
+                      try {
+                        const updated = await entreprisesApi.update(editingEntreprise.id, {
+                          raison_sociale: formData.get('raison_sociale') as string,
+                          siret: formData.get('siret') as string || undefined,
+                          forme_juridique: formData.get('forme_juridique') as string || undefined,
+                          adresse: formData.get('adresse') as string || undefined,
+                          code_postal: formData.get('code_postal') as string || undefined,
+                          ville: formData.get('ville') as string || undefined,
+                        });
+                        setEntreprises(entreprises.map(ent =>
+                          ent.id === editingEntreprise.id ? { ...ent, ...updated } : ent
+                        ));
+                        setEditingEntreprise(null);
+                        setSuccess('Entreprise modifiée avec succès');
+                      } catch (err) {
+                        setError('Erreur lors de la modification de l\'entreprise');
+                      }
+                    }} className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      <div>
+                        <label className="block text-sm font-medium text-gray-700 mb-1">
+                          Raison sociale <span className="text-red-500">*</span>
+                        </label>
+                        <input
+                          type="text"
+                          name="raison_sociale"
+                          defaultValue={editingEntreprise.raison_sociale}
+                          required
+                          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-sm font-medium text-gray-700 mb-1">SIRET</label>
+                        <input
+                          type="text"
+                          name="siret"
+                          defaultValue={editingEntreprise.siret || ''}
+                          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-sm font-medium text-gray-700 mb-1">Forme juridique</label>
+                        <select
+                          name="forme_juridique"
+                          defaultValue={editingEntreprise.forme_juridique || ''}
+                          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        >
+                          <option value="">Sélectionner...</option>
+                          <option value="SARL">SARL</option>
+                          <option value="SAS">SAS</option>
+                          <option value="SASU">SASU</option>
+                          <option value="EURL">EURL</option>
+                          <option value="SA">SA</option>
+                          <option value="SNC">SNC</option>
+                          <option value="EI">Entreprise Individuelle</option>
+                          <option value="MICRO">Micro-entreprise</option>
+                        </select>
+                      </div>
+                      <div>
+                        <label className="block text-sm font-medium text-gray-700 mb-1">Adresse</label>
+                        <input
+                          type="text"
+                          name="adresse"
+                          defaultValue={editingEntreprise.adresse || ''}
+                          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-sm font-medium text-gray-700 mb-1">Code postal</label>
+                        <input
+                          type="text"
+                          name="code_postal"
+                          defaultValue={editingEntreprise.code_postal || ''}
+                          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-sm font-medium text-gray-700 mb-1">Ville</label>
+                        <input
+                          type="text"
+                          name="ville"
+                          defaultValue={editingEntreprise.ville || ''}
+                          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        />
+                      </div>
+                      <div className="md:col-span-2 flex space-x-3">
+                        <button
+                          type="submit"
+                          className="flex-1 py-2 px-4 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium"
+                        >
+                          Enregistrer les modifications
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setEditingEntreprise(null)}
+                          className="flex-1 py-2 px-4 bg-gray-300 text-gray-700 rounded-lg hover:bg-gray-400 font-medium"
+                        >
+                          Annuler
+                        </button>
+                      </div>
+                    </form>
+                  </div>
+                </div>
+              )}
             </div>
           )}
 
