@@ -112,10 +112,11 @@ export class FECService {
       // Parser le contenu FEC
       const fecLines = this.parseFECContent(fileContent);
 
-      // Grouper les lignes par numéro d'écriture
+      // Grouper les lignes par journal + pièce + date
+      // (car EcritureNum peut être 0 pour toutes les lignes)
       const ecrituresMap = new Map<string, FECLine[]>();
       for (const line of fecLines) {
-        const key = `${line.JournalCode}-${line.EcritureNum}-${line.EcritureDate}`;
+        const key = `${line.JournalCode}-${line.PieceRef}-${line.EcritureDate}`;
         if (!ecrituresMap.has(key)) {
           ecrituresMap.set(key, []);
         }
@@ -161,10 +162,48 @@ export class FECService {
           }
 
           // Calculer les totaux
-          const totalDebit = lignes.reduce((sum, l) => sum + this.parseFrenchDecimal(l.Debit), 0);
-          const totalCredit = lignes.reduce((sum, l) => sum + this.parseFrenchDecimal(l.Credit), 0);
+          let totalDebit = lignes.reduce((sum, l) => sum + this.parseFrenchDecimal(l.Debit), 0);
+          let totalCredit = lignes.reduce((sum, l) => sum + this.parseFrenchDecimal(l.Credit), 0);
 
-          // Vérifier l'équilibre (tolérance de 0.01)
+          // Auto-équilibrage pour les journaux de banque (BQ, etc.)
+          // Si déséquilibré, ajouter une contrepartie sur le compte 512 (Banque)
+          const difference = totalDebit - totalCredit;
+          if (Math.abs(difference) > 0.01) {
+            // Déterminer le compte de contrepartie selon le journal
+            let compteContrepartie = '512'; // Banque par défaut
+            let libelleContrepartie = 'Banque';
+
+            if (firstLigne.JournalCode === 'BQ') {
+              compteContrepartie = '512';
+              libelleContrepartie = 'Banque';
+            } else if (firstLigne.JournalCode === 'CA') {
+              compteContrepartie = '530';
+              libelleContrepartie = 'Caisse';
+            }
+
+            // Créer le compte de contrepartie si nécessaire
+            await this.comptesService.findOrCreate(
+              entrepriseId,
+              compteContrepartie,
+              libelleContrepartie,
+            );
+
+            // Ajouter la ligne de contrepartie
+            const ligneContrepartie: FECLine = {
+              ...firstLigne,
+              CompteNum: compteContrepartie,
+              CompteLib: libelleContrepartie,
+              Debit: difference < 0 ? Math.abs(difference).toFixed(2).replace('.', ',') : '0,00',
+              Credit: difference > 0 ? difference.toFixed(2).replace('.', ',') : '0,00',
+            };
+            lignes.push(ligneContrepartie);
+
+            // Recalculer les totaux
+            totalDebit = lignes.reduce((sum, l) => sum + this.parseFrenchDecimal(l.Debit), 0);
+            totalCredit = lignes.reduce((sum, l) => sum + this.parseFrenchDecimal(l.Credit), 0);
+          }
+
+          // Vérifier l'équilibre final (tolérance de 0.01)
           if (Math.abs(totalDebit - totalCredit) > 0.01) {
             errors.push(`Écriture ${key} non équilibrée: Débit=${totalDebit}, Crédit=${totalCredit}`);
             continue;

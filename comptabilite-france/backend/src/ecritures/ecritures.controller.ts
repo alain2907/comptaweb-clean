@@ -47,4 +47,16 @@ export class EcrituresController {
     await this.ecrituresService.delete(id);
     return { message: 'Écriture supprimée' };
   }
+
+  @Delete()
+  async deleteAll(
+    @Query('entreprise_id', ParseIntPipe) entrepriseId: number,
+    @Query('exercice_id') exerciceId?: string,
+  ) {
+    const deleted = await this.ecrituresService.deleteAll(
+      entrepriseId,
+      exerciceId ? parseInt(exerciceId) : undefined,
+    );
+    return { message: `${deleted} écriture(s) supprimée(s)`, deleted };
+  }
 }

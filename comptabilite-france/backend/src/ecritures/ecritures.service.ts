@@ -129,8 +129,8 @@ export class EcrituresService {
     // Mettre à jour l'écriture
     ecriture.journal_id = data.journal_id;
     ecriture.exercice_id = data.exercice_id;
-    ecriture.date_ecriture = data.date_ecriture;
-    ecriture.numero_piece = data.numero_piece;
+    ecriture.date_ecriture = typeof data.date_ecriture === 'string' ? new Date(data.date_ecriture) : data.date_ecriture;
+    ecriture.numero_piece = data.numero_piece || '';
     ecriture.libelle = data.libelle;
     ecriture.lignes = data.lignes.map(ligne =>
       this.ligneRepository.create({
@@ -146,5 +146,43 @@ export class EcrituresService {
 
   async delete(id: number): Promise<void> {
     await this.ecritureRepository.delete(id);
+  }
+
+  async deleteAll(entrepriseId: number, exerciceId?: number): Promise<number> {
+    // D'abord, récupérer les IDs des écritures à supprimer
+    const query = this.ecritureRepository
+      .createQueryBuilder('ecriture')
+      .leftJoin('ecriture.journal', 'journal')
+      .select('ecriture.id')
+      .where('journal.entreprise_id = :entrepriseId', { entrepriseId });
+
+    if (exerciceId) {
+      query.andWhere('ecriture.exercice_id = :exerciceId', { exerciceId });
+    }
+
+    const ecrituresASupprimer = await query.getMany();
+    const ids = ecrituresASupprimer.map(e => e.id);
+
+    if (ids.length === 0) {
+      return 0;
+    }
+
+    // Supprimer d'abord les lignes d'écritures (clé étrangère)
+    await this.ligneRepository
+      .createQueryBuilder()
+      .delete()
+      .from(LigneEcriture)
+      .where('ecriture_id IN (:...ids)', { ids })
+      .execute();
+
+    // Puis supprimer les écritures
+    const result = await this.ecritureRepository
+      .createQueryBuilder()
+      .delete()
+      .from(Ecriture)
+      .whereInIds(ids)
+      .execute();
+
+    return result.affected || 0;
   }
 }

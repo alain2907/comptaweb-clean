@@ -50,4 +50,13 @@ export const ecrituresApi = {
   async delete(id: number): Promise<void> {
     await axios.delete(`${API_URL}/ecritures/${id}`);
   },
+
+  async deleteAll(entrepriseId: number, exerciceId?: number): Promise<{ deleted: number; message: string }> {
+    const params = new URLSearchParams({ entreprise_id: entrepriseId.toString() });
+    if (exerciceId) {
+      params.append('exercice_id', exerciceId.toString());
+    }
+    const response = await axios.delete(`${API_URL}/ecritures?${params}`);
+    return response.data;
+  },
 };

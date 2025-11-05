@@ -1455,7 +1455,28 @@ function App() {
           {/* PAGE LISTE */}
           {currentPage === 'liste' && (
             <div className="bg-white rounded-lg shadow-lg p-8">
-              <h2 className="text-2xl font-bold text-gray-900 mb-6">Liste des écritures</h2>
+              <div className="flex justify-between items-center mb-6">
+                <h2 className="text-2xl font-bold text-gray-900">Liste des écritures</h2>
+                {ecritures.length > 0 && (
+                  <button
+                    onClick={async () => {
+                      if (confirm(`Voulez-vous vraiment supprimer TOUTES les ${ecritures.length} écritures ? Cette action est irréversible.`)) {
+                        try {
+                          const result = await ecrituresApi.deleteAll(selectedEntreprise!, formData.exercice_id);
+                          await loadEcritures();
+                          setSuccess(result.message);
+                          setTimeout(() => setSuccess(null), 3000);
+                        } catch (err: any) {
+                          setError(err?.response?.data?.message || 'Erreur lors de la suppression');
+                        }
+                      }
+                    }}
+                    className="px-4 py-2 bg-red-600 text-white rounded hover:bg-red-700 transition-colors text-sm font-medium"
+                  >
+                    🗑️ Supprimer tout ({ecritures.length})
+                  </button>
+                )}
+              </div>
               {ecritures.length > 0 ? (
                 <div className="space-y-3">
                   {ecritures.map((e) => (
