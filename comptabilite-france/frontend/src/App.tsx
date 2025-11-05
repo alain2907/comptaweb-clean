@@ -5,13 +5,17 @@ import { comptesApi, type Compte } from './api/comptes';
 import { journauxApi, type Journal } from './api/journaux';
 import { fecApi, type ImportFECResult } from './api/fec';
 import { searchCompte, getLibelleCompte } from './data/planComptable';
+import { Landing } from './app/page';
+import { Dashboard } from './app/dashboard/page';
+import { Entreprises } from './app/entreprises/page';
 
-type Page = 'saisie' | 'liste' | 'entreprises' | 'rapports' | 'comptes' | 'journaux' | 'balances' | 'grands-livres' | 'import-fec';
+type Page = 'landing' | 'saisie' | 'liste' | 'entreprises' | 'rapports' | 'comptes' | 'journaux' | 'balances' | 'grands-livres' | 'import-fec' | 'dashboard';
 
 function App() {
-  const [currentPage, setCurrentPage] = useState<Page>('saisie');
+  const [currentPage, setCurrentPage] = useState<Page>('landing');
   const [entreprises, setEntreprises] = useState<Entreprise[]>([]);
   const [selectedEntreprise, setSelectedEntreprise] = useState<number | null>(null);
+  const [selectedExercice, setSelectedExercice] = useState<number | null>(null);
   const [ecritures, setEcritures] = useState<Ecriture[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -179,6 +183,13 @@ function App() {
     }
   }, [selectedEntreprise]);
 
+  // Recharger les entreprises quand on arrive sur le dashboard pour avoir les exercices
+  useEffect(() => {
+    if (currentPage === 'dashboard') {
+      loadEntreprises();
+    }
+  }, [currentPage]);
+
   useEffect(() => {
     if (ecritures.length > 0) {
       const lastPiece = ecritures[0]?.numero_piece;
@@ -240,9 +251,8 @@ function App() {
     try {
       const data = await entreprisesApi.getAll();
       setEntreprises(data);
-      if (data.length > 0) {
-        setSelectedEntreprise(data[0].id!);
-      }
+      // Ne plus sélectionner automatiquement la première entreprise
+      // L'utilisateur doit cliquer sur "Ouvrir" pour sélectionner une entreprise
     } catch (err) {
       console.error('Erreur:', err);
     }
@@ -1124,6 +1134,222 @@ function App() {
             </div>
           )}
 
+          {/* PAGE LANDING */}
+          {currentPage === 'landing' && (
+            <Landing
+              entreprises={entreprises}
+              setCurrentPage={setCurrentPage}
+            />
+          )}
+
+          {/* PAGE DASHBOARD */}
+          {currentPage === 'dashboard' && (
+            <div className="bg-white rounded-lg shadow-lg p-8">
+              {selectedEntreprise && selectedExercice ? (
+                <>
+                  {/* En-tête avec infos entreprise */}
+                  <div className="mb-8 p-6 bg-blue-50 rounded-lg border border-blue-200">
+                    <div className="flex justify-between items-start">
+                      <div>
+                        <h2 className="text-3xl font-bold text-gray-900 mb-2">
+                          {entreprises.find(e => e.id === selectedEntreprise)?.raison_sociale}
+                        </h2>
+                        <div className="text-sm text-gray-600 space-y-1">
+                          {entreprises.find(e => e.id === selectedEntreprise)?.siret && (
+                            <p>SIRET: {entreprises.find(e => e.id === selectedEntreprise)?.siret}</p>
+                          )}
+                          {entreprises.find(e => e.id === selectedEntreprise)?.forme_juridique && (
+                            <p>Forme juridique: {entreprises.find(e => e.id === selectedEntreprise)?.forme_juridique}</p>
+                          )}
+                        </div>
+                      </div>
+                      <div className="text-right">
+                        <h3 className="text-xl font-semibold text-blue-900">
+                          Exercice {(() => {
+                            const ent = entreprises.find(e => e.id === selectedEntreprise);
+                            const ex = ent?.exercices?.find((e: any) => e.id === selectedExercice);
+                            return ex?.annee || '';
+                          })()}
+                        </h3>
+                        <p className="text-sm text-gray-600 mt-1">
+                          {(() => {
+                            const ent = entreprises.find(e => e.id === selectedEntreprise);
+                            const ex = ent?.exercices?.find((e: any) => e.id === selectedExercice);
+                            if (!ex) return '';
+                            return `${new Date(ex.date_debut).toLocaleDateString('fr-FR')} → ${new Date(ex.date_fin).toLocaleDateString('fr-FR')}`;
+                          })()}
+                        </p>
+                        {(() => {
+                          const ent = entreprises.find(e => e.id === selectedEntreprise);
+                          const ex = ent?.exercices?.find((e: any) => e.id === selectedExercice);
+                          return ex?.cloture && (
+                            <span className="inline-block mt-2 px-3 py-1 bg-red-100 text-red-700 text-xs font-medium rounded-full">
+                              Exercice clôturé
+                            </span>
+                          );
+                        })()}
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Cartes de statistiques */}
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                    <div className="p-6 bg-gradient-to-br from-green-50 to-green-100 rounded-lg border border-green-200">
+                      <h3 className="text-sm font-medium text-green-800 mb-2">Produits d'exploitation</h3>
+                      <p className="text-3xl font-bold text-green-900">—</p>
+                      <p className="text-xs text-green-600 mt-1">Comptes 70-74</p>
+                    </div>
+                    <div className="p-6 bg-gradient-to-br from-red-50 to-red-100 rounded-lg border border-red-200">
+                      <h3 className="text-sm font-medium text-red-800 mb-2">Charges d'exploitation</h3>
+                      <p className="text-3xl font-bold text-red-900">—</p>
+                      <p className="text-xs text-red-600 mt-1">Comptes 60-64</p>
+                    </div>
+                    <div className="p-6 bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg border border-blue-200">
+                      <h3 className="text-sm font-medium text-blue-800 mb-2">Résultat d'exploitation</h3>
+                      <p className="text-3xl font-bold text-blue-900">—</p>
+                      <p className="text-xs text-blue-600 mt-1">Produits - Charges</p>
+                    </div>
+                  </div>
+
+                  {/* Soldes intermédiaires de gestion */}
+                  <div className="mb-8">
+                    <h3 className="text-xl font-semibold mb-4">Soldes Intermédiaires de Gestion (SIG)</h3>
+                    <div className="overflow-x-auto">
+                      <table className="min-w-full bg-white border border-gray-200">
+                        <thead className="bg-gray-50">
+                          <tr>
+                            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider border-b">
+                              Indicateur
+                            </th>
+                            <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider border-b">
+                              Montant (€)
+                            </th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-gray-200">
+                          <tr className="hover:bg-gray-50">
+                            <td className="px-6 py-4 text-sm text-gray-900">Ventes de marchandises</td>
+                            <td className="px-6 py-4 text-sm text-right text-gray-900 font-mono">—</td>
+                          </tr>
+                          <tr className="hover:bg-gray-50">
+                            <td className="px-6 py-4 text-sm text-gray-900">- Coût d'achat des marchandises vendues</td>
+                            <td className="px-6 py-4 text-sm text-right text-gray-900 font-mono">—</td>
+                          </tr>
+                          <tr className="bg-blue-50 font-semibold">
+                            <td className="px-6 py-4 text-sm text-blue-900">= Marge commerciale</td>
+                            <td className="px-6 py-4 text-sm text-right text-blue-900 font-mono">—</td>
+                          </tr>
+                          <tr className="hover:bg-gray-50">
+                            <td className="px-6 py-4 text-sm text-gray-900">Production vendue</td>
+                            <td className="px-6 py-4 text-sm text-right text-gray-900 font-mono">—</td>
+                          </tr>
+                          <tr className="hover:bg-gray-50">
+                            <td className="px-6 py-4 text-sm text-gray-900">+ Production stockée</td>
+                            <td className="px-6 py-4 text-sm text-right text-gray-900 font-mono">—</td>
+                          </tr>
+                          <tr className="hover:bg-gray-50">
+                            <td className="px-6 py-4 text-sm text-gray-900">+ Production immobilisée</td>
+                            <td className="px-6 py-4 text-sm text-right text-gray-900 font-mono">—</td>
+                          </tr>
+                          <tr className="bg-blue-50 font-semibold">
+                            <td className="px-6 py-4 text-sm text-blue-900">= Production de l'exercice</td>
+                            <td className="px-6 py-4 text-sm text-right text-blue-900 font-mono">—</td>
+                          </tr>
+                          <tr className="hover:bg-gray-50">
+                            <td className="px-6 py-4 text-sm text-gray-900">- Consommations de l'exercice</td>
+                            <td className="px-6 py-4 text-sm text-right text-gray-900 font-mono">—</td>
+                          </tr>
+                          <tr className="bg-green-50 font-semibold">
+                            <td className="px-6 py-4 text-sm text-green-900">= Valeur ajoutée</td>
+                            <td className="px-6 py-4 text-sm text-right text-green-900 font-mono">—</td>
+                          </tr>
+                          <tr className="hover:bg-gray-50">
+                            <td className="px-6 py-4 text-sm text-gray-900">- Charges de personnel</td>
+                            <td className="px-6 py-4 text-sm text-right text-gray-900 font-mono">—</td>
+                          </tr>
+                          <tr className="bg-blue-50 font-semibold">
+                            <td className="px-6 py-4 text-sm text-blue-900">= Excédent brut d'exploitation (EBE)</td>
+                            <td className="px-6 py-4 text-sm text-right text-blue-900 font-mono">—</td>
+                          </tr>
+                          <tr className="hover:bg-gray-50">
+                            <td className="px-6 py-4 text-sm text-gray-900">± Autres produits et charges</td>
+                            <td className="px-6 py-4 text-sm text-right text-gray-900 font-mono">—</td>
+                          </tr>
+                          <tr className="hover:bg-gray-50">
+                            <td className="px-6 py-4 text-sm text-gray-900">- Dotations aux amortissements</td>
+                            <td className="px-6 py-4 text-sm text-right text-gray-900 font-mono">—</td>
+                          </tr>
+                          <tr className="bg-green-50 font-bold">
+                            <td className="px-6 py-4 text-sm text-green-900">= Résultat d'exploitation</td>
+                            <td className="px-6 py-4 text-sm text-right text-green-900 font-mono">—</td>
+                          </tr>
+                          <tr className="hover:bg-gray-50">
+                            <td className="px-6 py-4 text-sm text-gray-900">± Résultat financier</td>
+                            <td className="px-6 py-4 text-sm text-right text-gray-900 font-mono">—</td>
+                          </tr>
+                          <tr className="bg-blue-50 font-semibold">
+                            <td className="px-6 py-4 text-sm text-blue-900">= Résultat courant avant impôts</td>
+                            <td className="px-6 py-4 text-sm text-right text-blue-900 font-mono">—</td>
+                          </tr>
+                          <tr className="hover:bg-gray-50">
+                            <td className="px-6 py-4 text-sm text-gray-900">± Résultat exceptionnel</td>
+                            <td className="px-6 py-4 text-sm text-right text-gray-900 font-mono">—</td>
+                          </tr>
+                          <tr className="hover:bg-gray-50">
+                            <td className="px-6 py-4 text-sm text-gray-900">- Impôts sur les bénéfices</td>
+                            <td className="px-6 py-4 text-sm text-right text-gray-900 font-mono">—</td>
+                          </tr>
+                          <tr className="bg-gradient-to-r from-green-100 to-green-50 font-bold text-lg">
+                            <td className="px-6 py-4 text-green-900">= Résultat net</td>
+                            <td className="px-6 py-4 text-right text-green-900 font-mono">—</td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+
+                  {/* Boutons d'actions rapides */}
+                  <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                    <button
+                      onClick={() => setCurrentPage('saisie')}
+                      className="p-4 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium transition"
+                    >
+                      ✏️ Nouvelle saisie
+                    </button>
+                    <button
+                      onClick={() => setCurrentPage('liste')}
+                      className="p-4 bg-gray-600 text-white rounded-lg hover:bg-gray-700 font-medium transition"
+                    >
+                      📋 Liste écritures
+                    </button>
+                    <button
+                      onClick={() => setCurrentPage('balances')}
+                      className="p-4 bg-green-600 text-white rounded-lg hover:bg-green-700 font-medium transition"
+                    >
+                      ⚖️ Balance
+                    </button>
+                    <button
+                      onClick={() => setCurrentPage('grands-livres')}
+                      className="p-4 bg-purple-600 text-white rounded-lg hover:bg-purple-700 font-medium transition"
+                    >
+                      📖 Grand livre
+                    </button>
+                  </div>
+                </>
+              ) : (
+                <div className="text-center py-12">
+                  <p className="text-gray-500 mb-4">Aucune entreprise ou exercice sélectionné</p>
+                  <button
+                    onClick={() => setCurrentPage('entreprises')}
+                    className="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium"
+                  >
+                    Sélectionner une entreprise
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
+
           {/* PAGE SAISIE RAPIDE */}
           {currentPage === 'saisie' && (
             <div className="bg-white rounded-lg shadow-lg p-8">
@@ -1864,30 +2090,53 @@ function App() {
                             )}
                           </div>
                           <div className="flex items-center space-x-2">
-                            {selectedEntreprise === e.id ? (
+                            {selectedEntreprise === e.id && (
                               <span className="px-3 py-1 bg-blue-600 text-white text-sm rounded-full">
                                 Active
                               </span>
-                            ) : (
-                              <button
-                                onClick={async (ev) => {
-                                  ev.stopPropagation();
-                                  setSelectedEntreprise(e.id);
+                            )}
+                            <button
+                              onClick={async (ev) => {
+                                ev.stopPropagation();
+                                console.log('🔵 Bouton Ouvrir cliqué pour entreprise:', e.raison_sociale);
+
+                                try {
+                                  // Recharger les entreprises pour s'assurer d'avoir les exercices
+                                  console.log('🔵 Chargement des entreprises...');
+                                  const entreprisesReloaded = await entreprisesApi.getAll();
+                                  console.log('🔵 Entreprises chargées:', entreprisesReloaded);
+                                  setEntreprises(entreprisesReloaded);
+
+                                  // Trouver l'entreprise rechargée
+                                  const entrepriseReloaded = entreprisesReloaded.find(ent => ent.id === e.id);
+                                  console.log('🔵 Entreprise trouvée:', entrepriseReloaded);
+                                  console.log('🔵 Exercices de l\'entreprise:', entrepriseReloaded?.exercices);
 
                                   // Charger les exercices de l'entreprise
-                                  if (e.exercices && e.exercices.length > 0) {
+                                  if (entrepriseReloaded?.exercices && entrepriseReloaded.exercices.length > 0) {
                                     // Sélectionner le premier exercice non clôturé ou le premier exercice
-                                    const exerciceOuvert = e.exercices.find((ex: any) => !ex.cloture) || e.exercices[0];
-                                    setSelectedExercice(exerciceOuvert.id);
-                                  }
+                                    const exerciceOuvert = entrepriseReloaded.exercices.find((ex: any) => !ex.cloture) || entrepriseReloaded.exercices[0];
+                                    console.log('🔵 Exercice sélectionné:', exerciceOuvert);
 
-                                  setCurrentPage('dashboard');
-                                }}
-                                className="px-4 py-2 bg-green-600 text-white text-sm rounded hover:bg-green-700 font-medium"
-                              >
-                                📂 Ouvrir
-                              </button>
-                            )}
+                                    // Important: tout faire en une seule fois pour éviter les re-rendus intermédiaires
+                                    setSelectedExercice(exerciceOuvert.id);
+                                    setSelectedEntreprise(e.id);
+                                    console.log('🔵 Navigation vers dashboard...');
+                                    setCurrentPage('dashboard');
+                                  } else {
+                                    console.log('🔴 Aucun exercice trouvé!');
+                                    setError('Aucun exercice trouvé pour cette entreprise');
+                                  }
+                                } catch (err) {
+                                  console.log('🔴 Erreur:', err);
+                                  setError('Erreur lors du chargement de l\'entreprise');
+                                  console.error(err);
+                                }
+                              }}
+                              className="px-4 py-2 bg-green-600 text-white text-sm rounded hover:bg-green-700 font-medium"
+                            >
+                              📂 Ouvrir
+                            </button>
                             <button
                               onClick={(ev) => {
                                 ev.stopPropagation();
