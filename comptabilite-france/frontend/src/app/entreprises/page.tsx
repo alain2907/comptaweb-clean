@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { entreprisesApi, Entreprise } from '../api/entreprises';
+import { entreprisesApi, type Entreprise } from '../../api/entreprises';
 
 interface EntreprisesProps {
   entreprises: Entreprise[];

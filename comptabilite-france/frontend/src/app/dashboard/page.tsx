@@ -1,4 +1,4 @@
-import { Entreprise } from '../api/entreprises';
+import type { Entreprise } from '../../api/entreprises';
 
 interface DashboardProps {
   entreprises: Entreprise[];
@@ -16,16 +16,16 @@ export function Dashboard({
   const entreprise = entreprises.find(e => e.id === selectedEntreprise);
   const exercice = entreprise?.exercices?.find((ex: any) => ex.id === selectedExercice);
 
-  if (!selectedEntreprise || !selectedExercice || !entreprise || !exercice) {
+  if (!selectedEntreprise || !entreprise) {
     return (
       <div className="bg-white rounded-lg shadow-lg p-8">
         <div className="text-center py-12">
-          <p className="text-gray-500 mb-4">Aucune entreprise ou exercice sélectionné</p>
+          <p className="text-gray-500 mb-4">Aucune entreprise sélectionnée</p>
           <button
-            onClick={() => setCurrentPage('entreprises')}
+            onClick={() => setCurrentPage('liste')}
             className="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium"
           >
-            Sélectionner une entreprise
+            Choisir un dossier
           </button>
         </div>
       </div>
@@ -51,16 +51,30 @@ export function Dashboard({
             </div>
           </div>
           <div className="text-right">
-            <h3 className="text-xl font-semibold text-blue-900">
-              Exercice {exercice.annee}
-            </h3>
-            <p className="text-sm text-gray-600 mt-1">
-              {new Date(exercice.date_debut).toLocaleDateString('fr-FR')} → {new Date(exercice.date_fin).toLocaleDateString('fr-FR')}
-            </p>
-            {exercice.cloture && (
-              <span className="inline-block mt-2 px-3 py-1 bg-red-100 text-red-700 text-xs font-medium rounded-full">
-                Exercice clôturé
-              </span>
+            {exercice ? (
+              <>
+                <h3 className="text-xl font-semibold text-blue-900">
+                  Exercice {exercice.annee}
+                </h3>
+                <p className="text-sm text-gray-600 mt-1">
+                  {new Date(exercice.date_debut).toLocaleDateString('fr-FR')} → {new Date(exercice.date_fin).toLocaleDateString('fr-FR')}
+                </p>
+                {exercice.cloture && (
+                  <span className="inline-block mt-2 px-3 py-1 bg-red-100 text-red-700 text-xs font-medium rounded-full">
+                    Exercice clôturé
+                  </span>
+                )}
+              </>
+            ) : (
+              <div className="text-sm text-gray-500">
+                <p className="mb-2">Aucun exercice</p>
+                <button
+                  onClick={() => setCurrentPage('entreprises')}
+                  className="px-3 py-1 bg-orange-600 text-white text-xs rounded hover:bg-orange-700"
+                >
+                  Créer un exercice
+                </button>
+              </div>
             )}
           </div>
         </div>

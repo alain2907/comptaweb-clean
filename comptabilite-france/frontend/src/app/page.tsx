@@ -1,4 +1,4 @@
-import { Entreprise } from '../api/entreprises';
+import type { Entreprise } from '../api/entreprises';
 
 interface LandingProps {
   entreprises: Entreprise[];
@@ -44,7 +44,7 @@ export function Landing({ entreprises, setCurrentPage }: LandingProps) {
 
             {/* Choisir une comptabilité existante */}
             <button
-              onClick={() => setCurrentPage('entreprises')}
+              onClick={() => setCurrentPage('liste')}
               className="group relative overflow-hidden bg-gradient-to-br from-green-600 to-green-700 hover:from-green-700 hover:to-green-800 text-white rounded-xl p-8 shadow-lg transition-all duration-300 transform hover:scale-105"
             >
               <div className="relative z-10">

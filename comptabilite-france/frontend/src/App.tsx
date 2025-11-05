@@ -8,6 +8,7 @@ import { searchCompte, getLibelleCompte } from './data/planComptable';
 import { Landing } from './app/page';
 import { Dashboard } from './app/dashboard/page';
 import { Entreprises } from './app/entreprises/page';
+import { Liste } from './app/liste/page';
 
 type Page = 'landing' | 'saisie' | 'liste' | 'entreprises' | 'rapports' | 'comptes' | 'journaux' | 'balances' | 'grands-livres' | 'import-fec' | 'dashboard';
 
@@ -1144,6 +1145,16 @@ function App() {
 
           {/* PAGE DASHBOARD */}
           {currentPage === 'dashboard' && (
+            <Dashboard
+              entreprises={entreprises}
+              selectedEntreprise={selectedEntreprise}
+              selectedExercice={selectedExercice}
+              setCurrentPage={setCurrentPage}
+            />
+          )}
+
+          {/* ANCIEN DASHBOARD - À SUPPRIMER */}
+          {false && currentPage === 'dashboard' && (
             <div className="bg-white rounded-lg shadow-lg p-8">
               {selectedEntreprise && selectedExercice ? (
                 <>
@@ -1812,101 +1823,14 @@ function App() {
             </div>
           )}
 
-          {/* PAGE LISTE */}
+          {/* PAGE LISTE - Choisir un dossier */}
           {currentPage === 'liste' && (
-            <div className="bg-white rounded-lg shadow-lg p-8">
-              <div className="flex justify-between items-center mb-6">
-                <h2 className="text-2xl font-bold text-gray-900">Liste des écritures</h2>
-                {ecritures.length > 0 && (
-                  <button
-                    onClick={async () => {
-                      if (confirm(`Voulez-vous vraiment supprimer TOUTES les ${ecritures.length} écritures ? Cette action est irréversible.`)) {
-                        try {
-                          const result = await ecrituresApi.deleteAll(selectedEntreprise!, formData.exercice_id);
-                          await loadEcritures();
-                          setSuccess(result.message);
-                          setTimeout(() => setSuccess(null), 3000);
-                        } catch (err: any) {
-                          setError(err?.response?.data?.message || 'Erreur lors de la suppression');
-                        }
-                      }
-                    }}
-                    className="px-4 py-2 bg-red-600 text-white rounded hover:bg-red-700 transition-colors text-sm font-medium"
-                  >
-                    🗑️ Supprimer tout ({ecritures.length})
-                  </button>
-                )}
-              </div>
-              {ecritures.length > 0 ? (
-                <div className="space-y-3">
-                  {ecritures.map((e) => (
-                    <div key={e.id} className="p-4 bg-gray-50 rounded border hover:bg-gray-100">
-                      <div className="flex justify-between items-start">
-                        <div>
-                          <p className="font-semibold text-lg">{e.libelle}</p>
-                          <p className="text-sm text-gray-600 mt-1">
-                            {new Date(e.date_ecriture).toLocaleDateString('fr-FR')}
-                            {e.numero_piece && ' • N° ' + e.numero_piece}
-                          </p>
-                          <div className="mt-2 space-y-1">
-                            {e.lignes?.map((l, i) => (
-                              <div key={i} className="text-xs text-gray-600 font-mono">
-                                {l.numero_compte} - {l.libelle_compte}
-                                {l.debit > 0 && <span className="ml-2 text-green-600">D: {l.debit}€</span>}
-                                {l.credit > 0 && <span className="ml-2 text-red-600">C: {l.credit}€</span>}
-                              </div>
-                            ))}
-                          </div>
-                        </div>
-                        <div className="flex flex-col items-end gap-2">
-                          <div className="text-right">
-                            <p className="text-lg font-bold text-blue-600">
-                              {e.lignes?.reduce((sum, l) => sum + Number(l.debit), 0).toFixed(2)} €
-                            </p>
-                            <p className="text-xs text-gray-500">{e.lignes?.length || 0} lignes</p>
-                          </div>
-                          <div className="flex gap-2">
-                            <button
-                              onClick={async () => {
-                                if (e.id) {
-                                  const ecriture = await ecrituresApi.getOne(e.id);
-                                  setEditingEcriture(ecriture);
-                                  setCurrentPage('saisie');
-                                }
-                              }}
-                              className="text-blue-600 hover:text-blue-800 text-sm"
-                              title="Éditer"
-                            >
-                              ✏️
-                            </button>
-                            <button
-                              onClick={async () => {
-                                if (confirm('Supprimer cette écriture ?') && e.id) {
-                                  try {
-                                    await ecrituresApi.delete(e.id);
-                                    await loadEcritures();
-                                    setSuccess('Écriture supprimée');
-                                    setTimeout(() => setSuccess(null), 3000);
-                                  } catch (err: any) {
-                                    setError(err?.response?.data?.message || 'Erreur lors de la suppression');
-                                  }
-                                }
-                              }}
-                              className="text-red-600 hover:text-red-800 text-sm"
-                              title="Supprimer"
-                            >
-                              🗑️
-                            </button>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              ) : (
-                <p className="text-gray-500 text-center py-8">Aucune écriture</p>
-              )}
-            </div>
+            <Liste
+              entreprises={entreprises}
+              setCurrentPage={setCurrentPage}
+              setSelectedEntreprise={setSelectedEntreprise}
+              setSelectedExercice={setSelectedExercice}
+            />
           )}
 
           {/* PAGE ENTREPRISES */}
