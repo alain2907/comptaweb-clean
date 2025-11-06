@@ -6,6 +6,9 @@ package-lock.json
 *.sqlite
 *.db
 
+# Data files
+*.csv
+
 # Environment variables
 .env
 .env.local
