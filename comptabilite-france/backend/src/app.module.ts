@@ -8,6 +8,8 @@ import { EcrituresModule } from './ecritures/ecritures.module';
 import { ComptesModule } from './comptes/comptes.module';
 import { JournauxModule } from './journaux/journaux.module';
 import { FECModule } from './fec/fec.module';
+import { ExercicesModule } from './exercices/exercices.module';
+import { LibelleCompteMapModule } from './libelle-compte-maps/libelle-compte-map.module';
 import { Journal } from './journaux/journal.entity';
 import { Exercice } from './exercices/exercice.entity';
 
@@ -25,10 +27,12 @@ import { Exercice } from './exercices/exercice.entity';
     }),
     TypeOrmModule.forFeature([Journal, Exercice]),
     EntreprisesModule,
+    ExercicesModule,
     EcrituresModule,
     ComptesModule,
     JournauxModule,
     FECModule,
+    LibelleCompteMapModule,
   ],
   controllers: [AppController],
   providers: [AppService],

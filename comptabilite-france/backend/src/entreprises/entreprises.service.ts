@@ -28,6 +28,7 @@ export class EntreprisesService {
   async findOne(id: number): Promise<Entreprise> {
     const entreprise = await this.entrepriseRepository.findOne({
       where: { id },
+      relations: ['exercices'],
     });
 
     if (!entreprise) {

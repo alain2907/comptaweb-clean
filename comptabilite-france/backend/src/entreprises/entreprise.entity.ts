@@ -49,6 +49,9 @@ export class Entreprise {
   @Column({ type: 'varchar', length: 50, nullable: true })
   regime_fiscal: string;
 
+  @Column({ type: 'text', nullable: true })
+  notes: string;
+
   @Column({ type: 'boolean', default: true })
   actif: boolean;
 

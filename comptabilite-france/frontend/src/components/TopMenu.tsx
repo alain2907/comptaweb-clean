@@ -1,0 +1,161 @@
+import { useState } from 'react';
+import { useRouter } from 'next/router';
+
+interface MenuItem {
+  label: string;
+  action: () => void;
+  separator?: boolean;
+}
+
+interface TopMenuSection {
+  label: string;
+  items: MenuItem[];
+}
+
+export default function TopMenu() {
+  const router = useRouter();
+  const [openMenu, setOpenMenu] = useState<string | null>(null);
+
+  const topMenus: TopMenuSection[] = [
+    {
+      label: 'Fichier',
+      items: [
+        { label: 'Créer une entreprise…', action: () => router.push('/entreprises') },
+        { label: 'Modifier l\'entreprise…', action: () => router.push('/entreprises') },
+        { label: 'Supprimer une entreprise…', action: () => router.push('/entreprises') },
+        { label: '—', action: () => {}, separator: true },
+        { label: 'Créer un dossier de comptabilité…', action: () => alert('Création de dossier à venir') },
+        { label: 'Ouvrir la comptabilité d\'une entreprise…', action: () => router.push('/liste') },
+        { label: 'Fermer la comptabilité en cours', action: () => router.push('/') },
+        { label: 'Vérifier la comptabilité en cours…', action: () => alert('Vérification à venir') },
+        { label: 'Supprimer un dossier de comptabilité…', action: () => alert('Suppression de dossier à venir') },
+        { label: '—', action: () => {}, separator: true },
+        { label: 'Importer…', action: () => router.push('/import') },
+        { label: 'Exporter…', action: () => alert('Export à venir') },
+        { label: '—', action: () => {}, separator: true },
+        { label: 'Gérer les relevés bancaires…', action: () => alert('Gestion des relevés à venir') },
+        { label: 'Intégrer les relevés bancaires…', action: () => alert('Intégration des relevés à venir') },
+        { label: '—', action: () => {}, separator: true },
+        { label: 'Liste des entreprises…', action: () => router.push('/liste') },
+        { label: 'Liste des institutions…', action: () => alert('Liste des institutions à venir') },
+        { label: '—', action: () => {}, separator: true },
+        { label: 'Format d\'impression…', action: () => alert('Format d\'impression à venir') },
+        { label: 'Imprimer…', action: () => window.print() },
+      ]
+    },
+    {
+      label: 'Édition',
+      items: [
+        { label: 'Saisie rapide', action: () => router.push('/saisie') },
+        { label: 'Nouvelle écriture', action: () => router.push('/saisie') },
+        { label: 'Modifier écriture', action: () => router.push('/ecritures') },
+      ]
+    },
+    {
+      label: 'Paramétrage',
+      items: [
+        { label: 'Entreprises', action: () => router.push('/entreprises') },
+        { label: 'Plan comptable', action: () => router.push('/comptes') },
+        { label: 'Journaux', action: () => router.push('/journaux') },
+        { label: 'Associations libellés-comptes', action: () => router.push('/libelle-compte-maps') },
+      ]
+    },
+    {
+      label: 'Écritures',
+      items: [
+        { label: 'Saisie au kilomètre', action: () => router.push('/saisie') },
+        { label: 'Liste des écritures', action: () => router.push('/ecritures') },
+        { label: 'Rechercher', action: () => router.push('/ecritures') },
+      ]
+    },
+    {
+      label: 'Comptes',
+      items: [
+        { label: 'Plan comptable…', action: () => router.push('/plan-comptable') },
+        { label: 'Balance…', action: () => router.push('/balance') },
+        { label: 'Bilan…', action: () => router.push('/bilan') },
+        { label: 'Résultat…', action: () => router.push('/resultat') },
+        { label: 'Comparatif de balances…', action: () => alert('Comparatif de balances à venir') },
+        { label: 'Comparatif de résultats…', action: () => alert('Comparatif de résultats à venir') },
+        { label: 'Lettrage automatique…', action: () => alert('Lettrage automatique à venir') },
+      ]
+    },
+    {
+      label: 'États',
+      items: [
+        { label: 'Balance générale', action: () => router.push('/balance') },
+        { label: 'Grand livre', action: () => router.push('/grand-livre') },
+        { label: 'Journaux', action: () => router.push('/journaux') },
+        { label: 'Rapports', action: () => router.push('/rapports') },
+      ]
+    },
+    {
+      label: 'Modèles',
+      items: [
+        { label: 'Écritures types', action: () => alert('Modèles à venir') },
+        { label: 'Abonnements', action: () => alert('Abonnements à venir') },
+      ]
+    },
+    {
+      label: 'Fenêtre',
+      items: [
+        { label: 'Réorganiser', action: () => {} },
+      ]
+    },
+    {
+      label: 'Aide',
+      items: [
+        { label: 'Documentation', action: () => window.open('https://github.com/alain2907/comptabilite-france', '_blank') },
+        { label: 'À propos', action: () => alert('Comptabilité France v1.0\nGestion comptable française') },
+      ]
+    },
+  ];
+
+  return (
+    <div className="bg-gradient-to-r from-blue-600 to-blue-700 text-white shadow-lg">
+      <div className="flex items-center px-4">
+        {topMenus.map((menu) => (
+          <div
+            key={menu.label}
+            className="relative"
+            onMouseEnter={() => setOpenMenu(menu.label)}
+            onMouseLeave={() => setOpenMenu(null)}
+          >
+            <button
+              className={`px-4 py-3 text-sm font-medium hover:bg-blue-500 transition-colors ${
+                openMenu === menu.label ? 'bg-blue-500' : ''
+              }`}
+            >
+              {menu.label}
+            </button>
+
+            {openMenu === menu.label && (
+              <div className="absolute left-0 top-full bg-white text-gray-800 shadow-xl rounded-b-lg min-w-[250px] py-2 z-50">
+                {menu.items.map((item, idx) => (
+                  item.separator ? (
+                    <div key={idx} className="border-t border-gray-200 my-1" />
+                  ) : (
+                    <button
+                      key={idx}
+                      onClick={() => {
+                        item.action();
+                        setOpenMenu(null);
+                      }}
+                      className="w-full text-left px-4 py-2 hover:bg-blue-50 text-sm transition-colors"
+                    >
+                      {item.label}
+                    </button>
+                  )
+                ))}
+              </div>
+            )}
+          </div>
+        ))}
+
+        <div className="ml-auto flex items-center gap-4">
+          <span className="text-sm opacity-90">💰 Comptabilité France</span>
+        </div>
+      </div>
+    </div>
+  );
+}

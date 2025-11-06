@@ -16,6 +16,7 @@ export interface Entreprise {
   numero_tva_intra?: string;
   code_naf?: string;
   regime_fiscal?: string;
+  notes?: string;
   actif?: boolean;
 }
 

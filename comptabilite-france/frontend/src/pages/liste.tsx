@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/router';
-import { entreprisesApi, type Entreprise } from '../src/api/entreprises';
+import { entreprisesApi, type Entreprise } from '../api/entreprises';
+import TopMenu from '../components/TopMenu';
 
 export default function ListePage() {
   const router = useRouter();
@@ -37,8 +38,9 @@ export default function ListePage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-blue-50 p-8">
-      <div className="max-w-6xl mx-auto">
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-blue-50">
+      <TopMenu />
+      <div className="max-w-6xl mx-auto p-8">
         {/* En-tête */}
         <div className="mb-8">
           <button

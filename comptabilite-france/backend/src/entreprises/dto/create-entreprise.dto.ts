@@ -59,6 +59,10 @@ export class CreateEntrepriseDto {
   regime_fiscal?: string;
 
   @IsOptional()
+  @IsString()
+  notes?: string;
+
+  @IsOptional()
   @IsBoolean()
   actif?: boolean;
 }

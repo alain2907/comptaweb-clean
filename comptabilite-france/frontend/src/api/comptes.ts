@@ -15,6 +15,11 @@ export const comptesApi = {
     return response.data;
   },
 
+  async findByEntreprise(entrepriseId: number): Promise<Compte[]> {
+    const response = await axios.get(`${API_URL}?entreprise_id=${entrepriseId}`);
+    return response.data;
+  },
+
   async search(entrepriseId: number, query: string): Promise<Compte[]> {
     const response = await axios.get(`${API_URL}/search?entreprise_id=${entrepriseId}&q=${query}`);
     return response.data;

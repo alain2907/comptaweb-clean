@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/router';
-import { entreprisesApi, type Entreprise } from '../src/api/entreprises';
+import { entreprisesApi, type Entreprise } from '../api/entreprises';
+import TopMenu from '../components/TopMenu';
 
 export default function HomePage() {
   const router = useRouter();
@@ -31,8 +32,10 @@ export default function HomePage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-blue-50 flex items-center justify-center p-8">
-      <div className="max-w-4xl w-full">
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-blue-50">
+      <TopMenu />
+      <div className="flex items-center justify-center p-8 min-h-[calc(100vh-52px)]">
+        <div className="max-w-4xl w-full">
         {/* En-tête de bienvenue */}
         <div className="text-center mb-12">
           <h1 className="text-5xl font-bold text-gray-900 mb-4">
