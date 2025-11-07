@@ -94,7 +94,7 @@ export default function TopMenu() {
       label: 'États',
       items: [
         { label: 'Balance', action: () => openWindow(`Balance #${Date.now()}`, <BalanceWindow key={Date.now()} />, 1000, 600) },
-        { label: 'Balance progressive', action: () => alert('Balance progressive à venir') },
+        { label: 'Balance progressive', action: () => router.push('/balance-progressive') },
         { label: 'Balance âgée', action: () => alert('Balance âgée à venir') },
         { label: 'Comparatif de balances', action: () => alert('Comparatif de balances à venir') },
         { label: 'Comparatif de résultats', action: () => alert('Comparatif de résultats à venir') },

@@ -12,6 +12,7 @@ import { ExercicesModule } from './exercices/exercices.module';
 import { LibelleCompteMapModule } from './libelle-compte-maps/libelle-compte-map.module';
 import { BackupModule } from './backup/backup.module';
 import { BalancesFournisseursModule } from './balances-fournisseurs/balances-fournisseurs.module';
+import { EtatsModule } from './etats/etats.module';
 import { Journal } from './journaux/journal.entity';
 import { Exercice } from './exercices/exercice.entity';
 
@@ -37,6 +38,7 @@ import { Exercice } from './exercices/exercice.entity';
     LibelleCompteMapModule,
     BackupModule,
     BalancesFournisseursModule,
+    EtatsModule,
   ],
   controllers: [AppController],
   providers: [AppService],
