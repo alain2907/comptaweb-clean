@@ -22,7 +22,7 @@ export class AppService {
 
     // Créer les journaux par défaut
     const journaux = [
-      { code: 'AC', libelle: 'Achats', entreprise_id: entrepriseId },
+      { code: 'HA', libelle: 'Achats', entreprise_id: entrepriseId },
       { code: 'VE', libelle: 'Ventes', entreprise_id: entrepriseId },
       { code: 'BQ', libelle: 'Banque', entreprise_id: entrepriseId },
       { code: 'CA', libelle: 'Caisse', entreprise_id: entrepriseId },

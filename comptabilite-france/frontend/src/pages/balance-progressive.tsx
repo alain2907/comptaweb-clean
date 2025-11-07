@@ -111,7 +111,7 @@ export default function BalanceProgressivePage() {
     }
   }
 
-  function exportBalanceCSV() {
+  async function exportBalanceCSV() {
     if (!data || !entreprise || !exercice) return;
 
     const csvRows: string[] = [];
@@ -132,16 +132,24 @@ export default function BalanceProgressivePage() {
     );
 
     const csvContent = csvRows.join('\n');
-    const blob = new Blob(['\ufeff' + csvContent], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = `balance_progressive_${entreprise.raison_sociale.replace(/\s+/g, '_')}_${data.period}.csv`;
-    link.click();
-    URL.revokeObjectURL(url);
+    const filename = `balance_progressive_${entreprise.raison_sociale.replace(/\s+/g, '_')}_${data.period}.csv`;
+
+    try {
+      const res = await fetch('http://localhost:3001/api/export/csv', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ filename, content: csvContent }),
+      });
+
+      if (!res.ok) throw new Error(await res.text());
+      const result = await res.json();
+      alert(`Fichier exporté : ${result.filename}\nDans le dossier : exports/`);
+    } catch (e: any) {
+      alert(`Erreur d'export : ${e?.message ?? 'Erreur inconnue'}`);
+    }
   }
 
-  function exportMouvementsCSV() {
+  async function exportMouvementsCSV() {
     if (!mouvements || !entreprise || !exercice) return;
 
     const csvRows: string[] = [];
@@ -160,13 +168,21 @@ export default function BalanceProgressivePage() {
     csvRows.push(`SOLDE FINAL;;;;;${mouvements.solde.toFixed(2)}`);
 
     const csvContent = csvRows.join('\n');
-    const blob = new Blob(['\ufeff' + csvContent], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = `mouvements_compte_${mouvements.compte}_${period}.csv`;
-    link.click();
-    URL.revokeObjectURL(url);
+    const filename = `mouvements_compte_${mouvements.compte}_${period}.csv`;
+
+    try {
+      const res = await fetch('http://localhost:3001/api/export/csv', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ filename, content: csvContent }),
+      });
+
+      if (!res.ok) throw new Error(await res.text());
+      const result = await res.json();
+      alert(`Fichier exporté : ${result.filename}\nDans le dossier : exports/`);
+    } catch (e: any) {
+      alert(`Erreur d'export : ${e?.message ?? 'Erreur inconnue'}`);
+    }
   }
 
   useEffect(() => {

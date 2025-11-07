@@ -57,13 +57,22 @@ export class ComptesService {
       .getMany();
   }
 
-  async update(id: number, data: { libelle?: string }): Promise<Compte> {
+  async update(id: number, data: { libelle?: string; taux_tva?: number | null; compte_charge?: string | null; compte_tva?: string | null }): Promise<Compte> {
     const compte = await this.compteRepository.findOne({ where: { id } });
     if (!compte) {
       throw new Error('Compte introuvable');
     }
-    if (data.libelle) {
+    if (data.libelle !== undefined) {
       compte.libelle = data.libelle;
+    }
+    if (data.taux_tva !== undefined) {
+      compte.taux_tva = data.taux_tva;
+    }
+    if (data.compte_charge !== undefined) {
+      compte.compte_charge = data.compte_charge;
+    }
+    if (data.compte_tva !== undefined) {
+      compte.compte_tva = data.compte_tva;
     }
     return await this.compteRepository.save(compte);
   }

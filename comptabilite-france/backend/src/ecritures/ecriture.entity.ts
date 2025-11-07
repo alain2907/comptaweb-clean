@@ -33,7 +33,7 @@ export class Ecriture {
   @Column({ type: 'date' })
   date_ecriture: Date;
 
-  @Column({ type: 'varchar', length: 50, nullable: true })
+  @Column({ type: 'varchar', length: 50 })
   numero_piece: string;
 
   @Column({ type: 'varchar', length: 255 })

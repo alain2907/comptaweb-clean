@@ -7,6 +7,9 @@ export interface Compte {
   entreprise_id: number;
   numero_compte: string;
   libelle: string;
+  taux_tva?: number;
+  compte_charge?: string | null;
+  compte_tva?: string | null;
 }
 
 export const comptesApi = {
@@ -30,7 +33,7 @@ export const comptesApi = {
     return response.data;
   },
 
-  async update(id: number, data: { libelle: string }): Promise<Compte> {
+  async update(id: number, data: { libelle?: string; taux_tva?: number | null; compte_charge?: string | null; compte_tva?: string | null }): Promise<Compte> {
     const response = await axios.patch(`${API_URL}/${id}`, data);
     return response.data;
   },

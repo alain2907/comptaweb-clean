@@ -29,6 +29,15 @@ export class Compte {
   @Column({ type: 'boolean', default: true })
   actif: boolean;
 
+  @Column({ type: 'decimal', precision: 5, scale: 2, nullable: true })
+  taux_tva: number | null;
+
+  @Column({ type: 'varchar', length: 20, nullable: true })
+  compte_charge: string | null;
+
+  @Column({ type: 'varchar', length: 20, nullable: true })
+  compte_tva: string | null;
+
   @CreateDateColumn()
   date_creation: Date;
 }

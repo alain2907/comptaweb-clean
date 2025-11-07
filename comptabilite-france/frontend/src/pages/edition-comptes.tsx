@@ -7,6 +7,7 @@ import { ecrituresApi, type Ecriture } from '../api/ecritures';
 interface LigneCompte {
   date: Date;
   journal: string;
+  piece: string;
   libelle: string;
   compte: string;
   debit: number;
@@ -87,7 +88,8 @@ export default function EditionComptesPage() {
           lignesFiltered.push({
             date: dateEcriture,
             journal: ecriture.journal.code,
-            libelle: ligne.libelle || ecriture.libelle,
+            piece: ecriture.numero_piece,
+            libelle: ligne.libelle_compte || ecriture.libelle,
             compte: ligne.numero_compte,
             debit,
             credit,
@@ -105,17 +107,29 @@ export default function EditionComptesPage() {
     }
   };
 
-  const exporterCSV = () => {
-    let csv = 'Date;Journal;Libellé;Compte;Débit;Crédit;Solde\n';
+  const exporterCSV = async () => {
+    let csv = 'Date;Journal;Pièce;Libellé;Compte;Débit;Crédit;Solde\n';
     lignes.forEach((ligne) => {
-      csv += `${ligne.date.toLocaleDateString('fr-FR')};${ligne.journal};${ligne.libelle};${ligne.compte};${ligne.debit.toFixed(2)};${ligne.credit.toFixed(2)};${ligne.solde.toFixed(2)}\n`;
+      csv += `${ligne.date.toLocaleDateString('fr-FR')};${ligne.journal};${ligne.piece};${ligne.libelle};${ligne.compte};${ligne.debit.toFixed(2)};${ligne.credit.toFixed(2)};${ligne.solde.toFixed(2)}\n`;
     });
 
-    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-    const link = document.createElement('a');
-    link.href = URL.createObjectURL(blob);
-    link.download = `edition_comptes_${dateDebut}_${dateFin}.csv`;
-    link.click();
+    const filename = `edition_comptes_${dateDebut}_${dateFin}.csv`;
+
+    try {
+      const res = await fetch('http://localhost:3001/api/export/csv', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ filename, content: csv }),
+      });
+      const result = await res.json();
+      if (result.success) {
+        alert(`✓ Fichier exporté : ${result.filename}\nDans le dossier : exports/`);
+      } else {
+        alert(`Erreur d'export : ${result.error}`);
+      }
+    } catch (e: any) {
+      alert(`Erreur d'export : ${e?.message ?? 'Erreur inconnue'}`);
+    }
   };
 
   const imprimer = () => {
@@ -241,6 +255,9 @@ export default function EditionComptesPage() {
                       Journal
                     </th>
                     <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider border-b">
+                      Pièce
+                    </th>
+                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider border-b">
                       Libellé
                     </th>
                     <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider border-b">
@@ -265,6 +282,9 @@ export default function EditionComptesPage() {
                       </td>
                       <td className="px-4 py-3 text-sm text-gray-700 font-mono">
                         {ligne.journal}
+                      </td>
+                      <td className="px-4 py-3 text-sm text-gray-700 font-mono">
+                        {ligne.piece}
                       </td>
                       <td className="px-4 py-3 text-sm text-gray-700">
                         {ligne.libelle}

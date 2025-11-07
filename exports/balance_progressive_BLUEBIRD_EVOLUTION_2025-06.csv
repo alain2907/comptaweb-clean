@@ -1,0 +1,6 @@
+﻿Compte;Intitulé;Débits cumulés;Crédits cumulés;Solde;Sens
+401CS;CHECK AND SHAKE;0.00;12000.00;-12000.00;Créditeur
+401FRE;FREE;512.79;421.80;90.99;Débiteur
+401IP0;IP SERVICES;1950.00;1300.00;650.00;Débiteur
+401QON;Qonto;80.34;67.14;13.20;Débiteur
+TOTAUX;;2543.13;13788.94;-11245.81;

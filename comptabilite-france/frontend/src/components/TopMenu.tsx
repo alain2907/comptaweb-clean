@@ -39,6 +39,33 @@ export default function TopMenu() {
         { label: 'Importer…', action: () => router.push('/import') },
         { label: 'Exporter…', action: () => alert('Export à venir') },
         { label: '—', action: () => {}, separator: true },
+        { label: 'Ouvrir le dossier des exports…', action: async () => {
+          try {
+            const res = await fetch('http://localhost:3001/api/export/open-folder');
+            if (res.ok) {
+              const data = await res.json();
+              alert(`Dossier ouvert : ${data.directory}`);
+            }
+          } catch (e) {
+            alert('Impossible d\'ouvrir le dossier exports');
+          }
+        }},
+        { label: 'Liste des exports…', action: () => router.push('/exports') },
+        { label: '—', action: () => {}, separator: true },
+        { label: 'Ouvrir le dossier des scripts…', action: async () => {
+          try {
+            const res = await fetch('http://localhost:3001/api/scripts/open-folder');
+            if (res.ok) {
+              const data = await res.json();
+              alert(`Dossier ouvert : ${data.directory}`);
+            }
+          } catch (e) {
+            alert('Impossible d\'ouvrir le dossier scripts');
+          }
+        }},
+        { label: 'Analyse CSV…', action: () => router.push('/analyse-csv') },
+        { label: 'Génération écritures CSV…', action: () => router.push('/generation-ecritures-csv') },
+        { label: '—', action: () => {}, separator: true },
         { label: 'Sauvegarde & Restauration…', action: () => router.push('/backup') },
         { label: '—', action: () => {}, separator: true },
         { label: 'Gérer les relevés bancaires…', action: () => alert('Gestion des relevés à venir') },
@@ -66,6 +93,9 @@ export default function TopMenu() {
         { label: 'Plan comptable', action: () => router.push('/comptes') },
         { label: 'Journaux', action: () => router.push('/journaux') },
         { label: 'Associations libellés-comptes', action: () => router.push('/libelle-compte-maps') },
+        { label: '—', action: () => {}, separator: true },
+        { label: 'TVA Collectée', action: () => router.push('/tva-collectee') },
+        { label: 'TVA Déductible', action: () => router.push('/tva-deductible') },
       ]
     },
     {

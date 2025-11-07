@@ -16,7 +16,7 @@ export interface Ecriture {
   exercice_id: number;
   entreprise_id: number;
   date_ecriture: string;
-  numero_piece?: string;
+  numero_piece: string;
   libelle: string;
   lignes: LigneEcriture[];
   date_creation?: string;

@@ -28,7 +28,7 @@ export class ComptesController {
   }
 
   @Patch(':id')
-  async update(@Param('id', ParseIntPipe) id: number, @Body() data: { libelle?: string }) {
+  async update(@Param('id', ParseIntPipe) id: number, @Body() data: { libelle?: string; taux_tva?: number | null; compte_charge?: string | null; compte_tva?: string | null }) {
     return await this.comptesService.update(id, data);
   }
 

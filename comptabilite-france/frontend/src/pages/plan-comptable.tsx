@@ -3,6 +3,7 @@ import { useRouter } from 'next/router';
 import TopMenu from '../components/TopMenu';
 import { comptesApi, type Compte } from '../api/comptes';
 import { entreprisesApi, type Entreprise } from '../api/entreprises';
+import { tauxTvaApi, type TauxTVA } from '../api/taux-tva';
 
 export default function PlanComptablePage() {
   const router = useRouter();
@@ -15,6 +16,10 @@ export default function PlanComptablePage() {
   const [filterClasse, setFilterClasse] = useState<string>('');
   const [editingId, setEditingId] = useState<number | null>(null);
   const [editLibelle, setEditLibelle] = useState('');
+  const [editTauxTva, setEditTauxTva] = useState<string>('');
+  const [editCompteCharge, setEditCompteCharge] = useState<string>('');
+  const [editCompteTva, setEditCompteTva] = useState<string>('');
+  const [tauxTvaList, setTauxTvaList] = useState<TauxTVA[]>([]);
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
@@ -29,6 +34,7 @@ export default function PlanComptablePage() {
     if (entrepriseId) {
       loadEntreprise(entrepriseId);
       loadComptes(entrepriseId);
+      loadTauxTva(entrepriseId);
     }
   }, [entrepriseId]);
 
@@ -57,6 +63,15 @@ export default function PlanComptablePage() {
     }
   };
 
+  const loadTauxTva = async (id: number) => {
+    try {
+      const data = await tauxTvaApi.getAll(id);
+      setTauxTvaList(data);
+    } catch (err) {
+      console.error('Erreur chargement taux TVA:', err);
+    }
+  };
+
   const applyFilters = () => {
     let filtered = [...comptes];
 
@@ -78,21 +93,34 @@ export default function PlanComptablePage() {
   const handleEdit = (compte: Compte) => {
     setEditingId(compte.id!);
     setEditLibelle(compte.libelle);
+    setEditTauxTva(compte.taux_tva?.toString() || '');
+    setEditCompteCharge(compte.compte_charge || '');
+    setEditCompteTva(compte.compte_tva || '');
   };
 
   const handleSave = async (id: number) => {
     try {
-      await comptesApi.update(id, { libelle: editLibelle });
+      const updateData: { libelle?: string; taux_tva?: number | null; compte_charge?: string | null; compte_tva?: string | null } = {
+        libelle: editLibelle,
+        taux_tva: editTauxTva ? parseFloat(editTauxTva) : null,
+        compte_charge: editCompteCharge || null,
+        compte_tva: editCompteTva || null
+      };
+      await comptesApi.update(id, updateData);
       setEditingId(null);
       loadComptes(entrepriseId!);
     } catch (err) {
       console.error('Erreur mise à jour compte:', err);
+      alert('Erreur lors de la mise à jour du compte');
     }
   };
 
   const handleCancel = () => {
     setEditingId(null);
     setEditLibelle('');
+    setEditTauxTva('');
+    setEditCompteCharge('');
+    setEditCompteTva('');
   };
 
   const getClasseName = (numero: string) => {
@@ -216,6 +244,9 @@ export default function PlanComptablePage() {
                   <th className="px-4 py-3 text-left text-sm font-semibold">Numéro</th>
                   <th className="px-4 py-3 text-left text-sm font-semibold">Libellé</th>
                   <th className="px-4 py-3 text-left text-sm font-semibold">Classe</th>
+                  <th className="px-4 py-3 text-left text-sm font-semibold">Taux TVA</th>
+                  <th className="px-4 py-3 text-left text-sm font-semibold">Compte Charge</th>
+                  <th className="px-4 py-3 text-left text-sm font-semibold">Compte TVA</th>
                   <th className="px-4 py-3 text-left text-sm font-semibold">Actions</th>
                 </tr>
               </thead>
@@ -247,6 +278,53 @@ export default function PlanComptablePage() {
                       <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-gray-100">
                         {compte.numero_compte[0]} - {getClasseName(compte.numero_compte)}
                       </span>
+                    </td>
+                    <td className="px-4 py-3 text-sm">
+                      {editingId === compte.id ? (
+                        <select
+                          value={editTauxTva}
+                          onChange={(e) => setEditTauxTva(e.target.value)}
+                          onClick={(e) => e.stopPropagation()}
+                          className="w-32 px-2 py-1 border border-blue-300 rounded focus:ring-2 focus:ring-blue-500"
+                        >
+                          <option value="">Aucun</option>
+                          {tauxTvaList.map((t) => (
+                            <option key={t.id} value={t.taux}>
+                              {t.libelle} ({t.taux}%)
+                            </option>
+                          ))}
+                        </select>
+                      ) : (
+                        compte.taux_tva ? `${compte.taux_tva}%` : '-'
+                      )}
+                    </td>
+                    <td className="px-4 py-3 text-sm">
+                      {editingId === compte.id ? (
+                        <input
+                          type="text"
+                          value={editCompteCharge}
+                          onChange={(e) => setEditCompteCharge(e.target.value)}
+                          onClick={(e) => e.stopPropagation()}
+                          placeholder="Ex: 6"
+                          className="w-24 px-2 py-1 border border-blue-300 rounded focus:ring-2 focus:ring-blue-500 font-mono"
+                        />
+                      ) : (
+                        <span className="font-mono text-blue-600">{compte.compte_charge || '-'}</span>
+                      )}
+                    </td>
+                    <td className="px-4 py-3 text-sm">
+                      {editingId === compte.id ? (
+                        <input
+                          type="text"
+                          value={editCompteTva}
+                          onChange={(e) => setEditCompteTva(e.target.value)}
+                          onClick={(e) => e.stopPropagation()}
+                          placeholder="Ex: 44566"
+                          className="w-24 px-2 py-1 border border-blue-300 rounded focus:ring-2 focus:ring-blue-500 font-mono"
+                        />
+                      ) : (
+                        <span className="font-mono text-blue-600">{compte.compte_tva || '-'}</span>
+                      )}
                     </td>
                     <td className="px-4 py-3 text-sm">
                       {editingId === compte.id ? (
