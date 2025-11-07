@@ -1,5 +1,9 @@
 import { useState } from 'react';
 import { useRouter } from 'next/router';
+import { useEntreprise } from '../contexts/EntrepriseContext';
+import { useWindows } from '../contexts/WindowContext';
+import BalanceWindow from './windows/BalanceWindow';
+import GrandLivreWindow from './windows/GrandLivreWindow';
 
 interface MenuItem {
   label: string;
@@ -15,6 +19,8 @@ interface TopMenuSection {
 export default function TopMenu() {
   const router = useRouter();
   const [openMenu, setOpenMenu] = useState<string | null>(null);
+  const { entreprise, exercice } = useEntreprise();
+  const { openWindow } = useWindows();
 
   const topMenus: TopMenuSection[] = [
     {
@@ -32,6 +38,8 @@ export default function TopMenu() {
         { label: '—', action: () => {}, separator: true },
         { label: 'Importer…', action: () => router.push('/import') },
         { label: 'Exporter…', action: () => alert('Export à venir') },
+        { label: '—', action: () => {}, separator: true },
+        { label: 'Sauvegarde & Restauration…', action: () => router.push('/backup') },
         { label: '—', action: () => {}, separator: true },
         { label: 'Gérer les relevés bancaires…', action: () => alert('Gestion des relevés à venir') },
         { label: 'Intégrer les relevés bancaires…', action: () => alert('Intégration des relevés à venir') },
@@ -72,21 +80,25 @@ export default function TopMenu() {
       label: 'Comptes',
       items: [
         { label: 'Plan comptable…', action: () => router.push('/plan-comptable') },
-        { label: 'Balance…', action: () => router.push('/balance') },
+        { label: 'Balance…', action: () => openWindow(`Balance #${Date.now()}`, <BalanceWindow key={Date.now()} />, 1000, 600) },
         { label: 'Bilan…', action: () => router.push('/bilan') },
         { label: 'Résultat…', action: () => router.push('/resultat') },
         { label: 'Comparatif de balances…', action: () => alert('Comparatif de balances à venir') },
         { label: 'Comparatif de résultats…', action: () => alert('Comparatif de résultats à venir') },
         { label: 'Lettrage automatique…', action: () => alert('Lettrage automatique à venir') },
+        { label: '—', action: () => {}, separator: true },
+        { label: 'Balances fournisseurs…', action: () => router.push('/balances-fournisseurs') },
       ]
     },
     {
       label: 'États',
       items: [
-        { label: 'Balance générale', action: () => router.push('/balance') },
-        { label: 'Grand livre', action: () => router.push('/grand-livre') },
+        { label: 'Balance générale', action: () => openWindow(`Balance #${Date.now()}`, <BalanceWindow key={Date.now()} />, 1000, 600) },
+        { label: 'Grand livre', action: () => openWindow(`Grand Livre #${Date.now()}`, <GrandLivreWindow key={Date.now()} />, 1100, 700) },
         { label: 'Journaux', action: () => router.push('/journaux') },
         { label: 'Rapports', action: () => router.push('/rapports') },
+        { label: '—', action: () => {}, separator: true },
+        { label: 'Édition des comptes…', action: () => router.push('/edition-comptes') },
       ]
     },
     {
@@ -110,6 +122,11 @@ export default function TopMenu() {
       ]
     },
   ];
+
+  // Ne pas afficher le menu si aucune entreprise n'est sélectionnée
+  if (!entreprise) {
+    return null;
+  }
 
   return (
     <div className="bg-gradient-to-r from-blue-600 to-blue-700 text-white shadow-lg">
@@ -153,7 +170,20 @@ export default function TopMenu() {
         ))}
 
         <div className="ml-auto flex items-center gap-4">
-          <span className="text-sm opacity-90">💰 Comptabilité France</span>
+          <div className="text-sm opacity-90">
+            <span className="font-semibold">{entreprise.raison_sociale}</span>
+            {exercice && (
+              <span className="ml-3">
+                Exercice {new Date(exercice.date_debut).getFullYear()}
+              </span>
+            )}
+          </div>
+          <button
+            onClick={() => router.push('/selection-entreprise')}
+            className="text-xs px-3 py-1 bg-blue-500 hover:bg-blue-400 rounded transition-colors"
+          >
+            Changer
+          </button>
         </div>
       </div>
     </div>

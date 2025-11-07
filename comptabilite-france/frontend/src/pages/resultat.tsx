@@ -2,8 +2,8 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/router';
 import TopMenu from '../components/TopMenu';
 import { ecrituresApi, type Ecriture } from '../api/ecritures';
-import { entreprisesApi, type Entreprise } from '../api/entreprises';
 import { comptesApi, type Compte } from '../api/comptes';
+import { useEntreprise } from '../contexts/EntrepriseContext';
 
 interface CompteDetail {
   numero: string;
@@ -47,29 +47,23 @@ interface ResultatData {
 
 export default function ResultatPage() {
   const router = useRouter();
+  const { entreprise, exercice } = useEntreprise();
   const [resultat, setResultat] = useState<ResultatData | null>(null);
   const [loading, setLoading] = useState(true);
-  const [entreprise, setEntreprise] = useState<Entreprise | null>(null);
-  const [selectedExercice, setSelectedExercice] = useState<number | null>(null);
-  const [entrepriseId, setEntrepriseId] = useState<number | null>(null);
   const [comptes, setComptes] = useState<Compte[]>([]);
   const [expandedSection, setExpandedSection] = useState<string | null>(null);
 
   useEffect(() => {
-    if (typeof window !== 'undefined') {
-      const savedId = localStorage.getItem('currentEntrepriseId');
-      if (savedId) {
-        setEntrepriseId(Number(savedId));
-      }
+    if (!entreprise) {
+      router.push('/selection-entreprise');
     }
-  }, []);
+  }, [entreprise, router]);
 
   useEffect(() => {
-    if (entrepriseId) {
-      loadEntreprise(entrepriseId);
-      loadComptes(entrepriseId);
+    if (entreprise) {
+      loadComptes(entreprise.id);
     }
-  }, [entrepriseId]);
+  }, [entreprise]);
 
   const loadComptes = async (id: number) => {
     try {
@@ -81,30 +75,17 @@ export default function ResultatPage() {
   };
 
   useEffect(() => {
-    if (entrepriseId && selectedExercice && comptes.length > 0) {
+    if (entreprise && exercice && comptes.length > 0) {
       calculerResultat();
     }
-  }, [entrepriseId, selectedExercice, comptes]);
-
-  const loadEntreprise = async (id: number) => {
-    try {
-      const data = await entreprisesApi.getOne(id);
-      setEntreprise(data);
-      if (data.exercices && data.exercices.length > 0) {
-        const dernierExercice = data.exercices.sort((a: any, b: any) => b.annee - a.annee)[0];
-        setSelectedExercice(dernierExercice.id);
-      }
-    } catch (err) {
-      console.error('Erreur chargement entreprise:', err);
-    }
-  };
+  }, [entreprise, exercice, comptes]);
 
   const calculerResultat = async () => {
-    if (!entrepriseId || !selectedExercice) return;
+    if (!entreprise || !exercice) return;
 
     setLoading(true);
     try {
-      const ecritures = await ecrituresApi.getAll(entrepriseId, selectedExercice);
+      const ecritures = await ecrituresApi.getAll(entreprise.id, exercice.id);
 
       // Calculer les soldes par compte
       const soldesParCompte: { [key: string]: number } = {};
@@ -242,29 +223,7 @@ export default function ResultatPage() {
     }
   };
 
-  if (!entrepriseId) {
-    return (
-      <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-blue-50">
-        <TopMenu />
-        <div className="max-w-6xl mx-auto p-8">
-          <div className="bg-white rounded-lg shadow-lg p-8">
-            <h2 className="text-2xl font-bold text-gray-900 mb-6">Compte de Résultat</h2>
-            <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-6">
-              <p className="text-yellow-800 mb-4">
-                ⚠️ Veuillez d'abord sélectionner une entreprise
-              </p>
-              <button
-                onClick={() => router.push('/liste')}
-                className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
-              >
-                Choisir une entreprise
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
-    );
-  }
+  if (!entreprise) return null;
 
   if (loading) {
     return (
@@ -279,7 +238,7 @@ export default function ResultatPage() {
       <TopMenu />
       <div className="max-w-7xl mx-auto p-8">
         <button
-          onClick={() => router.push(`/dashboard/${entrepriseId}`)}
+          onClick={() => router.push(`/dashboard/${entreprise.id}`)}
           className="mb-4 text-blue-600 hover:text-blue-800 flex items-center gap-2"
         >
           ← Retour au dashboard
@@ -288,30 +247,9 @@ export default function ResultatPage() {
         <div className="bg-white rounded-lg shadow-lg p-8">
           <div className="mb-6">
             <h2 className="text-2xl font-bold text-gray-900 mb-2">Compte de Résultat</h2>
-            {entreprise && (
-              <p className="text-gray-600">
-                Entreprise : <span className="font-semibold">{entreprise.raison_sociale}</span>
-              </p>
-            )}
-          </div>
-
-          {/* Filtre exercice */}
-          <div className="mb-6">
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              Exercice
-            </label>
-            <select
-              value={selectedExercice || ''}
-              onChange={(e) => setSelectedExercice(Number(e.target.value))}
-              className="w-64 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
-            >
-              <option value="">Sélectionner un exercice</option>
-              {entreprise?.exercices?.map((ex: any) => (
-                <option key={ex.id} value={ex.id}>
-                  Exercice {ex.annee}
-                </option>
-              ))}
-            </select>
+            <p className="text-gray-600">
+              Entreprise : <span className="font-semibold">{entreprise.raison_sociale}</span>
+            </p>
           </div>
 
           {/* Compte de résultat */}

@@ -119,6 +119,7 @@ export default function HomePage() {
           <p>Application de comptabilité française conforme aux normes PCG</p>
           <p className="mt-2">Multi-entreprise • Multi-exercice • Import FEC</p>
         </div>
+        </div>
       </div>
     </div>
   );

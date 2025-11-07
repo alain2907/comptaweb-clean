@@ -10,6 +10,8 @@ import { JournauxModule } from './journaux/journaux.module';
 import { FECModule } from './fec/fec.module';
 import { ExercicesModule } from './exercices/exercices.module';
 import { LibelleCompteMapModule } from './libelle-compte-maps/libelle-compte-map.module';
+import { BackupModule } from './backup/backup.module';
+import { BalancesFournisseursModule } from './balances-fournisseurs/balances-fournisseurs.module';
 import { Journal } from './journaux/journal.entity';
 import { Exercice } from './exercices/exercice.entity';
 
@@ -33,6 +35,8 @@ import { Exercice } from './exercices/exercice.entity';
     JournauxModule,
     FECModule,
     LibelleCompteMapModule,
+    BackupModule,
+    BalancesFournisseursModule,
   ],
   controllers: [AppController],
   providers: [AppService],

@@ -2,60 +2,34 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/router';
 import TopMenu from '../components/TopMenu';
 import { ecrituresApi, type Ecriture } from '../api/ecritures';
-import { entreprisesApi, type Entreprise } from '../api/entreprises';
+import { useEntreprise } from '../contexts/EntrepriseContext';
 
 export default function EcrituresPage() {
   const router = useRouter();
+  const { entreprise, exercice } = useEntreprise();
   const [ecritures, setEcritures] = useState<Ecriture[]>([]);
   const [loading, setLoading] = useState(true);
-  const [entreprise, setEntreprise] = useState<Entreprise | null>(null);
-  const [selectedExercice, setSelectedExercice] = useState<number | null>(null);
-  const [entrepriseId, setEntrepriseId] = useState<number | null>(null);
   const [searchTerm, setSearchTerm] = useState('');
   const [filterJournal, setFilterJournal] = useState<string>('');
 
-  // Récupérer l'entreprise en cours
   useEffect(() => {
-    if (typeof window !== 'undefined') {
-      const savedId = localStorage.getItem('currentEntrepriseId');
-      if (savedId) {
-        setEntrepriseId(Number(savedId));
-      }
+    if (!entreprise) {
+      router.push('/selection-entreprise');
     }
-  }, []);
+  }, [entreprise, router]);
 
   useEffect(() => {
-    if (entrepriseId) {
-      loadEntreprise(entrepriseId);
-    }
-  }, [entrepriseId]);
-
-  useEffect(() => {
-    if (entrepriseId && selectedExercice) {
+    if (entreprise && exercice) {
       loadEcritures();
     }
-  }, [entrepriseId, selectedExercice]);
-
-  const loadEntreprise = async (id: number) => {
-    try {
-      const data = await entreprisesApi.getOne(id);
-      setEntreprise(data);
-      // Sélectionner le dernier exercice par défaut
-      if (data.exercices && data.exercices.length > 0) {
-        const dernierExercice = data.exercices.sort((a: any, b: any) => b.annee - a.annee)[0];
-        setSelectedExercice(dernierExercice.id);
-      }
-    } catch (err) {
-      console.error('Erreur chargement entreprise:', err);
-    }
-  };
+  }, [entreprise, exercice]);
 
   const loadEcritures = async () => {
-    if (!entrepriseId) return;
+    if (!entreprise || !exercice) return;
 
     setLoading(true);
     try {
-      const data = await ecrituresApi.getAll(entrepriseId, selectedExercice || undefined);
+      const data = await ecrituresApi.getAll(entreprise.id, exercice.id);
       setEcritures(data);
     } catch (err) {
       console.error('Erreur chargement écritures:', err);
@@ -77,11 +51,11 @@ export default function EcrituresPage() {
   };
 
   const handleDeleteAll = async () => {
-    if (!entrepriseId) return;
-    if (!confirm(`Êtes-vous sûr de vouloir supprimer TOUTES les écritures${selectedExercice ? ' de cet exercice' : ''} ? Cette action est irréversible.`)) return;
+    if (!entreprise || !exercice) return;
+    if (!confirm(`Êtes-vous sûr de vouloir supprimer TOUTES les écritures de cet exercice ? Cette action est irréversible.`)) return;
 
     try {
-      const result = await ecrituresApi.deleteAll(entrepriseId, selectedExercice || undefined);
+      const result = await ecrituresApi.deleteAll(entreprise.id, exercice.id);
       alert(result.message);
       loadEcritures();
     } catch (err) {
@@ -113,29 +87,7 @@ export default function EcrituresPage() {
     return matchSearch && matchJournal;
   });
 
-  if (!entrepriseId) {
-    return (
-      <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-blue-50">
-        <TopMenu />
-        <div className="max-w-6xl mx-auto p-8">
-          <div className="bg-white rounded-lg shadow-lg p-8">
-            <h2 className="text-2xl font-bold text-gray-900 mb-6">Liste des écritures</h2>
-            <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-6">
-              <p className="text-yellow-800 mb-4">
-                ⚠️ Veuillez d'abord sélectionner une entreprise
-              </p>
-              <button
-                onClick={() => router.push('/liste')}
-                className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
-              >
-                Choisir une entreprise
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
-    );
-  }
+  if (!entreprise) return null;
 
   if (loading) {
     return (
@@ -150,7 +102,7 @@ export default function EcrituresPage() {
       <TopMenu />
       <div className="max-w-7xl mx-auto p-8">
         <button
-          onClick={() => router.push(`/dashboard/${entrepriseId}`)}
+          onClick={() => router.push(`/dashboard/${entreprise.id}`)}
           className="mb-4 text-blue-600 hover:text-blue-800 flex items-center gap-2"
         >
           ← Retour au dashboard
@@ -159,33 +111,13 @@ export default function EcrituresPage() {
         <div className="bg-white rounded-lg shadow-lg p-8">
           <div className="mb-6">
             <h2 className="text-2xl font-bold text-gray-900 mb-2">Liste des écritures</h2>
-            {entreprise && (
-              <p className="text-gray-600">
-                Entreprise : <span className="font-semibold">{entreprise.raison_sociale}</span>
-              </p>
-            )}
+            <p className="text-gray-600">
+              Entreprise : <span className="font-semibold">{entreprise.raison_sociale}</span>
+            </p>
           </div>
 
-          {/* Filtres et sélection exercice */}
-          <div className="mb-6 grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                Exercice
-              </label>
-              <select
-                value={selectedExercice || ''}
-                onChange={(e) => setSelectedExercice(Number(e.target.value))}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
-              >
-                <option value="">Tous les exercices</option>
-                {entreprise?.exercices?.map((ex: any) => (
-                  <option key={ex.id} value={ex.id}>
-                    Exercice {ex.annee}
-                  </option>
-                ))}
-              </select>
-            </div>
-
+          {/* Filtres */}
+          <div className="mb-6 grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">
                 Journal
@@ -263,16 +195,16 @@ export default function EcrituresPage() {
                   <div key={ecriture.id} className="border border-gray-200 rounded-lg p-4 hover:bg-gray-50">
                     <div className="flex justify-between items-start mb-3">
                       <div className="flex-1">
-                        <div className="flex items-center gap-3 mb-2">
-                          <span className="text-sm font-medium text-blue-600">
+                        <div className="flex items-center flex-wrap gap-2 mb-2">
+                          <span className="px-2 py-1 text-xs font-semibold text-blue-700 bg-blue-100 rounded">
                             {getJournalName(ecriture.journal_id)}
                           </span>
-                          <span className="text-sm text-gray-500">
-                            {new Date(ecriture.date_ecriture).toLocaleDateString('fr-FR')}
+                          <span className="px-2 py-1 text-xs text-gray-700 bg-gray-100 rounded">
+                            📅 {new Date(ecriture.date_ecriture).toLocaleDateString('fr-FR')}
                           </span>
                           {ecriture.numero_piece && (
-                            <span className="text-sm text-gray-500">
-                              N° {ecriture.numero_piece}
+                            <span className="px-2 py-1 text-xs text-gray-700 bg-gray-100 rounded">
+                              📄 N° {ecriture.numero_piece}
                             </span>
                           )}
                         </div>
@@ -298,6 +230,8 @@ export default function EcrituresPage() {
                       <table className="w-full text-sm">
                         <thead className="bg-gray-50">
                           <tr>
+                            <th className="px-3 py-2 text-left text-xs font-medium text-gray-500">Date</th>
+                            <th className="px-3 py-2 text-left text-xs font-medium text-gray-500">N° Pièce</th>
                             <th className="px-3 py-2 text-left text-xs font-medium text-gray-500">Compte</th>
                             <th className="px-3 py-2 text-left text-xs font-medium text-gray-500">Libellé</th>
                             <th className="px-3 py-2 text-right text-xs font-medium text-gray-500">Débit</th>
@@ -307,6 +241,12 @@ export default function EcrituresPage() {
                         <tbody className="divide-y divide-gray-100">
                           {ecriture.lignes.map((ligne, idx) => (
                             <tr key={idx}>
+                              <td className="px-3 py-2 text-xs text-gray-600">
+                                {idx === 0 ? new Date(ecriture.date_ecriture).toLocaleDateString('fr-FR') : ''}
+                              </td>
+                              <td className="px-3 py-2 text-xs text-gray-600">
+                                {idx === 0 && ecriture.numero_piece ? ecriture.numero_piece : ''}
+                              </td>
                               <td className="px-3 py-2 font-mono text-xs">{ligne.numero_compte}</td>
                               <td className="px-3 py-2 text-xs">{ligne.libelle_compte}</td>
                               <td className="px-3 py-2 text-right font-mono text-xs">
@@ -318,7 +258,7 @@ export default function EcrituresPage() {
                             </tr>
                           ))}
                           <tr className="bg-blue-50 font-semibold">
-                            <td colSpan={2} className="px-3 py-2 text-xs">Total</td>
+                            <td colSpan={4} className="px-3 py-2 text-xs">Total</td>
                             <td className="px-3 py-2 text-right font-mono text-xs">{totalDebit.toFixed(2)} €</td>
                             <td className="px-3 py-2 text-right font-mono text-xs">{totalCredit.toFixed(2)} €</td>
                           </tr>
