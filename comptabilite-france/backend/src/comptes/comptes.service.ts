@@ -1,13 +1,17 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { Repository, DataSource } from 'typeorm';
 import { Compte } from './compte.entity';
+import { LigneEcriture } from '../ecritures/ligne-ecriture.entity';
 
 @Injectable()
 export class ComptesService {
   constructor(
     @InjectRepository(Compte)
     private compteRepository: Repository<Compte>,
+    @InjectRepository(LigneEcriture)
+    private ligneEcritureRepository: Repository<LigneEcriture>,
+    private dataSource: DataSource,
   ) {}
 
   async findOrCreate(
@@ -84,5 +88,74 @@ export class ComptesService {
     }
     compte.actif = false;
     await this.compteRepository.save(compte);
+  }
+
+  async fusionner(
+    entrepriseId: number,
+    comptesSource: string[],
+    compteDestination: string,
+  ): Promise<{ nb_lignes_transferees: number; nb_comptes_supprimes: number }> {
+    const queryRunner = this.dataSource.createQueryRunner();
+    await queryRunner.connect();
+    await queryRunner.startTransaction();
+
+    try {
+      // Vérifier que le compte de destination existe
+      const compteDestObj = await this.compteRepository.findOne({
+        where: {
+          entreprise_id: entrepriseId,
+          numero_compte: compteDestination,
+        },
+      });
+
+      if (!compteDestObj) {
+        throw new Error(`Le compte de destination ${compteDestination} n'existe pas`);
+      }
+
+      let nbLignesTransferees = 0;
+      let nbComptesSupprimes = 0;
+
+      // Pour chaque compte source
+      for (const compteSourceNum of comptesSource) {
+        // Trouver le compte source
+        const compteSourceObj = await this.compteRepository.findOne({
+          where: {
+            entreprise_id: entrepriseId,
+            numero_compte: compteSourceNum,
+          },
+        });
+
+        if (!compteSourceObj) {
+          console.warn(`Compte source ${compteSourceNum} introuvable, ignoré`);
+          continue;
+        }
+
+        // Transférer toutes les lignes d'écriture vers le compte de destination
+        const result = await queryRunner.manager.update(
+          LigneEcriture,
+          { numero_compte: compteSourceNum },
+          { numero_compte: compteDestination },
+        );
+
+        nbLignesTransferees += result.affected || 0;
+
+        // Supprimer (désactiver) le compte source
+        compteSourceObj.actif = false;
+        await queryRunner.manager.save(compteSourceObj);
+        nbComptesSupprimes++;
+      }
+
+      await queryRunner.commitTransaction();
+
+      return {
+        nb_lignes_transferees: nbLignesTransferees,
+        nb_comptes_supprimes: nbComptesSupprimes,
+      };
+    } catch (error) {
+      await queryRunner.rollbackTransaction();
+      throw error;
+    } finally {
+      await queryRunner.release();
+    }
   }
 }

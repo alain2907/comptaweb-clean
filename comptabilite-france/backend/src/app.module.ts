@@ -16,6 +16,8 @@ import { EtatsModule } from './etats/etats.module';
 import { ExportModule } from './export/export.module';
 import { ScriptsModule } from './scripts/scripts.module';
 import { TauxTVAModule } from './taux-tva/taux-tva.module';
+import { FacturesModule } from './factures/factures.module';
+// import { TvaDeclarationModule } from './tva-declaration/tva-declaration.module';
 import { Journal } from './journaux/journal.entity';
 import { Exercice } from './exercices/exercice.entity';
 
@@ -45,6 +47,8 @@ import { Exercice } from './exercices/exercice.entity';
     ExportModule,
     ScriptsModule,
     TauxTVAModule,
+    FacturesModule,
+    // TvaDeclarationModule,
   ],
   controllers: [AppController],
   providers: [AppService],

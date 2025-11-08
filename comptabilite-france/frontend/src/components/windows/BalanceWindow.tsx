@@ -2,7 +2,9 @@ import { useState, useEffect } from 'react';
 import { ecrituresApi, type Ecriture } from '../../api/ecritures';
 import { comptesApi, type Compte } from '../../api/comptes';
 import { useEntreprise } from '../../contexts/EntrepriseContext';
+import { useWindows } from '../../contexts/WindowContext';
 import { exportToCsv, formatDateForFilename } from '../../utils/csvExport';
+import GrandLivreWindow from './GrandLivreWindow';
 
 interface LigneBalance {
   numero_compte: string;
@@ -15,6 +17,7 @@ interface LigneBalance {
 
 export default function BalanceWindow() {
   const { entreprise, exercice } = useEntreprise();
+  const { openWindow } = useWindows();
   const [balance, setBalance] = useState<LigneBalance[]>([]);
   const [loading, setLoading] = useState(true);
   const [comptes, setComptes] = useState<Compte[]>([]);
@@ -168,6 +171,15 @@ export default function BalanceWindow() {
     exportToCsv(csvData, filename);
   };
 
+  const handleCompteClick = (numeroCompte: string, libelle: string) => {
+    openWindow(
+      `Grand Livre - ${numeroCompte} ${libelle}`,
+      <GrandLivreWindow numeroCompte={numeroCompte} />,
+      1100,
+      700
+    );
+  };
+
   return (
     <div className="h-full flex flex-col p-4 bg-white">
       <div className="mb-4 flex justify-between items-start">
@@ -284,8 +296,8 @@ export default function BalanceWindow() {
             </thead>
             <tbody className="divide-y divide-gray-200">
               {filteredBalance.map((ligne, idx) => (
-                <tr key={idx} className="hover:bg-blue-50">
-                  <td className="px-3 py-2 font-mono text-blue-600 font-semibold">{ligne.numero_compte}</td>
+                <tr key={idx} className="hover:bg-blue-50 cursor-pointer" onClick={() => handleCompteClick(ligne.numero_compte, ligne.libelle)}>
+                  <td className="px-3 py-2 font-mono text-blue-600 font-semibold hover:underline">{ligne.numero_compte}</td>
                   <td className="px-3 py-2 text-gray-700">{ligne.libelle}</td>
                   <td className="px-3 py-2 text-right font-mono text-gray-900">
                     {ligne.debitTotal > 0 ? ligne.debitTotal.toFixed(2) : ''}

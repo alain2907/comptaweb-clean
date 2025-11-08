@@ -36,4 +36,17 @@ export class ComptesController {
   async remove(@Param('id', ParseIntPipe) id: number) {
     return await this.comptesService.remove(id);
   }
+
+  @Post('fusionner')
+  async fusionner(@Body() data: {
+    entreprise_id: number;
+    comptes_source: string[];
+    compte_destination: string;
+  }) {
+    return await this.comptesService.fusionner(
+      data.entreprise_id,
+      data.comptes_source,
+      data.compte_destination,
+    );
+  }
 }

@@ -3,7 +3,9 @@ import { ecrituresApi, type Ecriture } from '../../api/ecritures';
 import { comptesApi, type Compte } from '../../api/comptes';
 import { journauxApi, type Journal } from '../../api/journaux';
 import { useEntreprise } from '../../contexts/EntrepriseContext';
+import { useWindows } from '../../contexts/WindowContext';
 import { exportToCsv, formatDateForFilename } from '../../utils/csvExport';
+import EcritureWindow from './EcritureWindow';
 
 interface LigneGrandLivre {
   ecritureId: number;
@@ -24,14 +26,19 @@ interface CompteGrandLivre {
   soldeFinal: number;
 }
 
-export default function GrandLivreWindow() {
+interface GrandLivreWindowProps {
+  numeroCompte?: string;
+}
+
+export default function GrandLivreWindow({ numeroCompte }: GrandLivreWindowProps = {}) {
   const { entreprise, exercice } = useEntreprise();
+  const { openWindow } = useWindows();
   const [grandLivre, setGrandLivre] = useState<CompteGrandLivre[]>([]);
   const [loading, setLoading] = useState(true);
   const [comptes, setComptes] = useState<Compte[]>([]);
   const [journaux, setJournaux] = useState<Journal[]>([]);
   const [filterClasse, setFilterClasse] = useState<string>('');
-  const [filterCompte, setFilterCompte] = useState<string>('');
+  const [filterCompte, setFilterCompte] = useState<string>(numeroCompte || '');
   const [dateDebut, setDateDebut] = useState<string>('');
   const [dateFin, setDateFin] = useState<string>('');
   const [filterCompteDebut, setFilterCompteDebut] = useState<string>('');
@@ -197,6 +204,16 @@ export default function GrandLivreWindow() {
     exportToCsv(csvData, filename);
   };
 
+  const handleEcritureClick = (ecritureId: number, numeroPiece: string) => {
+    // Ouvrir une nouvelle fenêtre avec les détails de l'écriture
+    openWindow(
+      `Écriture ${numeroPiece}`,
+      <EcritureWindow ecritureId={ecritureId} />,
+      800,
+      600
+    );
+  };
+
   return (
     <div className="h-full flex flex-col p-4 bg-white">
       <div className="mb-4 flex justify-between items-start">
@@ -356,10 +373,15 @@ export default function GrandLivreWindow() {
                   </thead>
                   <tbody className="divide-y divide-gray-200">
                     {compte.lignes.map((ligne, ligneIdx) => (
-                      <tr key={ligneIdx} className="hover:bg-blue-50">
+                      <tr
+                        key={ligneIdx}
+                        className="hover:bg-blue-50 cursor-pointer"
+                        onClick={() => handleEcritureClick(ligne.ecritureId, ligne.numeroPiece)}
+                        title="Cliquer pour voir l'écriture complète"
+                      >
                         <td className="px-2 py-2 font-mono">{new Date(ligne.date).toLocaleDateString('fr-FR')}</td>
                         <td className="px-2 py-2 font-mono font-semibold text-blue-600">{ligne.journal}</td>
-                        <td className="px-2 py-2 font-mono">{ligne.numeroPiece}</td>
+                        <td className="px-2 py-2 font-mono hover:underline">{ligne.numeroPiece}</td>
                         <td className="px-2 py-2">{ligne.libelle}</td>
                         <td className="px-2 py-2 text-right font-mono">{ligne.debit > 0 ? ligne.debit.toFixed(2) : ''}</td>
                         <td className="px-2 py-2 text-right font-mono">{ligne.credit > 0 ? ligne.credit.toFixed(2) : ''}</td>

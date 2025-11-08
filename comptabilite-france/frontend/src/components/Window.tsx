@@ -10,6 +10,7 @@ export default function Window({ window }: WindowProps) {
   const windowRef = useRef<HTMLDivElement>(null);
   const [isDragging, setIsDragging] = useState(false);
   const [isResizing, setIsResizing] = useState(false);
+  const [resizeDirection, setResizeDirection] = useState<'se' | 'e' | 's'>('se');
   const [dragStart, setDragStart] = useState({ x: 0, y: 0 });
   const [resizeStart, setResizeStart] = useState({ x: 0, y: 0, width: 0, height: 0 });
 
@@ -25,10 +26,11 @@ export default function Window({ window }: WindowProps) {
     });
   };
 
-  const handleMouseDownResize = (e: React.MouseEvent) => {
+  const handleMouseDownResize = (e: React.MouseEvent, direction: 'se' | 'e' | 's' = 'se') => {
     e.stopPropagation();
     bringToFront(window.id);
     setIsResizing(true);
+    setResizeDirection(direction);
     setResizeStart({
       x: e.clientX,
       y: e.clientY,
@@ -48,8 +50,18 @@ export default function Window({ window }: WindowProps) {
       if (isResizing) {
         const deltaX = e.clientX - resizeStart.x;
         const deltaY = e.clientY - resizeStart.y;
-        const newWidth = Math.max(400, resizeStart.width + deltaX);
-        const newHeight = Math.max(300, resizeStart.height + deltaY);
+
+        let newWidth = resizeStart.width;
+        let newHeight = resizeStart.height;
+
+        // Redimensionnement selon la direction
+        if (resizeDirection === 'se' || resizeDirection === 'e') {
+          newWidth = Math.max(400, resizeStart.width + deltaX);
+        }
+        if (resizeDirection === 'se' || resizeDirection === 's') {
+          newHeight = Math.max(300, resizeStart.height + deltaY);
+        }
+
         updateSize(window.id, newWidth, newHeight);
       }
     };
@@ -119,18 +131,35 @@ export default function Window({ window }: WindowProps) {
         {window.component}
       </div>
 
-      {/* Poignée de redimensionnement */}
+      {/* Poignée de redimensionnement - Plus visible */}
       <div
-        className="absolute bottom-0 right-0 w-4 h-4 cursor-se-resize"
+        className="absolute bottom-0 right-0 w-6 h-6 cursor-se-resize group"
         onMouseDown={handleMouseDownResize}
+        title="Redimensionner"
       >
-        <svg className="w-full h-full text-gray-400" viewBox="0 0 16 16">
-          <path
-            fill="currentColor"
-            d="M16 16V14h-2v2h2zm0-4V8h-2v4h2zm-4 4v-2h-2v2h2zM8 16v-2H6v2h2zm8-8V4h-2v4h2zm-4 0V4h-2v4h2z"
-          />
-        </svg>
+        <div className="absolute bottom-0 right-0 w-full h-full bg-gradient-to-tl from-gray-300 to-transparent group-hover:from-blue-400 transition-colors opacity-50 group-hover:opacity-100">
+          <svg className="absolute bottom-0 right-0 w-5 h-5 text-gray-600 group-hover:text-blue-700" viewBox="0 0 16 16">
+            <path
+              fill="currentColor"
+              d="M16 16V14h-2v2h2zm0-4V8h-2v4h2zm-4 4v-2h-2v2h2zM8 16v-2H6v2h2zm8-8V4h-2v4h2zm-4 0V4h-2v4h2z"
+            />
+          </svg>
+        </div>
       </div>
+
+      {/* Bordures de redimensionnement - Droite */}
+      <div
+        className="absolute right-0 top-0 bottom-0 w-1 cursor-ew-resize hover:bg-blue-400 transition-colors"
+        onMouseDown={(e) => handleMouseDownResize(e, 'e')}
+        title="Redimensionner horizontalement"
+      />
+
+      {/* Bordures de redimensionnement - Bas */}
+      <div
+        className="absolute bottom-0 left-0 right-0 h-1 cursor-ns-resize hover:bg-blue-400 transition-colors"
+        onMouseDown={(e) => handleMouseDownResize(e, 's')}
+        title="Redimensionner verticalement"
+      />
     </div>
   );
 }
