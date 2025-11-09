@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { ConfigModule } from '@nestjs/config';
+import { ScheduleModule } from '@nestjs/schedule';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { EntreprisesModule } from './entreprises/entreprises.module';
@@ -17,6 +18,7 @@ import { ExportModule } from './export/export.module';
 import { ScriptsModule } from './scripts/scripts.module';
 import { TauxTVAModule } from './taux-tva/taux-tva.module';
 import { FacturesModule } from './factures/factures.module';
+import { UploadsModule } from './uploads/uploads.module';
 // import { TvaDeclarationModule } from './tva-declaration/tva-declaration.module';
 import { Journal } from './journaux/journal.entity';
 import { Exercice } from './exercices/exercice.entity';
@@ -26,6 +28,7 @@ import { Exercice } from './exercices/exercice.entity';
     ConfigModule.forRoot({
       isGlobal: true,
     }),
+    ScheduleModule.forRoot(),
     TypeOrmModule.forRoot({
       type: 'sqlite',
       database: process.env.DB_PATH || 'data/comptabilite.sqlite',
@@ -48,6 +51,7 @@ import { Exercice } from './exercices/exercice.entity';
     ScriptsModule,
     TauxTVAModule,
     FacturesModule,
+    UploadsModule,
     // TvaDeclarationModule,
   ],
   controllers: [AppController],

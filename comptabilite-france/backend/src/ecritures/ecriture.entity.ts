@@ -6,6 +6,7 @@ import {
   OneToMany,
   JoinColumn,
   CreateDateColumn,
+  UpdateDateColumn,
 } from 'typeorm';
 import { Journal } from '../journaux/journal.entity';
 import { Exercice } from '../exercices/exercice.entity';
@@ -44,4 +45,7 @@ export class Ecriture {
 
   @CreateDateColumn()
   date_creation: Date;
+
+  @UpdateDateColumn()
+  date_modification: Date;
 }

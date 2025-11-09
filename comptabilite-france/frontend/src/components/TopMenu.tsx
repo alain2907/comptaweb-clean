@@ -63,6 +63,17 @@ export default function TopMenu() {
             alert('Impossible d\'ouvrir le dossier scripts');
           }
         }},
+        { label: 'Ouvrir le dossier des imports (uploads)…', action: async () => {
+          try {
+            const res = await fetch('http://localhost:3001/api/uploads/open-folder');
+            if (res.ok) {
+              const data = await res.json();
+              alert(`Dossier ouvert : ${data.directory}`);
+            }
+          } catch (e) {
+            alert('Impossible d\'ouvrir le dossier uploads');
+          }
+        }},
         { label: 'Analyse CSV…', action: () => router.push('/analyse-csv') },
         { label: 'Génération écritures fournisseurs CSV…', action: () => router.push('/generation-ecritures-csv') },
         { label: 'Génération écritures clients CSV…', action: () => router.push('/generation-ecritures-clients-csv') },

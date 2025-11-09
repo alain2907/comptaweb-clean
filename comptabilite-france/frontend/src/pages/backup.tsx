@@ -189,8 +189,26 @@ export default function BackupPage() {
             )}
           </div>
 
+          {/* Informations sauvegarde automatique */}
+          <div className="mt-6 bg-blue-50 border border-blue-200 rounded-lg p-4">
+            <div className="flex gap-3">
+              <div className="text-2xl">⚙️</div>
+              <div className="flex-1">
+                <p className="font-semibold text-blue-900 mb-2">
+                  Sauvegarde automatique configurée
+                </p>
+                <ul className="text-sm text-blue-800 space-y-1">
+                  <li>✓ Quotidienne à 2h du matin (heure de Paris)</li>
+                  <li>✓ Conservation des 7 dernières sauvegardes</li>
+                  <li>✓ Uniquement si des opérations ont été effectuées</li>
+                  <li>✓ Suppression automatique des anciennes sauvegardes</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
           {/* Avertissement */}
-          <div className="mt-6 bg-yellow-50 border border-yellow-200 rounded-lg p-4">
+          <div className="mt-4 bg-yellow-50 border border-yellow-200 rounded-lg p-4">
             <div className="flex gap-3">
               <div className="text-2xl">💡</div>
               <div className="flex-1">
@@ -198,10 +216,10 @@ export default function BackupPage() {
                   Conseils de sauvegarde
                 </p>
                 <ul className="text-sm text-yellow-800 space-y-1">
-                  <li>• Créez des sauvegardes régulières (quotidiennes ou hebdomadaires)</li>
-                  <li>• Stockez les sauvegardes dans un endroit sûr (disque externe, cloud)</li>
-                  <li>• Testez régulièrement vos sauvegardes en les restaurant</li>
-                  <li>• Conservez plusieurs sauvegardes de différentes dates</li>
+                  <li>• Les sauvegardes automatiques sont créées chaque jour à 2h</li>
+                  <li>• Téléchargez régulièrement une sauvegarde sur un disque externe</li>
+                  <li>• Testez vos sauvegardes en les restaurant sur un environnement de test</li>
+                  <li>• Conservez des copies importantes hors site (cloud, autre ordinateur)</li>
                 </ul>
               </div>
             </div>
