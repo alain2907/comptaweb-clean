@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/router';
 import { useEntreprise } from '../contexts/EntrepriseContext';
 import { useWindows } from '../contexts/WindowContext';
+import { useAuth } from '../hooks/useAuth';
 import BalanceWindow from './windows/BalanceWindow';
 import GrandLivreWindow from './windows/GrandLivreWindow';
 
@@ -21,6 +22,7 @@ export default function TopMenu() {
   const [openMenu, setOpenMenu] = useState<string | null>(null);
   const { entreprise, exercice } = useEntreprise();
   const { openWindow } = useWindows();
+  const { user, logout } = useAuth();
 
   const topMenus: TopMenuSection[] = [
     {
@@ -246,11 +248,20 @@ export default function TopMenu() {
               </span>
             )}
           </div>
+          {user && (
+            <span className="text-xs opacity-75">{user.email}</span>
+          )}
           <button
             onClick={() => router.push('/selection-entreprise')}
             className="text-xs px-3 py-1 bg-blue-500 hover:bg-blue-400 rounded transition-colors"
           >
             Changer
+          </button>
+          <button
+            onClick={logout}
+            className="text-xs px-3 py-1 bg-red-500 hover:bg-red-400 rounded transition-colors"
+          >
+            Déconnexion
           </button>
         </div>
       </div>

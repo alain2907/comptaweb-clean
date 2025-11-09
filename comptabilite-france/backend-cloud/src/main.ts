@@ -12,6 +12,8 @@ async function bootstrap() {
       process.env.FRONTEND_PROD_URL || 'http://localhost:5173',
       'http://localhost:3000',
       'http://localhost:5173',
+      'https://frontend-2wcxk01am-alains-projects-9dd030b8.vercel.app',
+      /\.vercel\.app$/, // Autoriser tous les sous-domaines Vercel
     ],
     credentials: true,
   });
