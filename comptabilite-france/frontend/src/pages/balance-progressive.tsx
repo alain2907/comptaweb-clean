@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/router';
 import TopMenu from '../components/TopMenu';
 import { useEntreprise } from '../contexts/EntrepriseContext';
+import { localApiCall } from '../lib/dualApiClient';
 
 type ApiRow = {
   account: string;
@@ -68,8 +69,8 @@ export default function BalanceProgressivePage() {
       if (fin) params.append('compteFin', fin);
       if (cl) params.append('classe', cl);
 
-      const res = await fetch(
-        `http://localhost:3001/api/etats/balance-progressive?${params.toString()}`,
+      const res = await localApiCall(
+        `/etats/balance-progressive?${params.toString()}`,
         { cache: 'no-store' }
       );
       if (!res.ok) throw new Error(await res.text());
@@ -96,8 +97,8 @@ export default function BalanceProgressivePage() {
         exerciceId: exercice.id.toString(),
       });
 
-      const res = await fetch(
-        `http://localhost:3001/api/etats/mouvements-compte?${params.toString()}`,
+      const res = await localApiCall(
+        `/etats/mouvements-compte?${params.toString()}`,
         { cache: 'no-store' }
       );
       if (!res.ok) throw new Error(await res.text());
