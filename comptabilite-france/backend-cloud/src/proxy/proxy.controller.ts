@@ -149,9 +149,11 @@ export class ProxyController {
   @Get('comptes')
   async getComptes(
     @Query('userId') userId: string,
-    @Query('exerciceId') exerciceId?: string,
+    @Query('entreprise_id') entrepriseId?: string,
+    @Query('exercice_id') exerciceId?: string,
   ) {
     return this.sendCommand(userId, 'comptes:list', {
+      entrepriseId: entrepriseId ? +entrepriseId : undefined,
       exerciceId: exerciceId ? +exerciceId : undefined,
     });
   }
@@ -159,10 +161,12 @@ export class ProxyController {
   @Get('comptes/search')
   async searchComptes(
     @Query('userId') userId: string,
-    @Query('term') term: string,
-    @Query('exerciceId') exerciceId?: string,
+    @Query('entreprise_id') entrepriseId?: string,
+    @Query('q') term?: string,
+    @Query('exercice_id') exerciceId?: string,
   ) {
     return this.sendCommand(userId, 'comptes:search', {
+      entrepriseId: entrepriseId ? +entrepriseId : undefined,
       term,
       exerciceId: exerciceId ? +exerciceId : undefined,
     });
