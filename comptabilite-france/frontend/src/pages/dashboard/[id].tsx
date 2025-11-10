@@ -41,7 +41,7 @@ export default function DashboardPage() {
   }, [id]);
 
   useEffect(() => {
-    if (entreprise && exerciceActuel) {
+    if (entreprise) {
       loadEcritures();
     }
   }, [entreprise, exercice]);
