@@ -52,7 +52,7 @@
 
 ### Exemple : Récupérer les entreprises depuis Vercel
 
-1. **Utilisateur** ouvre l'app Vercel : `https://frontend-c9n7ey18e-alains-projects-9dd030b8.vercel.app`
+1. **Utilisateur** ouvre l'app Vercel : `https://frontend-gea4aslwl-alains-projects-9dd030b8.vercel.app`
 
 2. **Frontend** (mode proxy) appelle :
    ```
@@ -200,7 +200,7 @@ curl "https://marvelous-joy-production.up.railway.app/api/proxy/entreprises?user
 
 ### 3. Vérification du Site Vercel
 ```bash
-curl https://frontend-c9n7ey18e-alains-projects-9dd030b8.vercel.app
+curl https://frontend-gea4aslwl-alains-projects-9dd030b8.vercel.app
 ```
 **Résultat** : ✅ Page HTML retournée avec succès
 
@@ -210,7 +210,7 @@ curl https://frontend-c9n7ey18e-alains-projects-9dd030b8.vercel.app
 
 | Service | URL | Statut |
 |---------|-----|--------|
-| **Frontend Vercel** | https://frontend-c9n7ey18e-alains-projects-9dd030b8.vercel.app | ✅ Actif |
+| **Frontend Vercel** | https://frontend-gea4aslwl-alains-projects-9dd030b8.vercel.app | ✅ Actif |
 | **Backend Railway** | https://marvelous-joy-production.up.railway.app | ✅ Actif |
 | **Backend Local** | http://localhost:3001 | ✅ Actif (doit tourner sur le PC) |
 
