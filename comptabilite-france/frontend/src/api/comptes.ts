@@ -11,8 +11,12 @@ export interface Compte {
 }
 
 export const comptesApi = {
-  async getAll(entrepriseId: number): Promise<Compte[]> {
-    return localApiGet<Compte[]>(`/comptes?entreprise_id=${entrepriseId}`);
+  async getAll(entrepriseId: number, exerciceId?: number): Promise<Compte[]> {
+    const params = new URLSearchParams({ entreprise_id: entrepriseId.toString() });
+    if (exerciceId) {
+      params.append('exercice_id', exerciceId.toString());
+    }
+    return localApiGet<Compte[]>(`/comptes?${params}`);
   },
 
   async findByEntreprise(entrepriseId: number): Promise<Compte[]> {

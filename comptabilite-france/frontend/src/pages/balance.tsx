@@ -29,10 +29,10 @@ export default function BalancePage() {
   }, [entreprise, router]);
 
   useEffect(() => {
-    if (entreprise) {
-      loadComptes(entreprise.id);
+    if (entreprise && exercice) {
+      loadComptes(entreprise.id, exercice.id);
     }
-  }, [entreprise]);
+  }, [entreprise, exercice]);
 
   useEffect(() => {
     if (entreprise && exercice && comptes.length > 0) {
@@ -40,9 +40,9 @@ export default function BalancePage() {
     }
   }, [entreprise, exercice, comptes]);
 
-  const loadComptes = async (id: number) => {
+  const loadComptes = async (id: number, exerciceId: number) => {
     try {
-      const data = await comptesApi.getAll(id);
+      const data = await comptesApi.getAll(id, exerciceId);
       setComptes(data);
     } catch (err) {
       console.error('Erreur chargement comptes:', err);
