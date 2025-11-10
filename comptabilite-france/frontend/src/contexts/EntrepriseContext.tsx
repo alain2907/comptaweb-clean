@@ -24,20 +24,24 @@ export function EntrepriseProvider({ children }: { children: ReactNode }) {
   // Charger les entreprises au montage
   useEffect(() => {
     async function loadEntreprises() {
+      console.log('[EntrepriseContext] Chargement des entreprises...');
       try {
         const data = await entreprisesApi.getAll();
+        console.log('[EntrepriseContext] Entreprises chargées', { count: data.length, data });
         setEntreprises(data);
 
         // Restaurer l'entreprise depuis le localStorage
         const savedEntrepriseId = localStorage.getItem('selectedEntrepriseId');
+        console.log('[EntrepriseContext] savedEntrepriseId from localStorage', savedEntrepriseId);
         if (savedEntrepriseId) {
           const ent = data.find((e) => e.id === parseInt(savedEntrepriseId));
+          console.log('[EntrepriseContext] Entreprise trouvée', ent);
           if (ent) {
             setEntreprise(ent);
           }
         }
       } catch (error) {
-        console.error('Erreur lors du chargement des entreprises:', error);
+        console.error('[EntrepriseContext] Erreur lors du chargement des entreprises:', error);
       } finally {
         setLoading(false);
       }
@@ -47,6 +51,7 @@ export function EntrepriseProvider({ children }: { children: ReactNode }) {
 
   // Charger les exercices quand l'entreprise change
   useEffect(() => {
+    console.log('[EntrepriseContext] useEffect exercices, entreprise=', entreprise?.id);
     if (!entreprise) {
       setExercices([]);
       setExercice(null);
@@ -54,14 +59,18 @@ export function EntrepriseProvider({ children }: { children: ReactNode }) {
     }
 
     async function loadExercices() {
+      console.log('[EntrepriseContext] Chargement des exercices pour entreprise', entreprise.id);
       try {
         const data = await exercicesApi.getByEntreprise(entreprise!.id);
+        console.log('[EntrepriseContext] Exercices chargés', { count: data.length, data });
         setExercices(data);
 
         // Restaurer l'exercice depuis le localStorage
         const savedExerciceId = localStorage.getItem('selectedExerciceId');
+        console.log('[EntrepriseContext] savedExerciceId from localStorage', savedExerciceId);
         if (savedExerciceId) {
           const ex = data.find((e) => e.id === parseInt(savedExerciceId));
+          console.log('[EntrepriseContext] Exercice trouvé', ex);
           if (ex) {
             setExercice(ex);
             return;
@@ -70,10 +79,11 @@ export function EntrepriseProvider({ children }: { children: ReactNode }) {
 
         // Sinon, sélectionner le premier exercice
         if (data.length > 0) {
+          console.log('[EntrepriseContext] Sélection du premier exercice', data[0]);
           setExercice(data[0]);
         }
       } catch (error) {
-        console.error('Erreur lors du chargement des exercices:', error);
+        console.error('[EntrepriseContext] Erreur lors du chargement des exercices:', error);
       }
     }
     loadExercices();
