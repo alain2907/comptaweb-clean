@@ -11,6 +11,18 @@ const CLOUD_API_URL = process.env.NEXT_PUBLIC_CLOUD_API_URL || 'https://marvelou
 // En production, TOUJOURS utiliser le mode proxy sauf si explicitement défini
 const API_MODE = process.env.NEXT_PUBLIC_API_MODE || (isDev ? 'local' : 'proxy');
 
+// Debug logs (à supprimer après vérification)
+if (typeof window !== 'undefined') {
+  console.log('[DualApiClient] Configuration:', {
+    NODE_ENV: process.env.NODE_ENV,
+    isDev,
+    API_MODE,
+    NEXT_PUBLIC_API_MODE: process.env.NEXT_PUBLIC_API_MODE,
+    LOCAL_API_URL,
+    CLOUD_API_URL
+  });
+}
+
 // userId pour le mode proxy (sera récupéré depuis le contexte utilisateur en prod)
 const getUserId = () => {
   // TODO: Récupérer depuis le contexte utilisateur Firebase
