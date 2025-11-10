@@ -1,5 +1,7 @@
-import { useState, FormEvent } from 'react';
+import { useState } from 'react';
+import type { FormEvent } from 'react';
 import { useRouter } from 'next/router';
+import { cloudApiPost } from '../lib/dualApiClient';
 
 export default function Login() {
   const router = useRouter();
@@ -14,17 +16,8 @@ export default function Login() {
     setLoading(true);
 
     try {
-      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/auth/login`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, password }),
-      });
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.message || 'Échec de la connexion');
-      }
+      // L'authentification se fait toujours via Railway (cloudApiPost)
+      const data = await cloudApiPost<any>('/auth/login', { email, password });
 
       // Sauvegarder le token dans localStorage ET cookies
       const token = data.accessToken || data.access_token;
