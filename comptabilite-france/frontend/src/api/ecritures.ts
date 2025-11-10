@@ -1,6 +1,4 @@
-import axios from 'axios';
-
-const API_URL = '/api';
+import { localApiGet, localApiPost, localApiPatch, localApiDelete } from '../lib/dualApiClient';
 
 export interface LigneEcriture {
   id?: number;
@@ -28,27 +26,23 @@ export const ecrituresApi = {
     if (exerciceId) {
       params.append('exercice_id', exerciceId.toString());
     }
-    const response = await axios.get(`${API_URL}/ecritures?${params}`);
-    return response.data;
+    return localApiGet<Ecriture[]>(`/ecritures?${params}`);
   },
 
   async getOne(id: number): Promise<Ecriture> {
-    const response = await axios.get(`${API_URL}/ecritures/${id}`);
-    return response.data;
+    return localApiGet<Ecriture>(`/ecritures/${id}`);
   },
 
   async create(ecriture: Omit<Ecriture, 'id' | 'date_creation'>): Promise<Ecriture> {
-    const response = await axios.post(`${API_URL}/ecritures`, ecriture);
-    return response.data;
+    return localApiPost<Ecriture>('/ecritures', ecriture);
   },
 
   async update(id: number, ecriture: Omit<Ecriture, 'id' | 'date_creation'>): Promise<Ecriture> {
-    const response = await axios.patch(`${API_URL}/ecritures/${id}`, ecriture);
-    return response.data;
+    return localApiPatch<Ecriture>(`/ecritures/${id}`, ecriture);
   },
 
   async delete(id: number): Promise<void> {
-    await axios.delete(`${API_URL}/ecritures/${id}`);
+    return localApiDelete<void>(`/ecritures/${id}`);
   },
 
   async deleteAll(entrepriseId: number, exerciceId?: number): Promise<{ deleted: number; message: string }> {
@@ -56,7 +50,6 @@ export const ecrituresApi = {
     if (exerciceId) {
       params.append('exercice_id', exerciceId.toString());
     }
-    const response = await axios.delete(`${API_URL}/ecritures?${params}`);
-    return response.data;
+    return localApiDelete<{ deleted: number; message: string }>(`/ecritures?${params}`);
   },
 };

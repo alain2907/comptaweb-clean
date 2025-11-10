@@ -1,6 +1,4 @@
-import axios from 'axios';
-
-const API_URL = '/api/backup';
+import { localApiCall } from '../lib/dualApiClient';
 
 export interface Backup {
   name: string;
@@ -10,26 +8,24 @@ export interface Backup {
 
 export const backupApi = {
   async exportDatabase(): Promise<Blob> {
-    const response = await axios.get(`${API_URL}/export`, {
-      responseType: 'blob',
-    });
-    return response.data;
+    const response = await localApiCall('/backup/export', { method: 'GET' });
+    return response.blob();
   },
 
   async importDatabase(file: File): Promise<{ message: string }> {
     const formData = new FormData();
     formData.append('file', file);
 
-    const response = await axios.post(`${API_URL}/import`, formData, {
-      headers: {
-        'Content-Type': 'multipart/form-data',
-      },
+    const response = await localApiCall('/backup/import', {
+      method: 'POST',
+      body: formData,
+      headers: {}, // Ne pas définir Content-Type, le navigateur le fera automatiquement pour FormData
     });
-    return response.data;
+    return response.json();
   },
 
   async listBackups(): Promise<Backup[]> {
-    const response = await axios.get(`${API_URL}/list`);
-    return response.data;
+    const response = await localApiCall('/backup/list', { method: 'GET' });
+    return response.json();
   },
 };

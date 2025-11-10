@@ -1,6 +1,4 @@
-import axios from 'axios';
-
-const API_URL = '/api/taux-tva';
+import { localApiGet, localApiPost, localApiPatch, localApiDelete } from '../lib/dualApiClient';
 
 export interface TauxTVA {
   id?: number;
@@ -13,26 +11,22 @@ export interface TauxTVA {
 
 export const tauxTvaApi = {
   async getAll(entrepriseId: number): Promise<TauxTVA[]> {
-    const response = await axios.get(`${API_URL}?entreprise_id=${entrepriseId}`);
-    return response.data;
+    return localApiGet<TauxTVA[]>(`/taux-tva?entreprise_id=${entrepriseId}`);
   },
 
   async getOne(id: number): Promise<TauxTVA> {
-    const response = await axios.get(`${API_URL}/${id}`);
-    return response.data;
+    return localApiGet<TauxTVA>(`/taux-tva/${id}`);
   },
 
   async create(taux: Omit<TauxTVA, 'id'>): Promise<TauxTVA> {
-    const response = await axios.post(API_URL, taux);
-    return response.data;
+    return localApiPost<TauxTVA>('/taux-tva', taux);
   },
 
   async update(id: number, data: Partial<TauxTVA>): Promise<TauxTVA> {
-    const response = await axios.patch(`${API_URL}/${id}`, data);
-    return response.data;
+    return localApiPatch<TauxTVA>(`/taux-tva/${id}`, data);
   },
 
   async delete(id: number): Promise<void> {
-    await axios.delete(`${API_URL}/${id}`);
+    return localApiDelete<void>(`/taux-tva/${id}`);
   },
 };

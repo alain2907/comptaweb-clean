@@ -57,9 +57,13 @@ export async function localApiCall(
   const token = user ? await user.getIdToken() : null;
 
   const headers: HeadersInit = {
-    'Content-Type': 'application/json',
     ...(options.headers || {}),
   };
+
+  // Ne pas définir Content-Type pour FormData (le navigateur le fait automatiquement)
+  if (!(options.body instanceof FormData)) {
+    headers['Content-Type'] = 'application/json';
+  }
 
   if (token) {
     headers['Authorization'] = `Bearer ${token}`;
@@ -98,9 +102,13 @@ export async function cloudApiCall(
   const token = user ? await user.getIdToken() : null;
 
   const headers: HeadersInit = {
-    'Content-Type': 'application/json',
     ...(options.headers || {}),
   };
+
+  // Ne pas définir Content-Type pour FormData (le navigateur le fait automatiquement)
+  if (!(options.body instanceof FormData)) {
+    headers['Content-Type'] = 'application/json';
+  }
 
   if (token) {
     headers['Authorization'] = `Bearer ${token}`;

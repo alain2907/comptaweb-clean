@@ -1,6 +1,4 @@
-import axios from 'axios';
-
-const API_URL = '/api/fec';
+import { localApiCall } from '../lib/dualApiClient';
 
 export interface ImportFECResult {
   success: boolean;
@@ -19,12 +17,12 @@ export const fecApi = {
     formData.append('entreprise_id', entrepriseId.toString());
     formData.append('exercice_id', exerciceId.toString());
 
-    const response = await axios.post(`${API_URL}/import`, formData, {
-      headers: {
-        'Content-Type': 'multipart/form-data',
-      },
+    const response = await localApiCall('/fec/import', {
+      method: 'POST',
+      body: formData,
+      headers: {}, // Ne pas définir Content-Type, le navigateur le fera automatiquement pour FormData
     });
 
-    return response.data;
+    return response.json();
   },
 };
