@@ -22,39 +22,48 @@ export default function BalancePage() {
   const [comptes, setComptes] = useState<Compte[]>([]);
   const [filterClasse, setFilterClasse] = useState<string>('');
 
+  console.log('[Balance] Render', { entreprise: entreprise?.id, exercice: exercice?.id, comptesCount: comptes.length, loading });
+
   useEffect(() => {
+    console.log('[Balance] useEffect entreprise check', { entreprise: entreprise?.id });
     if (!entreprise) {
       router.push('/selection-entreprise');
     }
   }, [entreprise, router]);
 
   useEffect(() => {
+    console.log('[Balance] useEffect loadComptes', { entreprise: entreprise?.id, exercice: exercice?.id });
     if (entreprise && exercice) {
       loadComptes(entreprise.id, exercice.id);
     }
   }, [entreprise, exercice]);
 
   useEffect(() => {
+    console.log('[Balance] useEffect calculerBalance', { entreprise: entreprise?.id, exercice: exercice?.id, comptesCount: comptes.length });
     if (entreprise && exercice && comptes.length > 0) {
       calculerBalance();
     }
   }, [entreprise, exercice, comptes]);
 
   const loadComptes = async (id: number, exerciceId: number) => {
+    console.log('[Balance] loadComptes appelé', { id, exerciceId });
     try {
       const data = await comptesApi.getAll(id, exerciceId);
+      console.log('[Balance] Comptes chargés', { count: data.length, data });
       setComptes(data);
     } catch (err) {
-      console.error('Erreur chargement comptes:', err);
+      console.error('[Balance] Erreur chargement comptes:', err);
     }
   };
 
   const calculerBalance = async () => {
     if (!entreprise || !exercice) return;
 
+    console.log('[Balance] calculerBalance appelé', { entrepriseId: entreprise.id, exerciceId: exercice.id });
     setLoading(true);
     try {
       const ecritures = await ecrituresApi.getAll(entreprise.id, exercice.id);
+      console.log('[Balance] Écritures chargées', { count: ecritures.length });
 
       // Calculer les totaux par compte
       const totauxParCompte: { [key: string]: { debit: number; credit: number } } = {};
