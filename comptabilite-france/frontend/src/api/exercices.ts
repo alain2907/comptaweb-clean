@@ -1,6 +1,4 @@
-import axios from 'axios';
-
-const API_URL = 'http://localhost:3001/api';
+import { localApiGet, localApiPost, localApiPatch, localApiDelete } from '../lib/dualApiClient';
 
 export interface Exercice {
   id?: number;
@@ -14,31 +12,26 @@ export interface Exercice {
 
 export const exercicesApi = {
   async getAll(): Promise<Exercice[]> {
-    const response = await axios.get(`${API_URL}/exercices`);
-    return response.data;
+    return localApiGet<Exercice[]>('/api/exercices');
   },
 
   async getByEntreprise(entrepriseId: number): Promise<Exercice[]> {
-    const response = await axios.get(`${API_URL}/exercices/entreprise/${entrepriseId}`);
-    return response.data;
+    return localApiGet<Exercice[]>(`/api/exercices/entreprise/${entrepriseId}`);
   },
 
   async getOne(id: number): Promise<Exercice> {
-    const response = await axios.get(`${API_URL}/exercices/${id}`);
-    return response.data;
+    return localApiGet<Exercice>(`/api/exercices/${id}`);
   },
 
   async create(exercice: Partial<Exercice>): Promise<Exercice> {
-    const response = await axios.post(`${API_URL}/exercices`, exercice);
-    return response.data;
+    return localApiPost<Exercice>('/api/exercices', exercice);
   },
 
   async update(id: number, exercice: Partial<Exercice>): Promise<Exercice> {
-    const response = await axios.patch(`${API_URL}/exercices/${id}`, exercice);
-    return response.data;
+    return localApiPatch<Exercice>(`/api/exercices/${id}`, exercice);
   },
 
   async delete(id: number): Promise<void> {
-    await axios.delete(`${API_URL}/exercices/${id}`);
+    await localApiDelete<void>(`/api/exercices/${id}`);
   },
 };

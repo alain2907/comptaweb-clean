@@ -1,6 +1,4 @@
-import axios from 'axios';
-
-const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001';
+import { localApiGet, localApiPost, localApiDelete } from '../lib/dualApiClient';
 
 export interface FournisseurDebiteur {
   compte: string;
@@ -26,10 +24,9 @@ export const relevesFournisseursApi = {
     mois: number,
     annee: number,
   ): Promise<FournisseurDebiteur[]> {
-    const response = await axios.get(`${API_URL}/api/releves-fournisseurs/fournisseurs-debiteurs`, {
+    return localApiGet<FournisseurDebiteur[]>('/api/releves-fournisseurs/fournisseurs-debiteurs', {
       params: { entreprise_id: entrepriseId, exercice_id: exerciceId, mois, annee },
     });
-    return response.data;
   },
 
   async traiterReleveFournisseur(
@@ -41,7 +38,7 @@ export const relevesFournisseursApi = {
     montant: number,
     compteContrepartie: string,
   ): Promise<ReleveFournisseur> {
-    const response = await axios.post(`${API_URL}/api/releves-fournisseurs/traiter-un`, {
+    return localApiPost<ReleveFournisseur>('/api/releves-fournisseurs/traiter-un', {
       entreprise_id: entrepriseId,
       exercice_id: exerciceId,
       mois,
@@ -50,7 +47,6 @@ export const relevesFournisseursApi = {
       montant,
       compte_contrepartie: compteContrepartie,
     });
-    return response.data;
   },
 
   async traiterTousLesReleves(
@@ -60,24 +56,22 @@ export const relevesFournisseursApi = {
     annee: number,
     compteContrepartie: string,
   ): Promise<ReleveFournisseur[]> {
-    const response = await axios.post(`${API_URL}/api/releves-fournisseurs/traiter-tous`, {
+    return localApiPost<ReleveFournisseur[]>('/api/releves-fournisseurs/traiter-tous', {
       entreprise_id: entrepriseId,
       exercice_id: exerciceId,
       mois,
       annee,
       compte_contrepartie: compteContrepartie,
     });
-    return response.data;
   },
 
   async listerRelevesFournisseurs(entrepriseId: number, exerciceId?: number): Promise<ReleveFournisseur[]> {
-    const response = await axios.get(`${API_URL}/api/releves-fournisseurs/liste`, {
+    return localApiGet<ReleveFournisseur[]>('/api/releves-fournisseurs/liste', {
       params: { entreprise_id: entrepriseId, exercice_id: exerciceId },
     });
-    return response.data;
   },
 
   async supprimerReleveFournisseur(id: number): Promise<void> {
-    await axios.delete(`${API_URL}/api/releves-fournisseurs/${id}`);
+    await localApiDelete<void>(`/api/releves-fournisseurs/${id}`);
   },
 };

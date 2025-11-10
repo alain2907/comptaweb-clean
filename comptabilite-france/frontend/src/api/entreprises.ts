@@ -1,6 +1,4 @@
-import axios from 'axios';
-
-const API_URL = 'http://localhost:3001/api';
+import { localApiGet, localApiPost, localApiPatch, localApiDelete } from '../lib/dualApiClient';
 
 export interface Entreprise {
   id?: number;
@@ -18,30 +16,27 @@ export interface Entreprise {
   regime_fiscal?: string;
   notes?: string;
   actif?: boolean;
+  exercices?: any[];
 }
 
 export const entreprisesApi = {
   async getAll(): Promise<Entreprise[]> {
-    const response = await axios.get(`${API_URL}/entreprises`);
-    return response.data;
+    return localApiGet<Entreprise[]>('/entreprises');
   },
 
   async getOne(id: number): Promise<Entreprise> {
-    const response = await axios.get(`${API_URL}/entreprises/${id}`);
-    return response.data;
+    return localApiGet<Entreprise>(`/entreprises/${id}`);
   },
 
   async create(entreprise: Entreprise): Promise<Entreprise> {
-    const response = await axios.post(`${API_URL}/entreprises`, entreprise);
-    return response.data;
+    return localApiPost<Entreprise>('/entreprises', entreprise);
   },
 
   async update(id: number, entreprise: Partial<Entreprise>): Promise<Entreprise> {
-    const response = await axios.patch(`${API_URL}/entreprises/${id}`, entreprise);
-    return response.data;
+    return localApiPatch<Entreprise>(`/entreprises/${id}`, entreprise);
   },
 
   async delete(id: number): Promise<void> {
-    await axios.delete(`${API_URL}/entreprises/${id}`);
+    return localApiDelete<void>(`/entreprises/${id}`);
   },
 };
