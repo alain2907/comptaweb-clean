@@ -183,6 +183,34 @@ export class ProxyController {
   }
 
   // ==========================================
+  // TAUX TVA
+  // ==========================================
+
+  @Get('taux-tva')
+  async getTauxTva(
+    @Query('userId') userId: string,
+    @Query('entreprise_id') entrepriseId?: string,
+  ) {
+    return this.sendCommand(userId, 'taux-tva:list', {
+      entrepriseId: entrepriseId ? +entrepriseId : undefined,
+    });
+  }
+
+  // ==========================================
+  // JOURNAUX
+  // ==========================================
+
+  @Get('journaux')
+  async getJournaux(
+    @Query('userId') userId: string,
+    @Query('entreprise_id') entrepriseId?: string,
+  ) {
+    return this.sendCommand(userId, 'journaux:list', {
+      entrepriseId: entrepriseId ? +entrepriseId : undefined,
+    });
+  }
+
+  // ==========================================
   // ÉTATS (Balance, Grand Livre)
   // ==========================================
 
