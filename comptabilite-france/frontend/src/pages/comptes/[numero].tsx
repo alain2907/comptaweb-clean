@@ -67,10 +67,10 @@ export default function CompteDetailPage() {
   };
 
   const loadCompte = async () => {
-    if (!entrepriseId) return;
+    if (!entrepriseId || !selectedExercice) return;
 
     try {
-      const comptes = await comptesApi.getAll(entrepriseId);
+      const comptes = await comptesApi.getAll(entrepriseId, selectedExercice);
       const compteFound = comptes.find(c => c.numero_compte === numero);
       setCompte(compteFound || null);
       setEditedLibelle(compteFound?.libelle || '');
