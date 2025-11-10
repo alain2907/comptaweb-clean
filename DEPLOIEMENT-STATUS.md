@@ -222,11 +222,28 @@ socket.on('connected', (data) => console.log(data));
 4. [x] Tests réussis avec vraies données SQLite
 5. [x] Documentation complète (API-PROXY-ENDPOINTS.md)
 
-### 🎯 Phase 2 : Intégration Frontend (Prochaine étape)
-1. [ ] Modifier le frontend pour utiliser `/api/proxy/*`
-2. [ ] Adapter les appels API existants pour inclure `userId`
-3. [ ] Tester l'application complète
-4. [ ] Gérer les cas d'erreur (déconnexion, timeout)
+### ✅ Phase 2 : Intégration Frontend - TERMINÉ
+1. [x] Modifier le frontend pour utiliser `/api/proxy/*`
+2. [x] Adapter les appels API existants pour inclure `userId`
+3. [x] Créer configuration Vercel (vercel.json + .env.production)
+4. [x] Tester l'application complète localement en mode proxy
+5. [ ] Commit et push sur GitHub
+6. [ ] Déployer sur Vercel
+7. [ ] Tester depuis Vercel en production
+
+**Fichiers créés** :
+- `frontend/.env.production` - Config production avec mode proxy
+- `frontend/.env.local` - Config locale pour tester le mode proxy
+- `frontend/vercel.json` - Configuration Vercel
+- `GUIDE-DEPLOIEMENT-VERCEL.md` - Documentation déploiement
+
+**Modifications** :
+- `frontend/src/lib/dualApiClient.ts` - Ajout support mode proxy
+- `frontend/.gitignore` - Ajout .env.local
+
+**Tests validés** :
+✅ Railway proxy accessible : `https://marvelous-joy-production.up.railway.app/api/proxy/entreprises?userId=test-user-1`
+✅ Données SQLite retournées via WebSocket
 
 ### 🔐 Phase 3 : Sécurité & Production
 1. [ ] Authentification JWT sur ProxyController

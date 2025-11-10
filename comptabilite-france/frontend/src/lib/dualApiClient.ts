@@ -1,8 +1,30 @@
 import { auth } from './firebase.client';
 
-// URLs des deux backends
+// URLs des backends
 const LOCAL_API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api';
 const CLOUD_API_URL = process.env.NEXT_PUBLIC_CLOUD_API_URL || 'https://marvelous-joy-production.up.railway.app/api';
+
+// Mode de fonctionnement : 'local' ou 'proxy'
+// En local: accès direct au backend SQLite (localhost:3001)
+// En proxy: accès via Railway qui relay vers backend local via WebSocket
+const API_MODE = process.env.NEXT_PUBLIC_API_MODE || 'local';
+
+// userId pour le mode proxy (sera récupéré depuis le contexte utilisateur en prod)
+const getUserId = () => {
+  // TODO: Récupérer depuis le contexte utilisateur Firebase
+  return 'test-user-1';
+};
+
+/**
+ * Ajoute userId aux paramètres de requête si en mode proxy
+ */
+function addUserIdToUrl(url: string): string {
+  if (API_MODE !== 'proxy') return url;
+
+  const userId = getUserId();
+  const separator = url.includes('?') ? '&' : '?';
+  return `${url}${separator}userId=${userId}`;
+}
 
 /**
  * Client API dual pour gérer les deux backends :
@@ -11,7 +33,7 @@ const CLOUD_API_URL = process.env.NEXT_PUBLIC_CLOUD_API_URL || 'https://marvelou
  */
 
 /**
- * Wrapper pour appeler le backend LOCAL (SQLite)
+ * Wrapper pour appeler le backend LOCAL (SQLite) ou PROXY selon le mode
  */
 export async function localApiCall(
   endpoint: string,
@@ -29,6 +51,20 @@ export async function localApiCall(
     headers['Authorization'] = `Bearer ${token}`;
   }
 
+  // En mode proxy, on passe par Railway
+  if (API_MODE === 'proxy') {
+    // Transformer l'endpoint pour passer par le proxy
+    // Ex: /entreprises -> /proxy/entreprises?userId=xxx
+    const proxyEndpoint = endpoint.startsWith('/') ? `/proxy${endpoint}` : `/proxy/${endpoint}`;
+    const url = addUserIdToUrl(`${CLOUD_API_URL}${proxyEndpoint}`);
+
+    return fetch(url, {
+      ...options,
+      headers,
+    });
+  }
+
+  // En mode local, accès direct
   const url = endpoint.startsWith('http') ? endpoint : `${LOCAL_API_URL}${endpoint}`;
 
   return fetch(url, {
