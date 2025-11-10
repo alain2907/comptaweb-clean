@@ -24,7 +24,7 @@ export const relevesFournisseursApi = {
     mois: number,
     annee: number,
   ): Promise<FournisseurDebiteur[]> {
-    return localApiGet<FournisseurDebiteur[]>('/api/releves-fournisseurs/fournisseurs-debiteurs', {
+    return localApiGet<FournisseurDebiteur[]>('/releves-fournisseurs/fournisseurs-debiteurs', {
       params: { entreprise_id: entrepriseId, exercice_id: exerciceId, mois, annee },
     });
   },
@@ -38,7 +38,7 @@ export const relevesFournisseursApi = {
     montant: number,
     compteContrepartie: string,
   ): Promise<ReleveFournisseur> {
-    return localApiPost<ReleveFournisseur>('/api/releves-fournisseurs/traiter-un', {
+    return localApiPost<ReleveFournisseur>('/releves-fournisseurs/traiter-un', {
       entreprise_id: entrepriseId,
       exercice_id: exerciceId,
       mois,
@@ -56,7 +56,7 @@ export const relevesFournisseursApi = {
     annee: number,
     compteContrepartie: string,
   ): Promise<ReleveFournisseur[]> {
-    return localApiPost<ReleveFournisseur[]>('/api/releves-fournisseurs/traiter-tous', {
+    return localApiPost<ReleveFournisseur[]>('/releves-fournisseurs/traiter-tous', {
       entreprise_id: entrepriseId,
       exercice_id: exerciceId,
       mois,
@@ -66,12 +66,12 @@ export const relevesFournisseursApi = {
   },
 
   async listerRelevesFournisseurs(entrepriseId: number, exerciceId?: number): Promise<ReleveFournisseur[]> {
-    return localApiGet<ReleveFournisseur[]>('/api/releves-fournisseurs/liste', {
+    return localApiGet<ReleveFournisseur[]>('/releves-fournisseurs/liste', {
       params: { entreprise_id: entrepriseId, exercice_id: exerciceId },
     });
   },
 
   async supprimerReleveFournisseur(id: number): Promise<void> {
-    await localApiDelete<void>(`/api/releves-fournisseurs/${id}`);
+    await localApiDelete<void>(`/releves-fournisseurs/${id}`);
   },
 };

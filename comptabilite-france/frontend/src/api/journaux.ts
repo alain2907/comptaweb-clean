@@ -11,22 +11,22 @@ export interface Journal {
 
 export const journauxApi = {
   async findByEntreprise(entrepriseId: number): Promise<Journal[]> {
-    return localApiGet<Journal[]>(`/api/journaux?entreprise_id=${entrepriseId}`);
+    return localApiGet<Journal[]>(`/journaux?entreprise_id=${entrepriseId}`);
   },
 
   async getById(id: number): Promise<Journal> {
-    return localApiGet<Journal>(`/api/journaux/${id}`);
+    return localApiGet<Journal>(`/journaux/${id}`);
   },
 
   async create(journal: Omit<Journal, 'id' | 'date_creation'>): Promise<Journal> {
-    return localApiPost<Journal>('/api/journaux', journal);
+    return localApiPost<Journal>('/journaux', journal);
   },
 
   async update(id: number, journal: Partial<Journal>): Promise<Journal> {
-    return localApiPatch<Journal>(`/api/journaux/${id}`, journal);
+    return localApiPatch<Journal>(`/journaux/${id}`, journal);
   },
 
   async delete(id: number): Promise<void> {
-    await localApiDelete<void>(`/api/journaux/${id}`);
+    await localApiDelete<void>(`/journaux/${id}`);
   },
 };
