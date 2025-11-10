@@ -124,11 +124,13 @@ export class ProxyController {
   @Get('ecritures')
   async getEcritures(
     @Query('userId') userId: string,
-    @Query('exerciceId') exerciceId?: string,
+    @Query('entreprise_id') entrepriseId?: string,
+    @Query('exercice_id') exerciceId?: string,
     @Query('journalId') journalId?: string,
     @Query('limit') limit = '100',
   ) {
     return this.sendCommand(userId, 'ecritures:list', {
+      entrepriseId: entrepriseId ? +entrepriseId : undefined,
       exerciceId: exerciceId ? +exerciceId : undefined,
       journalId: journalId ? +journalId : undefined,
       limit: +limit,
