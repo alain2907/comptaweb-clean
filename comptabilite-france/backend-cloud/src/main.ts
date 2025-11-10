@@ -8,14 +8,16 @@ async function bootstrap() {
   // CORS pour permettre les requêtes depuis le frontend
   app.enableCors({
     origin: [
-      process.env.FRONTEND_URL || 'http://localhost:3000',
-      process.env.FRONTEND_PROD_URL || 'http://localhost:5173',
       'http://localhost:3000',
       'http://localhost:5173',
-      'https://frontend-2wcxk01am-alains-projects-9dd030b8.vercel.app',
-      /\.vercel\.app$/, // Autoriser tous les sous-domaines Vercel
+      'https://gestion.vercel.app', // URL production principale
+      /\.vercel\.app$/, // Autoriser tous les sous-domaines Vercel (previews, etc.)
     ],
     credentials: true,
+    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization'],
+    exposedHeaders: ['Content-Length'],
+    maxAge: 600,
   });
 
   // Validation globale des DTOs

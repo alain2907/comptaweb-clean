@@ -1,13 +1,15 @@
 import { auth } from './firebase.client';
 
 // URLs des backends
-const LOCAL_API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api';
+const isDev = process.env.NODE_ENV !== 'production';
+const LOCAL_API_URL = process.env.NEXT_PUBLIC_API_URL || (isDev ? 'http://localhost:3001/api' : '');
 const CLOUD_API_URL = process.env.NEXT_PUBLIC_CLOUD_API_URL || 'https://marvelous-joy-production.up.railway.app/api';
 
 // Mode de fonctionnement : 'local' ou 'proxy'
 // En local: accès direct au backend SQLite (localhost:3001)
 // En proxy: accès via Railway qui relay vers backend local via WebSocket
-const API_MODE = process.env.NEXT_PUBLIC_API_MODE || 'local';
+// En production, TOUJOURS utiliser le mode proxy sauf si explicitement défini
+const API_MODE = process.env.NEXT_PUBLIC_API_MODE || (isDev ? 'local' : 'proxy');
 
 // userId pour le mode proxy (sera récupéré depuis le contexte utilisateur en prod)
 const getUserId = () => {
