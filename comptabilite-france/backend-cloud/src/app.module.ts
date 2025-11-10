@@ -19,26 +19,33 @@ if (!global.crypto) {
   imports: [
     ConfigModule.forRoot({
       isGlobal: true,
+      // En production, ignore les fichiers .env locaux
+      ignoreEnvFile: process.env.NODE_ENV === 'production',
     }),
     TypeOrmModule.forFeature([User, License]),
     TypeOrmModule.forRootAsync({
       useFactory: () => {
+        // Logs de diagnostic
+        console.log('🔍 NODE_ENV=', process.env.NODE_ENV);
+        console.log('🔍 DATABASE_URL présent?', !!process.env.DATABASE_URL);
+        console.log('🔍 DATABASE_URL=', process.env.DATABASE_URL?.substring(0, 50) + '...');
+
         const useUrl = !!process.env.DATABASE_URL;
 
         if (useUrl) {
           // Production Railway : utilise DATABASE_URL
-          console.log('📊 Connexion PostgreSQL via DATABASE_URL');
+          console.log('✅ Connexion PostgreSQL via DATABASE_URL (Railway)');
           return {
             type: 'postgres' as const,
             url: process.env.DATABASE_URL,
             entities: [User, License],
             synchronize: true, // Activer temporairement pour créer les tables
-            logging: true,
+            logging: false, // Réduire les logs
             ssl: false, // URL interne Railway => pas de SSL
           };
         } else {
           // Dev local : fallback sur variables individuelles
-          console.log('📊 Connexion PostgreSQL locale (dev)');
+          console.log('⚠️  Connexion PostgreSQL locale (dev) - DB_HOST=', process.env.DB_HOST);
           return {
             type: 'postgres' as const,
             host: process.env.DB_HOST || 'localhost',
@@ -48,7 +55,7 @@ if (!global.crypto) {
             database: process.env.DB_NAME || 'postgres',
             entities: [User, License],
             synchronize: true,
-            logging: true,
+            logging: false,
           };
         }
       },
