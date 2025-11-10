@@ -240,6 +240,40 @@ export class ProxyController {
     });
   }
 
+  @Get('etats/balance-progressive')
+  async getBalanceProgressive(
+    @Query('userId') userId: string,
+    @Query('to') to: string,
+    @Query('entrepriseId') entrepriseId: string,
+    @Query('exerciceId') exerciceId: string,
+    @Query('compteDebut') compteDebut?: string,
+    @Query('compteFin') compteFin?: string,
+    @Query('classe') classe?: string,
+  ) {
+    return this.sendCommand(userId, 'etats:balance-progressive', {
+      to,
+      entrepriseId: +entrepriseId,
+      exerciceId: +exerciceId,
+      compteDebut,
+      compteFin,
+      classe,
+    });
+  }
+
+  @Get('etats/mouvements-compte')
+  async getMouvementsCompte(
+    @Query('userId') userId: string,
+    @Query('compte') compte: string,
+    @Query('to') to: string,
+    @Query('exerciceId') exerciceId: string,
+  ) {
+    return this.sendCommand(userId, 'etats:mouvements-compte', {
+      compte,
+      to,
+      exerciceId: +exerciceId,
+    });
+  }
+
   // ==========================================
   // FEC IMPORT
   // ==========================================
