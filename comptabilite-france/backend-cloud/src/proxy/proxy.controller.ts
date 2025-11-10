@@ -117,6 +117,16 @@ export class ProxyController {
     });
   }
 
+  @Get('exercices/entreprise/:entrepriseId')
+  async getExercicesByEntreprise(
+    @Query('userId') userId: string,
+    @Param('entrepriseId') entrepriseId: string,
+  ) {
+    return this.sendCommand(userId, 'exercices:list', {
+      entrepriseId: +entrepriseId,
+    });
+  }
+
   // ==========================================
   // ÉCRITURES
   // ==========================================
