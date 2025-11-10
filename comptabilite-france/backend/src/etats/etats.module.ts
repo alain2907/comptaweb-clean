@@ -8,5 +8,6 @@ import { LigneEcriture } from '../ecritures/ligne-ecriture.entity';
   imports: [TypeOrmModule.forFeature([LigneEcriture])],
   controllers: [EtatsController],
   providers: [EtatsService],
+  exports: [EtatsService],
 })
 export class EtatsModule {}

@@ -4,6 +4,8 @@ import { ConfigModule } from '@nestjs/config';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { AuthModule } from './auth/auth.module';
+import { GatewayModule } from './gateway/gateway.module';
+import { ProxyModule } from './proxy/proxy.module';
 import { User } from './users/user.entity';
 import { License } from './licenses/license.entity';
 import * as crypto from 'crypto';
@@ -52,6 +54,8 @@ if (!global.crypto) {
       },
     }),
     AuthModule,
+    GatewayModule,
+    ProxyModule,
   ],
   controllers: [AppController],
   providers: [AppService],

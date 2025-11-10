@@ -1,0 +1,210 @@
+import {
+  Controller,
+  Get,
+  Post,
+  Body,
+  Param,
+  Query,
+  HttpException,
+  HttpStatus,
+} from '@nestjs/common';
+import { ClientGateway } from '../gateway/client.gateway';
+import { GatewayService } from '../gateway/gateway.service';
+
+/**
+ * ProxyController - Relaye les requêtes HTTP vers le backend local via WebSocket
+ *
+ * Architecture:
+ * Frontend → Railway (ce controller) → WebSocket → Backend Local → SQLite
+ *
+ * Pattern:
+ * 1. Frontend appelle GET /proxy/entreprises
+ * 2. ProxyController envoie commande 'entreprises:list' via WebSocket
+ * 3. Backend local exécute la requête SQL et renvoie le résultat
+ * 4. ProxyController renvoie le résultat au frontend
+ */
+@Controller('proxy')
+export class ProxyController {
+  constructor(
+    private readonly clientGateway: ClientGateway,
+    private readonly gatewayService: GatewayService,
+  ) {}
+
+  /**
+   * Health check - Vérifie la connexion WebSocket
+   */
+  @Get('health')
+  getHealth() {
+    const clients = this.gatewayService.getConnectedClients();
+    return {
+      ok: true,
+      wsConnected: clients.length > 0,
+      connectedClients: clients.length,
+      clients: clients.map((c) => ({
+        userId: c.userId,
+        machineKey: c.machineKey,
+        connectedAt: c.connectedAt,
+      })),
+    };
+  }
+
+  /**
+   * Helper - Obtenir le socketId du premier client connecté pour un userId
+   */
+  private getClientSocket(userId: string): string {
+    const clients = this.gatewayService.getClientsByUserId(userId);
+    if (clients.length === 0) {
+      throw new HttpException(
+        `Backend local non connecté pour l'utilisateur ${userId}`,
+        HttpStatus.SERVICE_UNAVAILABLE,
+      );
+    }
+    return clients[0];
+  }
+
+  /**
+   * Helper - Envoyer une commande au backend local
+   */
+  private async sendCommand<T = any>(
+    userId: string,
+    command: string,
+    params: any = {},
+  ): Promise<T> {
+    const socketId = this.getClientSocket(userId);
+    try {
+      return await this.clientGateway.sendCommand(socketId, command, params);
+    } catch (error) {
+      throw new HttpException(
+        `Erreur backend local: ${error.message}`,
+        HttpStatus.BAD_GATEWAY,
+      );
+    }
+  }
+
+  // ==========================================
+  // ENTREPRISES
+  // ==========================================
+
+  @Get('entreprises')
+  async getEntreprises(@Query('userId') userId: string) {
+    return this.sendCommand(userId, 'entreprises:list', {});
+  }
+
+  @Get('entreprises/:id')
+  async getEntreprise(
+    @Query('userId') userId: string,
+    @Param('id') id: string,
+  ) {
+    return this.sendCommand(userId, 'entreprises:get', { id: +id });
+  }
+
+  @Post('entreprises')
+  async createEntreprise(@Query('userId') userId: string, @Body() dto: any) {
+    return this.sendCommand(userId, 'entreprises:create', dto);
+  }
+
+  // ==========================================
+  // EXERCICES
+  // ==========================================
+
+  @Get('exercices')
+  async getExercices(
+    @Query('userId') userId: string,
+    @Query('entrepriseId') entrepriseId?: string,
+  ) {
+    return this.sendCommand(userId, 'exercices:list', {
+      entrepriseId: entrepriseId ? +entrepriseId : undefined,
+    });
+  }
+
+  // ==========================================
+  // ÉCRITURES
+  // ==========================================
+
+  @Get('ecritures')
+  async getEcritures(
+    @Query('userId') userId: string,
+    @Query('exerciceId') exerciceId?: string,
+    @Query('journalId') journalId?: string,
+    @Query('limit') limit = '100',
+  ) {
+    return this.sendCommand(userId, 'ecritures:list', {
+      exerciceId: exerciceId ? +exerciceId : undefined,
+      journalId: journalId ? +journalId : undefined,
+      limit: +limit,
+    });
+  }
+
+  @Post('ecritures')
+  async createEcriture(@Query('userId') userId: string, @Body() dto: any) {
+    return this.sendCommand(userId, 'ecritures:create', dto);
+  }
+
+  // ==========================================
+  // COMPTES
+  // ==========================================
+
+  @Get('comptes')
+  async getComptes(
+    @Query('userId') userId: string,
+    @Query('exerciceId') exerciceId?: string,
+  ) {
+    return this.sendCommand(userId, 'comptes:list', {
+      exerciceId: exerciceId ? +exerciceId : undefined,
+    });
+  }
+
+  @Get('comptes/search')
+  async searchComptes(
+    @Query('userId') userId: string,
+    @Query('term') term: string,
+    @Query('exerciceId') exerciceId?: string,
+  ) {
+    return this.sendCommand(userId, 'comptes:search', {
+      term,
+      exerciceId: exerciceId ? +exerciceId : undefined,
+    });
+  }
+
+  // ==========================================
+  // ÉTATS (Balance, Grand Livre)
+  // ==========================================
+
+  @Get('etats/balance')
+  async getBalance(
+    @Query('userId') userId: string,
+    @Query('exerciceId') exerciceId: string,
+    @Query('dateDebut') dateDebut?: string,
+    @Query('dateFin') dateFin?: string,
+  ) {
+    return this.sendCommand(userId, 'etats:balance', {
+      exerciceId: +exerciceId,
+      dateDebut,
+      dateFin,
+    });
+  }
+
+  @Get('etats/grand-livre')
+  async getGrandLivre(
+    @Query('userId') userId: string,
+    @Query('exerciceId') exerciceId: string,
+    @Query('compteNumero') compteNumero?: string,
+  ) {
+    return this.sendCommand(userId, 'etats:grand-livre', {
+      exerciceId: +exerciceId,
+      compteNumero,
+    });
+  }
+
+  // ==========================================
+  // FEC IMPORT
+  // ==========================================
+
+  @Post('fec/import')
+  async importFEC(
+    @Query('userId') userId: string,
+    @Body() dto: { content: string; exerciceId: number },
+  ) {
+    return this.sendCommand(userId, 'fec:import', dto);
+  }
+}

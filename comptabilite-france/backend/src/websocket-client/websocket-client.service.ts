@@ -1,0 +1,337 @@
+import { Injectable, Logger, OnModuleInit, OnModuleDestroy, Inject } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import { io, Socket } from 'socket.io-client';
+import { EntreprisesService } from '../entreprises/entreprises.service';
+import { ExercicesService } from '../exercices/exercices.service';
+import { EcrituresService } from '../ecritures/ecritures.service';
+import { ComptesService } from '../comptes/comptes.service';
+import { EtatsService } from '../etats/etats.service';
+
+/**
+ * Client WebSocket pour se connecter au serveur Railway
+ *
+ * Ce service permet au backend local de recevoir des commandes depuis Railway
+ * et d'exécuter des opérations sur la base SQLite locale
+ */
+@Injectable()
+export class WebSocketClientService implements OnModuleInit, OnModuleDestroy {
+  private readonly logger = new Logger(WebSocketClientService.name);
+  private socket: Socket | null = null;
+  private reconnectAttempts = 0;
+  private maxReconnectAttempts = 10;
+
+  constructor(
+    private configService: ConfigService,
+    private entreprisesService: EntreprisesService,
+    private exercicesService: ExercicesService,
+    private ecrituresService: EcrituresService,
+    private comptesService: ComptesService,
+    private etatsService: EtatsService,
+  ) {}
+
+  onModuleInit() {
+    // Connexion automatique au démarrage
+    this.connect();
+  }
+
+  onModuleDestroy() {
+    this.disconnect();
+  }
+
+  /**
+   * Se connecter au serveur Railway WebSocket
+   */
+  connect() {
+    const cloudApiUrl = this.configService.get<string>('CLOUD_API_URL', 'http://localhost:3002');
+    const userId = this.configService.get<string>('USER_ID', 'test-user-1');
+    const machineKey = this.configService.get<string>('MACHINE_KEY', 'test-machine-1');
+
+    // Extraire l'URL de base (sans /api)
+    const socketUrl = cloudApiUrl.replace('/api', '');
+
+    this.logger.log(`Connexion au serveur WebSocket: ${socketUrl}/client`);
+
+    this.socket = io(`${socketUrl}/client`, {
+      auth: {
+        userId,
+        machineKey,
+      },
+      reconnection: true,
+      reconnectionAttempts: this.maxReconnectAttempts,
+      reconnectionDelay: 1000,
+      reconnectionDelayMax: 5000,
+      transports: ['websocket', 'polling'], // Essayer WebSocket d'abord
+      upgrade: true,
+      forceNew: true,
+    });
+
+    this.setupEventHandlers();
+  }
+
+  /**
+   * Configurer les gestionnaires d'événements WebSocket
+   */
+  private setupEventHandlers() {
+    if (!this.socket) return;
+
+    this.socket.on('connect', () => {
+      this.logger.log('✅ Connecté au serveur Railway');
+      this.reconnectAttempts = 0;
+    });
+
+    this.socket.on('connected', (data) => {
+      this.logger.log(`Message du serveur: ${data.message}`);
+    });
+
+    this.socket.on('disconnect', (reason) => {
+      this.logger.warn(`❌ Déconnecté du serveur: ${reason}`);
+    });
+
+    this.socket.on('connect_error', (error) => {
+      this.reconnectAttempts++;
+      this.logger.error(`Erreur de connexion (tentative ${this.reconnectAttempts}/${this.maxReconnectAttempts}): ${error.message}`);
+    });
+
+    this.socket.on('pong', (data) => {
+      this.logger.debug(`Pong reçu: ${data.timestamp}`);
+    });
+
+    // Écouter les commandes du serveur
+    this.socket.on('command:execute', async (data: {
+      commandId: string;
+      command: string;
+      params: any;
+    }) => {
+      this.logger.log(`📨 Commande reçue: ${data.command} (${data.commandId})`);
+
+      try {
+        // Exécuter la commande
+        const result = await this.executeCommand(data.command, data.params);
+
+        // Renvoyer le résultat
+        this.socket?.emit('command:response', {
+          commandId: data.commandId,
+          result,
+        });
+
+        this.logger.log(`✅ Commande ${data.commandId} exécutée avec succès`);
+      } catch (error) {
+        // Renvoyer l'erreur
+        this.socket?.emit('command:response', {
+          commandId: data.commandId,
+          error: error.message || 'Erreur inconnue',
+        });
+
+        this.logger.error(`❌ Erreur lors de l'exécution de ${data.commandId}: ${error.message}`);
+      }
+    });
+  }
+
+  /**
+   * Exécuter une commande reçue du serveur
+   */
+  private async executeCommand(command: string, params: any): Promise<any> {
+    this.logger.debug(`Exécution de la commande: ${command}`, params);
+
+    // Router les commandes vers les méthodes appropriées
+    switch (command) {
+      // Test
+      case 'test:ping':
+        return { pong: true, timestamp: params.timestamp, serverTime: Date.now() };
+
+      // Entreprises
+      case 'entreprises:list':
+        return this.executeEntreprisesList(params);
+      case 'entreprises:get':
+        return this.executeEntreprisesGet(params);
+      case 'entreprises:create':
+        return this.executeEntreprisesCreate(params);
+
+      // Exercices
+      case 'exercices:list':
+        return this.executeExercicesList(params);
+
+      // Écritures
+      case 'ecritures:list':
+        return this.executeEcrituresList(params);
+      case 'ecritures:create':
+        return this.executeEcrituresCreate(params);
+
+      // Comptes
+      case 'comptes:list':
+        return this.executeComptesList(params);
+      case 'comptes:search':
+        return this.executeComptesSearch(params);
+
+      // États
+      case 'etats:balance':
+        return this.executeEtatsBalance(params);
+      case 'etats:grand-livre':
+        return this.executeEtatsGrandLivre(params);
+
+      // FEC
+      case 'fec:import':
+        return this.executeFecImport(params);
+
+      default:
+        throw new Error(`Commande inconnue: ${command}`);
+    }
+  }
+
+  // ==========================================
+  // HANDLERS - À implémenter avec les vrais services
+  // ==========================================
+
+  private async executeEntreprisesList(_params: any) {
+    const entreprises = await this.entreprisesService.findAll();
+    return entreprises;
+  }
+
+  private async executeEntreprisesGet(params: { id: number }) {
+    const entreprise = await this.entreprisesService.findOne(params.id);
+    return entreprise;
+  }
+
+  private async executeEntreprisesCreate(params: any) {
+    const entreprise = await this.entreprisesService.create(params);
+    return entreprise;
+  }
+
+  private async executeExercicesList(params: { entrepriseId?: number }) {
+    if (params.entrepriseId) {
+      return await this.exercicesService.findByEntreprise(params.entrepriseId);
+    }
+    return await this.exercicesService.findAll();
+  }
+
+  private async executeEcrituresList(params: {
+    entrepriseId?: number;
+    exerciceId?: number;
+    journalId?: number;
+    limit?: number;
+  }) {
+    // Récupérer la première entreprise par défaut si non fournie
+    if (!params.entrepriseId) {
+      const entreprises = await this.entreprisesService.findAll();
+      if (entreprises.length === 0) {
+        return [];
+      }
+      params.entrepriseId = entreprises[0].id;
+    }
+
+    const ecritures = await this.ecrituresService.findAll(
+      params.entrepriseId,
+      params.exerciceId,
+    );
+
+    let filtered = ecritures;
+    if (params.journalId) {
+      filtered = filtered.filter((e: any) => e.journalId === params.journalId);
+    }
+    if (params.limit) {
+      filtered = filtered.slice(0, params.limit);
+    }
+
+    return filtered;
+  }
+
+  private async executeEcrituresCreate(params: any) {
+    const ecriture = await this.ecrituresService.create(params);
+    return ecriture;
+  }
+
+  private async executeComptesList(params: { entrepriseId?: number }) {
+    // Récupérer la première entreprise par défaut si non fournie
+    if (!params.entrepriseId) {
+      const entreprises = await this.entreprisesService.findAll();
+      if (entreprises.length === 0) {
+        return [];
+      }
+      params.entrepriseId = entreprises[0].id;
+    }
+
+    return await this.comptesService.findAll(params.entrepriseId);
+  }
+
+  private async executeComptesSearch(params: {
+    entrepriseId?: number;
+    term: string;
+  }) {
+    // Récupérer la première entreprise par défaut si non fournie
+    if (!params.entrepriseId) {
+      const entreprises = await this.entreprisesService.findAll();
+      if (entreprises.length === 0) {
+        return [];
+      }
+      params.entrepriseId = entreprises[0].id;
+    }
+
+    return await this.comptesService.search(params.entrepriseId, params.term);
+  }
+
+  private async executeEtatsBalance(params: {
+    entrepriseId?: number;
+    exerciceId: number;
+    dateFin?: string;
+  }) {
+    // Récupérer la première entreprise par défaut si non fournie
+    if (!params.entrepriseId) {
+      const entreprises = await this.entreprisesService.findAll();
+      if (entreprises.length === 0) {
+        return [];
+      }
+      params.entrepriseId = entreprises[0].id;
+    }
+
+    return await this.etatsService.calculateBalanceProgressive(
+      params.dateFin || new Date().toISOString().split('T')[0],
+      params.entrepriseId,
+      params.exerciceId,
+    );
+  }
+
+  private async executeEtatsGrandLivre(params: {
+    compteNumero: string;
+    dateFin: string;
+    exerciceId: number;
+  }) {
+    return await this.etatsService.getMouvementsCompte(
+      params.compteNumero,
+      params.dateFin,
+      params.exerciceId,
+    );
+  }
+
+  private async executeFecImport(_params: any) {
+    // TODO: Implémenter l'import FEC via WebSocket
+    // Pour l'instant, on retourne une erreur car c'est complexe
+    throw new Error('Import FEC non implémenté via WebSocket');
+  }
+
+  /**
+   * Se déconnecter du serveur
+   */
+  disconnect() {
+    if (this.socket) {
+      this.logger.log('Déconnexion du serveur WebSocket...');
+      this.socket.disconnect();
+      this.socket = null;
+    }
+  }
+
+  /**
+   * Envoyer un ping au serveur
+   */
+  ping() {
+    if (this.socket && this.socket.connected) {
+      this.socket.emit('ping');
+    }
+  }
+
+  /**
+   * Vérifier si connecté
+   */
+  isConnected(): boolean {
+    return this.socket?.connected || false;
+  }
+}
