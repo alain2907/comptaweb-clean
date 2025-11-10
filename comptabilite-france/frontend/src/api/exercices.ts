@@ -12,26 +12,26 @@ export interface Exercice {
 
 export const exercicesApi = {
   async getAll(): Promise<Exercice[]> {
-    return localApiGet<Exercice[]>('/api/exercices');
+    return localApiGet<Exercice[]>('/exercices');
   },
 
   async getByEntreprise(entrepriseId: number): Promise<Exercice[]> {
-    return localApiGet<Exercice[]>(`/api/exercices/entreprise/${entrepriseId}`);
+    return localApiGet<Exercice[]>(`/exercices/entreprise/${entrepriseId}`);
   },
 
   async getOne(id: number): Promise<Exercice> {
-    return localApiGet<Exercice>(`/api/exercices/${id}`);
+    return localApiGet<Exercice>(`/exercices/${id}`);
   },
 
   async create(exercice: Partial<Exercice>): Promise<Exercice> {
-    return localApiPost<Exercice>('/api/exercices', exercice);
+    return localApiPost<Exercice>('/exercices', exercice);
   },
 
   async update(id: number, exercice: Partial<Exercice>): Promise<Exercice> {
-    return localApiPatch<Exercice>(`/api/exercices/${id}`, exercice);
+    return localApiPatch<Exercice>(`/exercices/${id}`, exercice);
   },
 
   async delete(id: number): Promise<void> {
-    await localApiDelete<void>(`/api/exercices/${id}`);
+    await localApiDelete<void>(`/exercices/${id}`);
   },
 };
