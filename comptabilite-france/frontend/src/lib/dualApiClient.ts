@@ -125,11 +125,20 @@ export async function cloudApiCall(
 // ============= HELPERS BACKEND LOCAL (SQLite) =============
 
 export async function localApiGet<T>(endpoint: string): Promise<T> {
+  console.log('[localApiGet] Appel', { endpoint, API_MODE });
   const response = await localApiCall(endpoint, { method: 'GET' });
+  console.log('[localApiGet] Réponse reçue', {
+    endpoint,
+    status: response.status,
+    ok: response.ok,
+    url: response.url
+  });
   if (!response.ok) {
     throw new Error(`HTTP ${response.status}: ${response.statusText}`);
   }
-  return response.json();
+  const data = await response.json();
+  console.log('[localApiGet] Data parsée', { endpoint, dataType: typeof data, isArray: Array.isArray(data), length: Array.isArray(data) ? data.length : 'N/A' });
+  return data;
 }
 
 export async function localApiPost<T>(endpoint: string, data: any): Promise<T> {

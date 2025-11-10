@@ -26,7 +26,11 @@ export const ecrituresApi = {
     if (exerciceId) {
       params.append('exercice_id', exerciceId.toString());
     }
-    return localApiGet<Ecriture[]>(`/ecritures?${params}`);
+    const url = `/ecritures?${params}`;
+    console.log('[ecrituresApi] getAll appelé', { entrepriseId, exerciceId, url });
+    const result = await localApiGet<Ecriture[]>(url);
+    console.log('[ecrituresApi] getAll résultat', { count: result.length, result });
+    return result;
   },
 
   async getOne(id: number): Promise<Ecriture> {

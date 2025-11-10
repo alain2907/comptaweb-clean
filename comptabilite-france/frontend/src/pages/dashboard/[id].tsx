@@ -41,14 +41,21 @@ export default function DashboardPage() {
   }, [id]);
 
   useEffect(() => {
+    console.log('[Dashboard] useEffect écritures déclenché', {
+      entreprise: entreprise?.id,
+      exercice,
+      hasEntreprise: !!entreprise
+    });
     if (entreprise) {
       loadEcritures();
     }
   }, [entreprise, exercice]);
 
   const loadEntreprise = async () => {
+    console.log('[Dashboard] loadEntreprise appelé', { id });
     try {
       const data = await entreprisesApi.getOne(Number(id));
+      console.log('[Dashboard] Entreprise chargée', data);
       setEntreprise(data);
       setEditedEntreprise(data);
       // Sauvegarder l'ID de l'entreprise en cours dans localStorage
@@ -63,20 +70,41 @@ export default function DashboardPage() {
   };
 
   const loadEcritures = async () => {
-    if (!entreprise?.id) return;
+    console.log('[Dashboard] loadEcritures appelé', {
+      entrepriseId: entreprise?.id,
+      exercicesCount: entreprise?.exercices?.length
+    });
+
+    if (!entreprise?.id) {
+      console.log('[Dashboard] Pas d\'entreprise, sortie');
+      return;
+    }
 
     const exerciceActuel = exercice
       ? entreprise.exercices?.find((ex: any) => ex.id === Number(exercice))
       : entreprise.exercices?.sort((a: any, b: any) => b.annee - a.annee)[0];
 
-    if (!exerciceActuel) return;
+    console.log('[Dashboard] Exercice actuel trouvé', {
+      exerciceQuery: exercice,
+      exerciceActuel
+    });
+
+    if (!exerciceActuel) {
+      console.log('[Dashboard] Pas d\'exercice actuel, sortie');
+      return;
+    }
 
     try {
+      console.log('[Dashboard] Appel API écritures', {
+        entrepriseId: entreprise.id,
+        exerciceId: exerciceActuel.id
+      });
       const data = await ecrituresApi.getAll(entreprise.id, exerciceActuel.id);
+      console.log('[Dashboard] Écritures reçues', { count: data.length, data });
       setEcritures(data);
       calculerSoldes(data);
     } catch (err) {
-      console.error('Erreur chargement écritures:', err);
+      console.error('[Dashboard] Erreur chargement écritures:', err);
     }
   };
 
