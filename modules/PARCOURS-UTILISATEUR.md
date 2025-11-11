@@ -36,3 +36,19 @@ MODULE GESTION ENTREPRISES
 - **Obligatoire** : Authentification Firebase valide pour accéder aux modules
 - **Point d'entrée unique** : `/login-firebase`
 - Toutes les routes sauf `/login-firebase` sont protégées
+
+## Implémentation de la protection
+
+### Pages protégées
+- `/selection-entreprise` : Vérifie `auth.currentUser`, redirige vers `/login-firebase` si non authentifié
+- Toutes les pages de modules doivent implémenter cette vérification
+
+### Code de protection type
+```typescript
+useEffect(() => {
+  const user = auth.currentUser;
+  if (!user) {
+    router.push('/login-firebase');
+  }
+}, [router]);
+```

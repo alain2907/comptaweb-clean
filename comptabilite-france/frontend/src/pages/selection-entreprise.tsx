@@ -1,18 +1,37 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/router';
 import { useEntreprise } from '../contexts/EntrepriseContext';
+import { auth } from '../lib/firebase';
 
 export default function SelectionEntreprise() {
   const router = useRouter();
+  const [authChecked, setAuthChecked] = useState(false);
   const { entreprise, exercice, entreprises, exercices, setEntrepriseId, setExerciceId, loading } =
     useEntreprise();
 
+  // Vérifier l'authentification Firebase
+  useEffect(() => {
+    const checkAuth = () => {
+      const user = auth.currentUser;
+
+      if (!user) {
+        // Pas connecté, rediriger vers login
+        router.push('/login-firebase');
+        return;
+      }
+
+      setAuthChecked(true);
+    };
+
+    checkAuth();
+  }, [router]);
+
   // Si une entreprise est déjà sélectionnée, rediriger vers l'accueil
   useEffect(() => {
-    if (!loading && entreprise) {
+    if (!loading && entreprise && authChecked) {
       router.push('/');
     }
-  }, [loading, entreprise, router]);
+  }, [loading, entreprise, authChecked, router]);
 
   const handleSelectEntreprise = (id: number) => {
     setEntrepriseId(id);
@@ -24,7 +43,7 @@ export default function SelectionEntreprise() {
     router.push('/');
   };
 
-  if (loading) {
+  if (loading || !authChecked) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-gray-100">
         <div className="text-center">
