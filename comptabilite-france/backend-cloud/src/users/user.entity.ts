@@ -17,7 +17,10 @@ export class User {
   @Column({ unique: true })
   email: string;
 
-  @Column()
+  @Column({ nullable: true, unique: true })
+  firebase_uid: string;
+
+  @Column({ nullable: true })
   @Exclude() // Ne pas retourner le password dans les réponses API
   password: string;
 
