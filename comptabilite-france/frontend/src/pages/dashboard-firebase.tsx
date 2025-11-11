@@ -163,6 +163,19 @@ export default function DashboardFirebase() {
             </ul>
           </div>
 
+          <div className="mt-8 p-6 bg-gradient-to-r from-blue-500 to-blue-600 rounded-lg shadow-lg">
+            <h3 className="text-xl font-semibold text-white mb-3">🏢 Gestion des entreprises</h3>
+            <p className="text-blue-100 mb-4 text-sm">
+              Accédez à vos entreprises et exercices comptables
+            </p>
+            <button
+              onClick={() => router.push('/selection-entreprise')}
+              className="w-full bg-white text-blue-600 hover:bg-blue-50 px-6 py-3 rounded-lg font-semibold transition shadow-md"
+            >
+              Gérer mes entreprises
+            </button>
+          </div>
+
           <div className="mt-6 text-center">
             <a href="/login" className="text-sm text-gray-600 hover:text-gray-800">
               ← Retour au login JWT classique
