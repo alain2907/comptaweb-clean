@@ -1,33 +1,11 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/router';
 import { useEntreprise } from '../contexts/EntrepriseContext';
-import { auth } from '../lib/firebase';
-import { useBackendConnection } from '../hooks/useBackendConnection';
 
 export default function SelectionEntreprise() {
   const router = useRouter();
-  const [authChecked, setAuthChecked] = useState(false);
   const { entreprise, exercice, entreprises, exercices, setEntrepriseId, setExerciceId, loading } =
     useEntreprise();
-  const backendStatus = useBackendConnection();
-
-  // Vérifier l'authentification Firebase
-  useEffect(() => {
-    const unsubscribe = auth.onAuthStateChanged((user) => {
-      if (!user) {
-        // Pas connecté, rediriger vers login
-        router.push('/login-firebase');
-        return;
-      }
-
-      setAuthChecked(true);
-    });
-
-    return () => unsubscribe();
-  }, [router]);
-
-  // Redirection automatique désactivée - l'utilisateur peut vouloir changer d'entreprise
-  // La redirection sera gérée par la page d'accueil (index.tsx)
 
   const handleSelectEntreprise = (id: number) => {
     setEntrepriseId(id);
@@ -43,7 +21,7 @@ export default function SelectionEntreprise() {
     }
   };
 
-  if (loading || !authChecked) {
+  if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-gray-100">
         <div className="text-center">
@@ -59,47 +37,6 @@ export default function SelectionEntreprise() {
       <div className="max-w-2xl w-full bg-white rounded-lg shadow-lg p-8">
         <h1 className="text-3xl font-bold text-gray-800 mb-2">Comptabilité France</h1>
         <p className="text-gray-600 mb-8">Sélectionnez une entreprise et un exercice comptable</p>
-
-        {/* Connection Status Banner */}
-        {!backendStatus.isConnected && !backendStatus.isChecking && (
-          <div className="mb-6 p-4 bg-orange-50 border-2 border-orange-300 rounded-lg">
-            <div className="flex items-start gap-3">
-              <div className="flex-shrink-0 text-2xl">⚠️</div>
-              <div className="flex-1">
-                <h3 className="font-semibold text-orange-900 mb-2">
-                  Backend local non connecté
-                </h3>
-                <p className="text-sm text-orange-800 mb-3">
-                  Pour accéder à vos données, le backend local doit être démarré sur votre ordinateur.
-                </p>
-                <div className="bg-orange-100 p-3 rounded border border-orange-200 mb-3">
-                  <p className="text-xs font-mono text-orange-900 mb-1">
-                    cd backend && npm run start:dev
-                  </p>
-                  <p className="text-xs text-orange-700">
-                    Ou installez le service automatique avec: <span className="font-mono">./install-mac.sh</span>
-                  </p>
-                </div>
-                <button
-                  onClick={() => window.location.reload()}
-                  className="px-4 py-2 bg-orange-600 text-white text-sm rounded hover:bg-orange-700 transition-colors"
-                >
-                  Réessayer la connexion
-                </button>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* Connection Success Indicator */}
-        {backendStatus.isConnected && (
-          <div className="mb-6 p-3 bg-green-50 border border-green-300 rounded-lg flex items-center gap-2">
-            <span className="text-green-600">✓</span>
-            <span className="text-sm text-green-800">
-              Backend local connecté ({backendStatus.connectedClients} client{backendStatus.connectedClients > 1 ? 's' : ''})
-            </span>
-          </div>
-        )}
 
         {entreprises.length === 0 ? (
           <div className="text-center py-8">
@@ -126,6 +63,13 @@ export default function SelectionEntreprise() {
                 </button>
               ))}
             </div>
+
+            <button
+              onClick={() => router.push('/entreprises')}
+              className="mt-6 w-full px-6 py-3 bg-green-600 text-white font-semibold rounded-lg hover:bg-green-700 transition-colors"
+            >
+              + Créer une nouvelle entreprise
+            </button>
           </div>
         ) : (
           <div>

@@ -23,23 +23,12 @@ const API_MODE = process.env.NEXT_PUBLIC_API_MODE || (isDev ? 'local' : 'proxy')
 //   });
 // }
 
-// userId pour le mode proxy (récupéré depuis Firebase)
-const getUserId = () => {
-  const user = auth?.currentUser;
-  if (user) {
-    return user.uid;
-  }
-  // Fallback si pas encore connecté (pour éviter les erreurs)
-  return 'anonymous';
-};
-
 /**
  * Ajoute userId aux paramètres de requête si en mode proxy
  */
-function addUserIdToUrl(url: string): string {
+function addUserIdToUrl(url: string, userId: string): string {
   if (API_MODE !== 'proxy') return url;
 
-  const userId = getUserId();
   const separator = url.includes('?') ? '&' : '?';
   return `${url}${separator}userId=${userId}`;
 }
@@ -78,7 +67,8 @@ export async function localApiCall(
     // Transformer l'endpoint pour passer par le proxy
     // Ex: /entreprises -> /proxy/entreprises?userId=xxx
     const proxyEndpoint = endpoint.startsWith('/') ? `/proxy${endpoint}` : `/proxy/${endpoint}`;
-    const url = addUserIdToUrl(`${CLOUD_API_URL}${proxyEndpoint}`);
+    const userId = user?.uid || 'test-user-1'; // Fallback to test-user-1 for local dev
+    const url = addUserIdToUrl(`${CLOUD_API_URL}${proxyEndpoint}`, userId);
 
     return fetch(url, {
       ...options,

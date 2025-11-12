@@ -21,7 +21,7 @@ export function EntrepriseProvider({ children }: { children: ReactNode }) {
   const [exercices, setExercices] = useState<Exercice[]>([]);
   const [loading, setLoading] = useState(true);
 
-  // Charger les entreprises au montage
+  // Charger les entreprises au montage (sans attendre Firebase)
   useEffect(() => {
     async function loadEntreprises() {
       console.log('[EntrepriseContext] Chargement des entreprises...');
