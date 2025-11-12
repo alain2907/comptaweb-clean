@@ -5,7 +5,7 @@ export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   // Pages publiques (pas besoin d'être connecté)
-  const publicPaths = ['/login', '/_next', '/favicon.ico', '/api'];
+  const publicPaths = ['/login', '/login-firebase', '/dashboard-firebase', '/configurer-backend', '/mon-uid', '/selection-entreprise', '/_next', '/favicon.ico', '/api'];
   const isPublicPath = publicPaths.some(path => pathname.startsWith(path));
 
   if (isPublicPath) {
