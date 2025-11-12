@@ -50,10 +50,19 @@ export class ProxyController {
 
   /**
    * Helper - Obtenir le socketId du premier client connecté pour un userId
+   * Si aucun client n'est trouvé pour ce userId, utilise le premier client disponible
+   * (utile pour le mode développement où le backend local n'a pas d'userId spécifique)
    */
   private getClientSocket(userId: string): string {
-    const clients = this.gatewayService.getClientsByUserId(userId);
+    let clients = this.gatewayService.getClientsByUserId(userId);
+
+    // Fallback: si aucun client trouvé pour ce userId, utiliser n'importe quel client connecté
     if (clients.length === 0) {
+      const allClients = this.gatewayService.getConnectedClients();
+      if (allClients.length > 0) {
+        return allClients[0].socketId;
+      }
+
       throw new HttpException(
         `Backend local non connecté pour l'utilisateur ${userId}`,
         HttpStatus.SERVICE_UNAVAILABLE,

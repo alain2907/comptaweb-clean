@@ -2,18 +2,18 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/router';
 import { useEntreprise } from '../contexts/EntrepriseContext';
 import { auth } from '../lib/firebase';
+import { useBackendConnection } from '../hooks/useBackendConnection';
 
 export default function SelectionEntreprise() {
   const router = useRouter();
   const [authChecked, setAuthChecked] = useState(false);
   const { entreprise, exercice, entreprises, exercices, setEntrepriseId, setExerciceId, loading } =
     useEntreprise();
+  const backendStatus = useBackendConnection();
 
   // Vérifier l'authentification Firebase
   useEffect(() => {
-    const checkAuth = () => {
-      const user = auth.currentUser;
-
+    const unsubscribe = auth.onAuthStateChanged((user) => {
       if (!user) {
         // Pas connecté, rediriger vers login
         router.push('/login-firebase');
@@ -21,17 +21,13 @@ export default function SelectionEntreprise() {
       }
 
       setAuthChecked(true);
-    };
+    });
 
-    checkAuth();
+    return () => unsubscribe();
   }, [router]);
 
-  // Si une entreprise est déjà sélectionnée, rediriger vers l'accueil
-  useEffect(() => {
-    if (!loading && entreprise && authChecked) {
-      router.push('/');
-    }
-  }, [loading, entreprise, authChecked, router]);
+  // Redirection automatique désactivée - l'utilisateur peut vouloir changer d'entreprise
+  // La redirection sera gérée par la page d'accueil (index.tsx)
 
   const handleSelectEntreprise = (id: number) => {
     setEntrepriseId(id);
@@ -39,8 +35,12 @@ export default function SelectionEntreprise() {
 
   const handleSelectExercice = (id: number) => {
     setExerciceId(id);
-    // Rediriger vers l'accueil après la sélection de l'exercice
-    router.push('/');
+  };
+
+  const handleContinue = () => {
+    if (entreprise && exercice) {
+      router.push('/dashboard-firebase');
+    }
   };
 
   if (loading || !authChecked) {
@@ -59,6 +59,47 @@ export default function SelectionEntreprise() {
       <div className="max-w-2xl w-full bg-white rounded-lg shadow-lg p-8">
         <h1 className="text-3xl font-bold text-gray-800 mb-2">Comptabilité France</h1>
         <p className="text-gray-600 mb-8">Sélectionnez une entreprise et un exercice comptable</p>
+
+        {/* Connection Status Banner */}
+        {!backendStatus.isConnected && !backendStatus.isChecking && (
+          <div className="mb-6 p-4 bg-orange-50 border-2 border-orange-300 rounded-lg">
+            <div className="flex items-start gap-3">
+              <div className="flex-shrink-0 text-2xl">⚠️</div>
+              <div className="flex-1">
+                <h3 className="font-semibold text-orange-900 mb-2">
+                  Backend local non connecté
+                </h3>
+                <p className="text-sm text-orange-800 mb-3">
+                  Pour accéder à vos données, le backend local doit être démarré sur votre ordinateur.
+                </p>
+                <div className="bg-orange-100 p-3 rounded border border-orange-200 mb-3">
+                  <p className="text-xs font-mono text-orange-900 mb-1">
+                    cd backend && npm run start:dev
+                  </p>
+                  <p className="text-xs text-orange-700">
+                    Ou installez le service automatique avec: <span className="font-mono">./install-mac.sh</span>
+                  </p>
+                </div>
+                <button
+                  onClick={() => window.location.reload()}
+                  className="px-4 py-2 bg-orange-600 text-white text-sm rounded hover:bg-orange-700 transition-colors"
+                >
+                  Réessayer la connexion
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Connection Success Indicator */}
+        {backendStatus.isConnected && (
+          <div className="mb-6 p-3 bg-green-50 border border-green-300 rounded-lg flex items-center gap-2">
+            <span className="text-green-600">✓</span>
+            <span className="text-sm text-green-800">
+              Backend local connecté ({backendStatus.connectedClients} client{backendStatus.connectedClients > 1 ? 's' : ''})
+            </span>
+          </div>
+        )}
 
         {entreprises.length === 0 ? (
           <div className="text-center py-8">
@@ -128,7 +169,26 @@ export default function SelectionEntreprise() {
                   })}
                 </div>
               </div>
-            ) : null}
+            ) : (
+              <div>
+                <div className="mb-6 p-4 bg-green-50 border border-green-200 rounded-lg">
+                  <div className="text-sm text-gray-600">Exercice sélectionné</div>
+                  <div className="font-semibold text-gray-800">
+                    Exercice {new Date(exercice.date_debut).getFullYear()}
+                  </div>
+                  <div className="text-sm text-gray-500">
+                    {new Date(exercice.date_debut).toLocaleDateString('fr-FR')} → {new Date(exercice.date_fin).toLocaleDateString('fr-FR')}
+                  </div>
+                </div>
+
+                <button
+                  onClick={handleContinue}
+                  className="w-full px-6 py-3 bg-blue-600 text-white font-semibold rounded-lg hover:bg-blue-700 transition-colors"
+                >
+                  Continuer vers le dashboard
+                </button>
+              </div>
+            )}
 
             <button
               onClick={() => {

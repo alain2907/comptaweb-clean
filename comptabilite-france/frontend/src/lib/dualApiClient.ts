@@ -23,10 +23,14 @@ const API_MODE = process.env.NEXT_PUBLIC_API_MODE || (isDev ? 'local' : 'proxy')
 //   });
 // }
 
-// userId pour le mode proxy (sera récupéré depuis le contexte utilisateur en prod)
+// userId pour le mode proxy (récupéré depuis Firebase)
 const getUserId = () => {
-  // TODO: Récupérer depuis le contexte utilisateur Firebase
-  return 'test-user-1';
+  const user = auth?.currentUser;
+  if (user) {
+    return user.uid;
+  }
+  // Fallback si pas encore connecté (pour éviter les erreurs)
+  return 'anonymous';
 };
 
 /**
