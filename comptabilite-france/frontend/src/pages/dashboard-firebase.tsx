@@ -162,38 +162,28 @@ export default function DashboardFirebase() {
             </ul>
           </div>
 
-          <div className="mt-8 grid md:grid-cols-2 gap-6">
-            <div className="p-6 bg-gradient-to-r from-blue-500 to-blue-600 rounded-lg shadow-lg">
-              <h3 className="text-xl font-semibold text-white mb-3">🏢 Gestion des entreprises</h3>
-              <p className="text-blue-100 mb-4 text-sm">
-                Accédez à vos entreprises et exercices comptables
-              </p>
-              <button
-                onClick={() => router.push('/selection-entreprise')}
-                className="w-full bg-white text-blue-600 hover:bg-blue-50 px-6 py-3 rounded-lg font-semibold transition shadow-md"
-              >
-                Gérer mes entreprises
-              </button>
+          <div className="mt-8 p-6 bg-blue-50 border-2 border-blue-300 rounded-lg text-center">
+            <div className="text-6xl mb-4">💻</div>
+            <h2 className="text-2xl font-bold text-gray-800 mb-4">
+              Application Desktop Disponible
+            </h2>
+            <p className="text-gray-700 mb-6">
+              Pour accéder à vos données comptables locales (SQLite), téléchargez l'application desktop Electron.
+            </p>
+            <p className="text-sm text-gray-600 mb-4">
+              <strong>macOS</strong> : Comptabilite France.app<br/>
+              <strong>Windows</strong> : Comptabilite France.exe<br/>
+              <strong>Linux</strong> : Comptabilite France.AppImage
+            </p>
+            <div className="text-xs text-gray-500 mb-6">
+              💡 L'application démarre automatiquement votre backend local avec SQLite
             </div>
-
-            <div className="p-6 bg-gradient-to-r from-purple-500 to-purple-600 rounded-lg shadow-lg">
-              <h3 className="text-xl font-semibold text-white mb-3">⚙️ Configuration Backend</h3>
-              <p className="text-purple-100 mb-4 text-sm">
-                Configurez votre backend local en 1 clic
-              </p>
-              <button
-                onClick={() => router.push('/configurer-backend')}
-                className="w-full bg-white text-purple-600 hover:bg-purple-50 px-6 py-3 rounded-lg font-semibold transition shadow-md"
-              >
-                Configurer mon backend
-              </button>
-            </div>
-          </div>
-
-          <div className="mt-6 text-center">
-            <a href="/login" className="text-sm text-gray-600 hover:text-gray-800">
-              ← Retour au login JWT classique
-            </a>
+            <button
+              onClick={() => router.push('/telecharger')}
+              className="w-full max-w-md mx-auto bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white font-semibold py-4 px-8 rounded-lg transition-all shadow-lg transform hover:scale-105"
+            >
+              📥 Télécharger l'application
+            </button>
           </div>
         </div>
       </div>

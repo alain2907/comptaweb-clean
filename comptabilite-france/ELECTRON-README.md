@@ -19,26 +19,18 @@ npm run install-all
 
 ### 2. Lancer en mode développement
 
-**Important** : Vous devez lancer le backend et le frontend manuellement d'abord :
-
-```bash
-# Terminal 1 : Backend
-cd backend
-npm run start:dev
-
-# Terminal 2 : Frontend
-cd frontend
-npm run dev
-
-# Terminal 3 : Electron (après que les serveurs soient prêts)
-npm run dev
-```
-
-Ou avec `concurrently` (automatique) :
+**✨ Démarrage automatique** : Une seule commande démarre tout (backend + frontend + Electron) :
 
 ```bash
 npm run dev
 ```
+
+Electron s'occupe automatiquement de :
+- ✅ Démarrer le backend NestJS sur le port 3001
+- ✅ Démarrer le frontend Next.js sur le port 3000
+- ✅ Ouvrir la fenêtre de l'application
+
+**💡 Pour l'utilisateur final** : En production, il suffit de double-cliquer sur l'icône `.app` (macOS), `.exe` (Windows) ou `.AppImage` (Linux). Tout démarre automatiquement, aucune connaissance technique requise.
 
 ## 📦 Build et Packaging
 
@@ -88,7 +80,7 @@ Quand l'application est packagée, les fichiers sont organisés ainsi :
 ```
 app/
 ├── electron/
-│   └── main.js              # Point d'entrée Electron
+│   └── main.js              # Point d'entrée Electron (démarre backend + frontend automatiquement)
 ├── backend/
 │   ├── dist/                # Backend NestJS compilé
 │   └── node_modules/        # Dépendances backend
@@ -97,6 +89,20 @@ app/
     ├── node_modules/        # Dépendances frontend
     └── package.json
 ```
+
+### 🔧 Comment fonctionne le démarrage automatique ?
+
+Le fichier `electron/main.js` contient deux fonctions principales :
+
+1. **`startBackend()`** : Démarre automatiquement le backend NestJS
+   - En **dev** : Lance `npm run start:dev` depuis `./backend`
+   - En **prod** : Lance `node main.js` depuis les fichiers embarqués
+
+2. **`startFrontend()`** : Démarre automatiquement le frontend Next.js
+   - En **dev** : Lance `npm run dev` depuis `./frontend`
+   - En **prod** : Lance `npx next start` depuis les fichiers embarqués
+
+Ces deux processus sont lancés en arrière-plan dès l'ouverture de l'application, invisible pour l'utilisateur.
 
 ## 💾 Données utilisateur
 

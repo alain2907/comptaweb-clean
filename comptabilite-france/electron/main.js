@@ -5,6 +5,7 @@ const isDev = require('electron-is-dev');
 
 let mainWindow;
 let backendProcess;
+let frontendProcess;
 
 // Chemin vers les données utilisateur
 const userDataPath = path.join(app.getPath('documents'), 'ComptabiliteFrance');
@@ -29,21 +30,40 @@ function createWindow() {
     icon: path.join(__dirname, '../assets/icon.png'),
     title: 'Comptabilité France',
     backgroundColor: '#ffffff',
+    show: false, // Ne pas montrer la fenêtre tant qu'elle n'est pas prête
   });
 
-  // Attendre que le backend soit prêt
-  const startURL = isDev
-    ? 'http://localhost:3000'
-    : `file://${path.join(__dirname, '../frontend/dist/index.html')}`;
+  // Toujours se connecter au serveur Next.js local (même en production)
+  const startURL = 'http://localhost:3000';
 
-  // En dev, attendre que le serveur soit prêt
-  if (isDev) {
-    setTimeout(() => {
-      mainWindow.loadURL(startURL);
-    }, 3000);
-  } else {
-    mainWindow.loadURL(startURL);
-  }
+  // Attendre que le serveur Next.js soit prêt (avec limite de tentatives)
+  let retryCount = 0;
+  const maxRetries = 30; // Maximum 30 secondes
+
+  const loadURL = () => {
+    mainWindow.loadURL(startURL)
+      .then(() => {
+        mainWindow.show();
+        mainWindow.focus();
+      })
+      .catch((err) => {
+        retryCount++;
+        if (retryCount < maxRetries) {
+          console.error(`Failed to load URL (${retryCount}/${maxRetries}), retrying...`, err);
+          setTimeout(loadURL, 1000);
+        } else {
+          console.error('Max retries reached. Could not connect to Next.js server.');
+          const { dialog } = require('electron');
+          dialog.showErrorBox(
+            'Erreur de démarrage',
+            'Impossible de démarrer l\'application. Veuillez réessayer.'
+          );
+          app.quit();
+        }
+      });
+  };
+
+  setTimeout(loadURL, isDev ? 3000 : 5000);
 
   // Menu personnalisé
   const template = [
@@ -135,21 +155,24 @@ function createWindow() {
 }
 
 function startBackend() {
-  if (isDev) {
-    console.log('Mode développement: le backend doit être démarré manuellement');
-    return;
-  }
+  // Chemin vers le backend (différent selon dev/prod)
+  const backendPath = isDev
+    ? path.join(__dirname, '..', 'backend')
+    : path.join(process.resourcesPath, 'backend', 'main.js');
 
-  // En production, démarrer le backend embarqué
-  const backendPath = path.join(process.resourcesPath, 'backend', 'main.js');
+  // En dev: utiliser npm run start:dev, en prod: node main.js
+  const command = isDev ? 'npm' : 'node';
+  const args = isDev ? ['run', 'start:dev'] : [backendPath];
 
-  backendProcess = spawn('node', [backendPath], {
+  backendProcess = spawn(command, args, {
+    cwd: isDev ? backendPath : undefined,
     env: {
       ...process.env,
-      NODE_ENV: 'production',
+      NODE_ENV: isDev ? 'development' : 'production',
       DB_PATH: path.join(userDataPath, 'database.sqlite'),
       PORT: '3001',
     },
+    shell: true,
   });
 
   backendProcess.stdout.on('data', (data) => {
@@ -162,11 +185,73 @@ function startBackend() {
 
   backendProcess.on('close', (code) => {
     console.log(`Backend process exited with code ${code}`);
+    if (code !== 0 && code !== null) {
+      console.error('Backend crashed, quitting app');
+      app.quit();
+    }
+  });
+
+  backendProcess.on('error', (err) => {
+    console.error('Failed to start backend:', err);
+    const { dialog } = require('electron');
+    dialog.showErrorBox(
+      'Erreur de démarrage',
+      `Impossible de démarrer le serveur backend: ${err.message}`
+    );
+    app.quit();
+  });
+}
+
+function startFrontend() {
+  // Chemin vers le frontend (différent selon dev/prod)
+  const frontendPath = isDev
+    ? path.join(__dirname, '..', 'frontend')
+    : path.join(process.resourcesPath, 'frontend');
+
+  // En dev: npm run dev, en prod: npx next start
+  const command = isDev ? 'npm' : 'npx';
+  const args = isDev ? ['run', 'dev'] : ['next', 'start', '-p', '3000'];
+
+  frontendProcess = spawn(command, args, {
+    cwd: frontendPath,
+    env: {
+      ...process.env,
+      NODE_ENV: isDev ? 'development' : 'production',
+      NEXT_PUBLIC_API_URL: 'http://localhost:3001',
+    },
+    shell: true,
+  });
+
+  frontendProcess.stdout.on('data', (data) => {
+    console.log(`Frontend: ${data}`);
+  });
+
+  frontendProcess.stderr.on('data', (data) => {
+    console.error(`Frontend Error: ${data}`);
+  });
+
+  frontendProcess.on('close', (code) => {
+    console.log(`Frontend process exited with code ${code}`);
+    if (code !== 0 && code !== null) {
+      console.error('Frontend crashed, quitting app');
+      app.quit();
+    }
+  });
+
+  frontendProcess.on('error', (err) => {
+    console.error('Failed to start frontend:', err);
+    const { dialog } = require('electron');
+    dialog.showErrorBox(
+      'Erreur de démarrage',
+      `Impossible de démarrer le serveur frontend: ${err.message}`
+    );
+    app.quit();
   });
 }
 
 app.whenReady().then(() => {
   startBackend();
+  startFrontend();
   createWindow();
 
   app.on('activate', () => {
@@ -186,10 +271,16 @@ app.on('before-quit', () => {
   if (backendProcess) {
     backendProcess.kill();
   }
+  if (frontendProcess) {
+    frontendProcess.kill();
+  }
 });
 
 app.on('will-quit', () => {
   if (backendProcess) {
     backendProcess.kill();
+  }
+  if (frontendProcess) {
+    frontendProcess.kill();
   }
 });

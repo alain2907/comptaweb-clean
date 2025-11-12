@@ -16,8 +16,8 @@ export function middleware(request: NextRequest) {
   const token = request.cookies.get('auth_token')?.value;
 
   if (!token) {
-    // Rediriger vers login si pas de token
-    const loginUrl = new URL('/login', request.url);
+    // Rediriger vers login Firebase si pas de token
+    const loginUrl = new URL('/login-firebase', request.url);
     loginUrl.searchParams.set('from', pathname);
     return NextResponse.redirect(loginUrl);
   }
