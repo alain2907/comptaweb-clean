@@ -20,6 +20,7 @@ import { TauxTVAModule } from './taux-tva/taux-tva.module';
 import { FacturesModule } from './factures/factures.module';
 import { UploadsModule } from './uploads/uploads.module';
 import { WebSocketClientModule } from './websocket-client/websocket-client.module';
+import { ConfigBackendModule } from './config-backend/config-backend.module';
 // import { TvaDeclarationModule } from './tva-declaration/tva-declaration.module';
 import { Journal } from './journaux/journal.entity';
 import { Exercice } from './exercices/exercice.entity';
@@ -54,6 +55,7 @@ import { Exercice } from './exercices/exercice.entity';
     FacturesModule,
     UploadsModule,
     WebSocketClientModule,
+    ConfigBackendModule,
     // TvaDeclarationModule,
   ],
   controllers: [AppController],

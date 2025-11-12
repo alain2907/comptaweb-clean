@@ -177,15 +177,15 @@ export default function DashboardFirebase() {
             </div>
 
             <div className="p-6 bg-gradient-to-r from-purple-500 to-purple-600 rounded-lg shadow-lg">
-              <h3 className="text-xl font-semibold text-white mb-3">🔑 Configuration</h3>
+              <h3 className="text-xl font-semibold text-white mb-3">⚙️ Configuration Backend</h3>
               <p className="text-purple-100 mb-4 text-sm">
-                Configurez votre backend local avec votre identifiant
+                Configurez votre backend local en 1 clic
               </p>
               <button
-                onClick={() => router.push('/mon-uid')}
+                onClick={() => router.push('/configurer-backend')}
                 className="w-full bg-white text-purple-600 hover:bg-purple-50 px-6 py-3 rounded-lg font-semibold transition shadow-md"
               >
-                Voir mon Firebase UID
+                Configurer mon backend
               </button>
             </div>
           </div>
