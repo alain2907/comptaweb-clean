@@ -22,11 +22,10 @@ export default function DashboardFirebase() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const checkAuth = async () => {
-      const user = auth.currentUser;
-
+    const unsubscribe = auth.onAuthStateChanged(async (user) => {
       if (!user) {
         router.push('/login-firebase');
+        setLoading(false);
         return;
       }
 
@@ -52,9 +51,9 @@ export default function DashboardFirebase() {
       } finally {
         setLoading(false);
       }
-    };
+    });
 
-    checkAuth();
+    return () => unsubscribe();
   }, [router]);
 
   const handleLogout = async () => {
