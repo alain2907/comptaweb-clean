@@ -10,7 +10,7 @@ set -e  # Arrêter en cas d'erreur
 INSTALL_DIR="$HOME/Library/Application Support/ComptabiliteFrance"
 DATA_DIR="$HOME/Documents/ComptabiliteFrance"
 LOG_FILE="$HOME/Library/Logs/ComptabiliteFrance/install.log"
-BACKEND_URL="https://compta-france.vercel.app/downloads/backend.zip"
+BACKEND_URL="https://pub-9e3d86a4776244b2a9dbc8478170a03f.r2.dev/backend.zip"
 
 # Créer les dossiers de logs
 mkdir -p "$(dirname "$LOG_FILE")"
