@@ -27,20 +27,22 @@ export default function TelechargerPage() {
                   <p className="text-sm text-green-800 font-bold mb-3">✨ Installation simple (recommandée)</p>
                   <p className="text-xs text-gray-700 mb-3">
                     1. Cliquez sur "Télécharger"<br/>
-                    2. Double-cliquez sur le fichier<br/>
-                    3. C'est tout !
+                    2. Double-cliquez sur le fichier .pkg<br/>
+                    3. Suivez l'assistant d'installation<br/>
+                    4. C'est tout !
                   </p>
                   <a
-                    href="/api/download-installer"
-                    download="installer-backend.sh"
+                    href="https://pub-9e3d86a4776244b2a9dbc8478170a03f.r2.dev/ComptabiliteFrance-Installer.pkg"
+                    download="ComptabiliteFrance-Installer.pkg"
                     className="block w-full bg-green-600 hover:bg-green-700 text-white font-bold py-3 px-4 rounded-lg transition"
                   >
-                    📥 Télécharger l'installeur
+                    📦 Télécharger l'installeur PKG
                   </a>
                 </div>
                 <p className="text-xs text-gray-600">
-                  ✓ Installation automatique<br/>
-                  ✓ Aucune commande à taper
+                  ✓ Installeur macOS standard<br/>
+                  ✓ Installation 100% automatique<br/>
+                  ✓ Seulement 4.7 KB
                 </p>
               </div>
 
