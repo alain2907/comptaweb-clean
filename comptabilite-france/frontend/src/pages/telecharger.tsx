@@ -16,24 +16,40 @@ export default function TelechargerPage() {
 
           <div className="grid md:grid-cols-3 gap-6 mb-8">
             {/* macOS */}
-            <div className="bg-gradient-to-br from-gray-50 to-gray-100 border-2 border-gray-200 rounded-lg p-6 text-center">
+            <div className="bg-gradient-to-br from-gray-50 to-gray-100 border-2 border-green-100 rounded-lg p-6 text-center">
               <div className="text-6xl mb-4"></div>
               <h3 className="text-xl font-bold text-gray-800 mb-2">macOS</h3>
               <p className="text-sm text-gray-600 mb-4">macOS 10.12+</p>
 
-              {/* Backend Local uniquement */}
-              <div>
+              {/* Installation automatique (recommandée) */}
+              <div className="mb-4">
+                <div className="bg-green-50 border border-green-300 rounded-lg p-3 mb-3">
+                  <p className="text-xs text-green-800 font-semibold mb-2">✨ Installation automatique (recommandée)</p>
+                  <p className="text-xs text-gray-600 mb-2">Ouvrez le Terminal et exécutez :</p>
+                  <code className="block bg-gray-900 text-green-400 p-2 rounded text-xs break-all">
+                    curl -fsSL https://compta-france.vercel.app/api/install.sh | bash
+                  </code>
+                </div>
+                <p className="text-xs text-gray-600">
+                  ✓ Tout se fait automatiquement<br/>
+                  ✓ Démarrage automatique configuré
+                </p>
+              </div>
+
+              {/* Téléchargement manuel (alternative) */}
+              <div className="border-t pt-4">
+                <p className="text-xs text-gray-600 mb-2">Ou téléchargement manuel :</p>
                 <a
                   href="https://pub-9e3d86a4776244b2a9dbc8478170a03f.r2.dev/backend.zip"
                   download="backend.zip"
-                  className="block w-full bg-gray-800 hover:bg-gray-900 text-white font-semibold py-3 px-6 rounded-lg transition"
+                  className="block w-full bg-gray-600 hover:bg-gray-700 text-white font-semibold py-2 px-4 rounded-lg transition text-sm"
                 >
-                  Télécharger Backend
+                  Télécharger backend.zip
                 </a>
-                <p className="text-xs text-gray-500 mt-2">Version Web + Backend Local (82 MB)</p>
+                <p className="text-xs text-gray-500 mt-1">(82 MB - Installation manuelle requise)</p>
               </div>
 
-              <p className="text-xs text-gray-500 mt-2">Intel & Apple Silicon</p>
+              <p className="text-xs text-gray-500 mt-3">Intel & Apple Silicon</p>
             </div>
 
             {/* Windows */}
