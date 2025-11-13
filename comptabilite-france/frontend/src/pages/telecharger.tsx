@@ -21,29 +21,17 @@ export default function TelechargerPage() {
               <h3 className="text-xl font-bold text-gray-800 mb-2">macOS</h3>
               <p className="text-sm text-gray-600 mb-4">macOS 10.12+</p>
 
-              {/* Option 1: Electron App */}
-              <div className="mb-4">
-                <a
-                  href="https://github.com/alain2907/comptabilite-france/releases/latest/download/Comptabilite-France-mac.zip"
-                  className="block w-full bg-gray-800 hover:bg-gray-900 text-white font-semibold py-3 px-6 rounded-lg transition"
-                >
-                  Télécharger .app
-                </a>
-                <p className="text-xs text-gray-500 mt-1">Application Desktop</p>
-              </div>
-
-              {/* Option 2: Backend Local */}
-              <div className="border-t pt-4">
-                <p className="text-xs text-gray-600 mb-2">Ou backend local uniquement:</p>
+              {/* Backend Local uniquement */}
+              <div>
                 <a
                   href="https://github.com/alain2907/comptabilite-france/releases/tag/v1.0.0-installer"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="block w-full bg-gray-600 hover:bg-gray-700 text-white font-semibold py-2 px-4 rounded-lg transition text-sm"
+                  className="block w-full bg-gray-800 hover:bg-gray-900 text-white font-semibold py-3 px-6 rounded-lg transition"
                 >
                   Installer Backend
                 </a>
-                <p className="text-xs text-gray-500 mt-1">Version Web + Backend Local</p>
+                <p className="text-xs text-gray-500 mt-2">Version Web + Backend Local</p>
               </div>
 
               <p className="text-xs text-gray-500 mt-2">Intel & Apple Silicon</p>
