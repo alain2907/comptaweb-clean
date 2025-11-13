@@ -42,6 +42,101 @@ export default function ConfigurerBackendPage() {
     setTimeout(() => setCopied(''), 2000);
   };
 
+  const downloadConfigScript = () => {
+    const script = `#!/bin/bash
+
+###############################################################################
+# Script de configuration automatique - Comptabilité France
+# Ce script configure votre backend local pour se connecter à Railway
+###############################################################################
+
+set -e  # Arrêter en cas d'erreur
+
+echo "🔧 Configuration du backend Comptabilité France"
+echo "================================================"
+echo ""
+
+PLIST_FILE="$HOME/Library/LaunchAgents/com.comptabilite.france.backend.plist"
+CLOUD_API_URL="https://marvelous-joy-production.up.railway.app/api"
+USER_ID="${user?.uid || ''}"
+MACHINE_KEY="${machineKey}"
+
+# Vérifier que le fichier plist existe
+if [ ! -f "$PLIST_FILE" ]; then
+    echo "❌ Erreur: Le backend n'est pas installé"
+    echo "Veuillez d'abord installer le backend avec:"
+    echo "curl -fsSL https://compta-france.vercel.app/api/install.sh | bash"
+    exit 1
+fi
+
+echo "1/4 Arrêt du service..."
+launchctl unload "$PLIST_FILE" 2>/dev/null || true
+
+echo "2/4 Sauvegarde du fichier original..."
+cp "$PLIST_FILE" "$PLIST_FILE.backup"
+
+echo "3/4 Ajout des variables d'environnement..."
+
+# Utiliser Python pour éditer le fichier plist (plus fiable que sed)
+python3 - <<EOF
+import plistlib
+import sys
+
+plist_path = "$PLIST_FILE"
+
+# Lire le fichier plist
+with open(plist_path, 'rb') as f:
+    plist = plistlib.load(f)
+
+# Ajouter les variables d'environnement
+if 'EnvironmentVariables' not in plist:
+    plist['EnvironmentVariables'] = {}
+
+plist['EnvironmentVariables']['CLOUD_API_URL'] = "$CLOUD_API_URL"
+plist['EnvironmentVariables']['USER_ID'] = "$USER_ID"
+plist['EnvironmentVariables']['MACHINE_KEY'] = "$MACHINE_KEY"
+
+# Écrire le fichier plist
+with open(plist_path, 'wb') as f:
+    plistlib.dump(plist, f)
+
+print("✅ Variables ajoutées avec succès")
+EOF
+
+echo "4/4 Redémarrage du service..."
+launchctl load "$PLIST_FILE"
+
+echo ""
+echo "✅ Configuration terminée avec succès !"
+echo ""
+echo "Vérification de la connexion..."
+sleep 3
+
+# Vérifier les logs
+if tail -n 20 "$HOME/Library/Logs/ComptabiliteFrance/backend.log" | grep -q "Connecté au serveur Railway"; then
+    echo "✅ Backend connecté à Railway avec succès !"
+else
+    echo "⚠️  Vérifiez les logs pour plus de détails:"
+    echo "tail -f ~/Library/Logs/ComptabiliteFrance/backend.log"
+fi
+
+echo ""
+echo "Vous pouvez maintenant utiliser l'application sur:"
+echo "https://compta-france.vercel.app"
+echo ""
+`;
+
+    const blob = new Blob([script], { type: 'text/plain' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'configurer-backend.sh';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  };
+
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-gray-100">
@@ -135,61 +230,50 @@ export default function ConfigurerBackendPage() {
             </div>
           </div>
 
-          {/* Étape 3 : Configurer le LaunchAgent */}
+          {/* Étape 3 : Configuration automatique */}
           <div className="mb-8 p-6 bg-purple-50 border-2 border-purple-200 rounded-lg">
-            <h2 className="text-xl font-bold text-gray-800 mb-4">🔧 Étape 3 : Configurer le backend</h2>
+            <h2 className="text-xl font-bold text-gray-800 mb-4">🚀 Étape 3 : Configuration automatique</h2>
 
-            <p className="text-gray-700 mb-4">
-              Ouvrez le Terminal et exécutez ces commandes pour configurer votre backend :
+            <p className="text-gray-700 mb-6">
+              Téléchargez le script de configuration et double-cliquez dessus pour configurer automatiquement votre backend.
             </p>
 
-            <div className="space-y-4">
-              {/* Commande 1 : Arrêter le service */}
-              <div>
-                <p className="text-sm font-semibold text-gray-700 mb-2">1. Arrêter le service</p>
-                <div className="bg-gray-900 text-green-400 p-3 rounded-lg font-mono text-xs overflow-x-auto">
-                  launchctl unload {plistFile}
+            <div className="bg-white border-2 border-purple-300 rounded-lg p-6 mb-6">
+              <div className="flex items-center gap-4 mb-4">
+                <div className="text-5xl">📥</div>
+                <div className="flex-1">
+                  <h3 className="font-bold text-lg text-gray-800 mb-1">Script de configuration</h3>
+                  <p className="text-sm text-gray-600">
+                    Configure automatiquement les variables d'environnement et redémarre le backend
+                  </p>
                 </div>
               </div>
 
-              {/* Commande 2 : Éditer le fichier plist */}
-              <div>
-                <p className="text-sm font-semibold text-gray-700 mb-2">2. Ajouter les variables d'environnement</p>
-                <div className="bg-gray-900 text-green-400 p-3 rounded-lg font-mono text-xs overflow-x-auto mb-2">
-                  nano {plistFile}
-                </div>
-                <p className="text-xs text-gray-600 mb-2">Dans le fichier, ajoutez ces lignes dans la section <code className="bg-gray-200 px-1 rounded">&lt;key&gt;EnvironmentVariables&lt;/key&gt;</code> :</p>
-                <div className="bg-gray-900 text-green-400 p-3 rounded-lg font-mono text-xs overflow-x-auto">
-{`<key>CLOUD_API_URL</key>
-<string>https://marvelous-joy-production.up.railway.app/api</string>
-<key>USER_ID</key>
-<string>${user?.uid || 'VOTRE_UID'}</string>
-<key>MACHINE_KEY</key>
-<string>${machineKey || 'VOTRE_MACHINE_KEY'}</string>`}
-                </div>
-                <p className="text-xs text-gray-600 mt-2">
-                  Sauvegardez avec <kbd className="bg-gray-200 px-2 py-1 rounded">Ctrl+O</kbd> puis <kbd className="bg-gray-200 px-2 py-1 rounded">Enter</kbd>, quittez avec <kbd className="bg-gray-200 px-2 py-1 rounded">Ctrl+X</kbd>
-                </p>
-              </div>
+              <button
+                onClick={downloadConfigScript}
+                className="w-full bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white font-bold py-4 px-6 rounded-lg transition-all shadow-lg text-lg"
+              >
+                📥 Télécharger le script de configuration
+              </button>
+            </div>
 
-              {/* Commande 3 : Redémarrer le service */}
-              <div>
-                <p className="text-sm font-semibold text-gray-700 mb-2">3. Redémarrer le service</p>
-                <div className="bg-gray-900 text-green-400 p-3 rounded-lg font-mono text-xs overflow-x-auto">
-                  launchctl load {plistFile}
-                </div>
-              </div>
+            <div className="bg-yellow-50 border-2 border-yellow-300 rounded-lg p-4 mb-4">
+              <h4 className="font-semibold text-gray-800 mb-2">📝 Instructions d'utilisation :</h4>
+              <ol className="list-decimal list-inside space-y-2 text-sm text-gray-700 ml-2">
+                <li>Cliquez sur le bouton ci-dessus pour télécharger le script</li>
+                <li>Allez dans votre dossier "Téléchargements"</li>
+                <li>Double-cliquez sur le fichier <code className="bg-gray-200 px-2 py-1 rounded">configurer-backend.sh</code></li>
+                <li>Si macOS vous demande l'autorisation, cliquez sur "Ouvrir"</li>
+                <li>Le Terminal s'ouvre et configure automatiquement le backend</li>
+                <li>Attendez le message "✅ Configuration terminée avec succès !"</li>
+              </ol>
+            </div>
 
-              {/* Commande 4 : Vérifier les logs */}
-              <div>
-                <p className="text-sm font-semibold text-gray-700 mb-2">4. Vérifier la connexion (optionnel)</p>
-                <div className="bg-gray-900 text-green-400 p-3 rounded-lg font-mono text-xs overflow-x-auto">
-                  tail -f ~/Library/Logs/ComptabiliteFrance/backend.log
-                </div>
-                <p className="text-xs text-gray-600 mt-1">
-                  Vous devriez voir : <span className="text-green-600 font-semibold">✅ Connecté au serveur Railway</span>
-                </p>
-              </div>
+            <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+              <p className="text-sm text-gray-700">
+                <span className="font-semibold">💡 Que fait ce script ?</span><br/>
+                Il arrête le backend, ajoute vos identifiants (USER_ID et MACHINE_KEY), puis redémarre le backend pour qu'il se connecte à Railway automatiquement.
+              </p>
             </div>
           </div>
 
