@@ -50,3 +50,4 @@ coverage/
 # *.fec
 # *.txt
 modules/installer-backend/backend.zip
+comptabilite-france/frontend/public/downloads/
