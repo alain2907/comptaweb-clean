@@ -49,3 +49,4 @@ coverage/
 # FEC import files (optional - remove if you want to commit them)
 # *.fec
 # *.txt
+modules/installer-backend/backend.zip
