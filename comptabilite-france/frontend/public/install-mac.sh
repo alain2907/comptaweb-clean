@@ -3,6 +3,7 @@
 ###############################################################################
 # Installeur Backend Comptabilité France - macOS
 # Installation minimale : Node.js + Backend NestJS + SQLite vierge
+# Backend hébergé sur Cloudflare R2
 ###############################################################################
 
 set -e  # Arrêter en cas d'erreur
