@@ -2,26 +2,40 @@
 
 ## 🎯 Principe Fondamental
 
-**Railway = Logique métier uniquement (0 données)**
+**Railway = Logique métier uniquement (0 données) + Proxy WebSocket**
 **SQLite = Données comptables uniquement (toujours en local chez l'utilisateur)**
 
 ## 📊 Architecture Détaillée
 
-### Version Web (Vercel + Backend Local)
+### Version Web (Vercel + Backend Local via WebSocket)
 ```
 Frontend (Vercel - https://compta-france.vercel.app)
-    ↓ API calls
+    ↓ HTTPS API calls (mode proxy)
+Railway (https://marvelous-joy-production.up.railway.app)
+    ↓ WebSocket relay
 Backend Local (machine utilisateur - port 3001)
     ↓ SQLite local
 Données comptables (~/Documents/ComptabiliteFrance/)
 ```
+
+**Flux de données** :
+1. Frontend Vercel envoie requête → Railway (`/proxy/entreprises?userId=xxx`)
+2. Railway route via WebSocket → Backend local de l'utilisateur
+3. Backend local exécute sur SQLite → Renvoie résultat via WebSocket
+4. Railway retourne la réponse → Frontend Vercel
 
 **Installation** :
 ```bash
 curl -fsSL https://compta-france.vercel.app/api/install.sh | bash
 ```
 
-### Version Desktop (Electron)
+**Alternative PKG (bloquée par macOS sans signature)** :
+- URL : https://pub-9e3d86a4776244b2a9dbc8478170a03f.r2.dev/ComptabiliteFrance-Installer.pkg
+- Poids : 4.7 KB
+- Problème : macOS bloque les PKG non signés (nécessite certificat Apple Developer 99€/an)
+- Workaround : Clic droit → Ouvrir (contourner Gatekeeper)
+
+### Version Desktop (Electron) - TODO
 ```
 Electron App (.app / .exe / .AppImage)
     ↓ Démarre automatiquement
@@ -35,25 +49,57 @@ Données comptables (~/Documents/ComptabiliteFrance/)
 ## 🔒 Principe de Privacy-First
 
 - **Données comptables** : JAMAIS sur Railway, TOUJOURS en local sur la machine de l'utilisateur
-- **Railway** : Authentification Firebase, WebSocket, logique métier partagée (futur)
+- **Railway** : Authentification Firebase + Proxy WebSocket uniquement (logique métier)
 - **SQLite** : Base de données locale sur chaque machine utilisateur
 - **Multi-utilisateur** : Chaque Firebase UID a son propre backend local isolé
+- **WebSocket** : Railway route les requêtes vers le bon backend via `userId`
 
 ## 🚀 Installation & Démarrage
 
 ### Version Web (Backend Local)
-1. Installer le backend local : `curl -fsSL https://compta-france.vercel.app/api/install.sh | bash`
-2. Le backend démarre automatiquement (LaunchAgent macOS)
-3. Aller sur https://compta-france.vercel.app
-4. Se connecter avec Firebase
-5. L'app se connecte automatiquement à http://localhost:3001
+
+**Étape 1 : Installation du backend**
+```bash
+curl -fsSL https://compta-france.vercel.app/api/install.sh | bash
+```
+
+**Ce qui est installé** :
+- Backend NestJS dans `~/Library/Application Support/ComptabiliteFrance/`
+- Base SQLite vide dans `~/Documents/ComptabiliteFrance/database.sqlite`
+- LaunchAgent pour démarrage automatique
+- Backend démarre sur `http://localhost:3001`
+
+**⚠️ Configuration WebSocket requise** :
+Après installation, le backend a besoin de ces variables pour se connecter à Railway :
+- `CLOUD_API_URL` : https://marvelous-joy-production.up.railway.app/api
+- `USER_ID` : Firebase UID de l'utilisateur
+- `MACHINE_KEY` : Clé unique de la machine
+
+**Étape 2 : Configuration post-installation**
+1. Aller sur https://compta-france.vercel.app
+2. Se connecter avec Firebase (email/password)
+3. Aller sur `/configurer-backend` pour configurer la connexion WebSocket
+4. La page affiche automatiquement :
+   - Votre Firebase UID (copier avec bouton)
+   - Une MACHINE_KEY générée automatiquement (sauvegardée dans localStorage)
+5. Suivre les instructions étape par étape pour éditer le LaunchAgent :
+   - Arrêter le service : `launchctl unload ~/Library/LaunchAgents/com.comptabilite.france.backend.plist`
+   - Éditer le fichier : `nano ~/Library/LaunchAgents/com.comptabilite.france.backend.plist`
+   - Ajouter les 3 variables dans `<key>EnvironmentVariables</key>` :
+     - `CLOUD_API_URL` → https://marvelous-joy-production.up.railway.app/api
+     - `USER_ID` → Firebase UID copié
+     - `MACHINE_KEY` → Clé générée
+   - Redémarrer : `launchctl load ~/Library/LaunchAgents/com.comptabilite.france.backend.plist`
+   - Vérifier les logs : `tail -f ~/Library/Logs/ComptabiliteFrance/backend.log`
+6. Voir dans les logs : "✅ Connecté au serveur Railway"
+7. Commencer à utiliser l'application (données 100% locales)
 
 **Dossiers créés** :
 - `~/Library/Application Support/ComptabiliteFrance/` - Backend NestJS
 - `~/Documents/ComptabiliteFrance/` - Données SQLite + exports/uploads/backups
 - `~/Library/Logs/ComptabiliteFrance/` - Logs
 
-### Version Desktop (Electron)
+### Version Desktop (Electron) - TODO
 1. Télécharger `.app` / `.exe` / `.AppImage`
 2. Lancer l'application
 3. Le backend démarre **automatiquement** (port 3001)
@@ -63,9 +109,10 @@ Données comptables (~/Documents/ComptabiliteFrance/)
 ## 📦 Distribution
 
 ### Version Web
-- **Frontend** : https://compta-france.vercel.app (déployé automatiquement via Vercel)
+- **Frontend** : https://compta-france.vercel.app (Vercel auto-deploy)
 - **Script d'installation** : https://compta-france.vercel.app/api/install.sh
-- **Backend package** : https://github.com/alain2907/comptabilite-france/releases/tag/v1.0.0-installer
+- **Backend package** : https://pub-9e3d86a4776244b2a9dbc8478170a03f.r2.dev/backend.zip (Cloudflare R2 - 82 MB)
+- **Railway** : https://marvelous-joy-production.up.railway.app
 
 ### Version Desktop (TODO)
 - **GitHub Releases** : https://github.com/alain2907/comptabilite-france/releases
@@ -75,10 +122,27 @@ Données comptables (~/Documents/ComptabiliteFrance/)
 
 ### Module `installer-backend` (✅ Opérationnel)
 - **Emplacement** : `modules/installer-backend/`
-- **Script** : `install-mac.sh` (macOS uniquement pour l'instant)
+- **Fichiers** :
+  - `install-mac.sh` (script d'installation macOS)
+  - `backend.zip` (82 MB - hébergé sur Cloudflare R2)
+  - `ComptabiliteFrance-Installer.pkg` (4.7 KB - PKG macOS non signé)
 - **Fonction** : Installe backend NestJS + SQLite + LaunchAgent
-- **Distribution** : Via Vercel API route `/api/install.sh`
-- **GitHub Release** : v1.0.0-installer avec `backend.zip` (82 MB)
+- **Distribution** : Via Vercel API route `/api/install.sh` (curl recommandé)
+- **URL backend.zip** : https://pub-9e3d86a4776244b2a9dbc8478170a03f.r2.dev/backend.zip
+- **URL PKG** : https://pub-9e3d86a4776244b2a9dbc8478170a03f.r2.dev/ComptabiliteFrance-Installer.pkg
+- **⚠️ PKG bloqué** : macOS Gatekeeper bloque les PKG non signés (nécessite Apple Developer Certificate)
+
+### Module `websocket-client` (✅ Opérationnel)
+- **Emplacement** : `comptabilite-france/backend/src/websocket-client/`
+- **Fichier** : `websocket-client.service.ts`
+- **Fonction** : Client WebSocket qui connecte le backend local à Railway
+- **Connexion** : Socket.IO vers `https://marvelous-joy-production.up.railway.app/client`
+- **Commandes supportées** :
+  - `entreprises:list`, `entreprises:get`, `entreprises:create`
+  - `exercices:list`
+  - `ecritures:list`, `ecritures:create`
+  - `comptes:list`, `comptes:search`
+  - `etats:balance`, `etats:grand-livre`
 
 ### Module `electron` (⏳ En cours)
 - **Emplacement** : `modules/electron/`
@@ -87,23 +151,88 @@ Données comptables (~/Documents/ComptabiliteFrance/)
 
 ### Module `config-backend` (✅ Opérationnel)
 - **Emplacement** : `modules/config-backend/`
-- **Fonction** : Configuration Firebase UID → Backend URL
+- **Fonction** : Configuration Firebase UID → Backend URL + WebSocket
 
 ### Module `config-frontend` (✅ Opérationnel)
 - **Emplacement** : `modules/config-frontend/`
-- **Fonction** : UI pour configurer le backend depuis le frontend
+- **Fonction** : UI pour configurer le backend et la connexion WebSocket depuis le frontend
 
 ## ⚠️ Important
 
-- La page `/configurer-backend` est **uniquement pour Electron** (application desktop)
-- Sur la version web (Vercel), elle affiche un message "Application Desktop Requise"
-- Les données SQLite sont **toujours locales**, jamais envoyées sur le cloud
-- Le backend écoute uniquement sur `localhost` (pas d'accès réseau externe)
+### Configuration WebSocket
+- Le backend local **doit être configuré** après installation avec :
+  - `CLOUD_API_URL` (Railway)
+  - `USER_ID` (Firebase UID)
+  - `MACHINE_KEY` (clé unique)
+- Sans ces variables, le backend démarre mais **ne se connecte pas à Railway**
+- La configuration se fait via `/configurer-backend` après le premier login Firebase
+
+### Pages
+
+#### `/telecharger` (✅ Opérationnel)
+- Accessible sans authentification
+- **Option 1 (recommandée)** : PKG installer macOS (4.7 KB) - Bloqué par Gatekeeper (non signé)
+- **Option 2 (avancée)** : curl command → Installation automatique via Terminal
+- **Option 3 (avancée)** : backend.zip 82 MB → Installation manuelle
+- Téléchargement depuis Cloudflare R2 (pas de compte GitHub requis)
+- **Problème** : PKG nécessite clic droit → Ouvrir (contourner Gatekeeper) OU certificat Apple Developer
+
+#### `/configurer-backend` (✅ Opérationnel - Refonte complète)
+- Configuration post-installation du backend local
+- Affiche automatiquement le Firebase UID de l'utilisateur
+- Génère et sauvegarde une MACHINE_KEY unique (localStorage)
+- Boutons copier pour faciliter la configuration
+- Instructions complètes étape par étape avec commandes Terminal
+- Explications du fonctionnement WebSocket Railway
+- Guide pour éditer le LaunchAgent manuellement
+
+#### `/dashboard-firebase` (✅ Opérationnel)
+- Dashboard principal après connexion Firebase
+- Accès aux fonctionnalités comptables
+- Lien vers `/configurer-backend` pour la première utilisation
+
+### Données
+- Les données SQLite sont **toujours locales**, jamais envoyées sur Railway
+- Le backend écoute uniquement sur `localhost:3001` (pas d'accès réseau externe)
+- Railway voit uniquement les commandes et résultats (pas les données brutes)
 
 ## 🔗 URLs
 
+### Frontend (Vercel)
 - **App Web** : https://compta-france.vercel.app
-- **Script install** : https://compta-france.vercel.app/api/install.sh
-- **Page téléchargement** : https://compta-france.vercel.app/telecharger
+- **Login Firebase** : https://compta-france.vercel.app/login-firebase
+- **Dashboard** : https://compta-france.vercel.app/dashboard-firebase
+- **Télécharger** : https://compta-france.vercel.app/telecharger
+- **Configurer backend** : https://compta-france.vercel.app/configurer-backend
+- **Script install API** : https://compta-france.vercel.app/api/install.sh
+
+### Backend & Storage
+- **Railway** : https://marvelous-joy-production.up.railway.app
+- **Railway WebSocket** : wss://marvelous-joy-production.up.railway.app/client
+- **Backend zip (Cloudflare R2)** : https://pub-9e3d86a4776244b2a9dbc8478170a03f.r2.dev/backend.zip (82 MB)
+- **PKG installer (Cloudflare R2)** : https://pub-9e3d86a4776244b2a9dbc8478170a03f.r2.dev/ComptabiliteFrance-Installer.pkg (4.7 KB - non signé)
+
+### Repositories
 - **GitHub** : https://github.com/alain2907/comptabilite-france
-- **Release installer** : https://github.com/alain2907/comptabilite-france/releases/tag/v1.0.0-installer
+- **GitHub Releases** : https://github.com/alain2907/comptabilite-france/releases
+
+## 🔧 Variables d'environnement
+
+### Frontend (Vercel)
+```
+NEXT_PUBLIC_API_MODE=proxy
+NEXT_PUBLIC_CLOUD_API_URL=https://marvelous-joy-production.up.railway.app/api
+NEXT_PUBLIC_FIREBASE_API_KEY=AIzaSyDLo9WiL2rZPgKY3l_1QsUxue4nuVX2o7s
+NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN=compta-3008.firebaseapp.com
+NEXT_PUBLIC_FIREBASE_PROJECT_ID=compta-3008
+```
+
+### Backend local (à configurer après installation)
+```
+NODE_ENV=production
+PORT=3001
+DB_PATH=~/Documents/ComptabiliteFrance/database.sqlite
+CLOUD_API_URL=https://marvelous-joy-production.up.railway.app/api
+USER_ID=<Firebase UID de l'utilisateur>
+MACHINE_KEY=<Clé unique générée>
+```
