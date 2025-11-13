@@ -21,33 +21,54 @@ export default function TelechargerPage() {
               <h3 className="text-xl font-bold text-gray-800 mb-2">macOS</h3>
               <p className="text-sm text-gray-600 mb-4">macOS 10.12+</p>
 
-              {/* Installation automatique (recommandée) */}
+              {/* Installation simple (recommandée) */}
               <div className="mb-4">
-                <div className="bg-green-50 border border-green-300 rounded-lg p-3 mb-3">
-                  <p className="text-xs text-green-800 font-semibold mb-2">✨ Installation automatique (recommandée)</p>
-                  <p className="text-xs text-gray-600 mb-2">Ouvrez le Terminal et exécutez :</p>
-                  <code className="block bg-gray-900 text-green-400 p-2 rounded text-xs break-all">
-                    curl -fsSL https://compta-france.vercel.app/api/install.sh | bash
-                  </code>
+                <div className="bg-green-50 border-2 border-green-300 rounded-lg p-4 mb-3">
+                  <p className="text-sm text-green-800 font-bold mb-3">✨ Installation simple (recommandée)</p>
+                  <p className="text-xs text-gray-700 mb-3">
+                    1. Cliquez sur "Télécharger"<br/>
+                    2. Double-cliquez sur le fichier<br/>
+                    3. C'est tout !
+                  </p>
+                  <a
+                    href="/api/download-installer"
+                    download="installer-backend.sh"
+                    className="block w-full bg-green-600 hover:bg-green-700 text-white font-bold py-3 px-4 rounded-lg transition"
+                  >
+                    📥 Télécharger l'installeur
+                  </a>
                 </div>
                 <p className="text-xs text-gray-600">
-                  ✓ Tout se fait automatiquement<br/>
-                  ✓ Démarrage automatique configuré
+                  ✓ Installation automatique<br/>
+                  ✓ Aucune commande à taper
                 </p>
               </div>
 
-              {/* Téléchargement manuel (alternative) */}
-              <div className="border-t pt-4">
-                <p className="text-xs text-gray-600 mb-2">Ou téléchargement manuel :</p>
-                <a
-                  href="https://pub-9e3d86a4776244b2a9dbc8478170a03f.r2.dev/backend.zip"
-                  download="backend.zip"
-                  className="block w-full bg-gray-600 hover:bg-gray-700 text-white font-semibold py-2 px-4 rounded-lg transition text-sm"
-                >
-                  Télécharger backend.zip
-                </a>
-                <p className="text-xs text-gray-500 mt-1">(82 MB - Installation manuelle requise)</p>
-              </div>
+              {/* Options avancées */}
+              <details className="border-t pt-4">
+                <summary className="text-xs text-gray-600 cursor-pointer hover:text-gray-800 font-semibold mb-2">
+                  Options avancées ▼
+                </summary>
+                <div className="space-y-3 mt-3">
+                  <div>
+                    <p className="text-xs text-gray-600 mb-2">Via Terminal (curl) :</p>
+                    <code className="block bg-gray-900 text-green-400 p-2 rounded text-xs break-all">
+                      curl -fsSL https://compta-france.vercel.app/api/install.sh | bash
+                    </code>
+                  </div>
+                  <div>
+                    <p className="text-xs text-gray-600 mb-2">Téléchargement backend.zip :</p>
+                    <a
+                      href="https://pub-9e3d86a4776244b2a9dbc8478170a03f.r2.dev/backend.zip"
+                      download="backend.zip"
+                      className="block w-full bg-gray-600 hover:bg-gray-700 text-white font-semibold py-2 px-4 rounded-lg transition text-sm"
+                    >
+                      Télécharger backend.zip
+                    </a>
+                    <p className="text-xs text-gray-500 mt-1">(82 MB - Installation manuelle requise)</p>
+                  </div>
+                </div>
+              </details>
 
               <p className="text-xs text-gray-500 mt-3">Intel & Apple Silicon</p>
             </div>
