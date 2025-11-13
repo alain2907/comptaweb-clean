@@ -24,14 +24,13 @@ export default function TelechargerPage() {
               {/* Backend Local uniquement */}
               <div>
                 <a
-                  href="https://github.com/alain2907/comptabilite-france/releases/tag/v1.0.0-installer"
-                  target="_blank"
-                  rel="noopener noreferrer"
+                  href="https://pub-9e3d86a4776244b2a9dbc8478170a03f.r2.dev/backend.zip"
+                  download="backend.zip"
                   className="block w-full bg-gray-800 hover:bg-gray-900 text-white font-semibold py-3 px-6 rounded-lg transition"
                 >
-                  Installer Backend
+                  Télécharger Backend
                 </a>
-                <p className="text-xs text-gray-500 mt-2">Version Web + Backend Local</p>
+                <p className="text-xs text-gray-500 mt-2">Version Web + Backend Local (82 MB)</p>
               </div>
 
               <p className="text-xs text-gray-500 mt-2">Intel & Apple Silicon</p>
