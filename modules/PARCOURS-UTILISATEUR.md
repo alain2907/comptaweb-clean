@@ -10,33 +10,99 @@
 
 ## Flux de navigation entre modules
 
-### 🌐 Version Web (Vercel + Backend Local)
+### 🌐 Version Web (Vercel + Backend Local via WebSocket)
 
 ```
 INSTALLATION BACKEND (première fois uniquement)
 │
 0. Page Téléchargement (/telecharger)
-   │ Installation en 1 commande:
-   │ curl -fsSL https://compta-france.vercel.app/api/install.sh | bash
+   │ URL: https://compta-france.vercel.app/telecharger
    │ Module: installer-backend
-   │ → Installe backend NestJS + SQLite en local
-   │ → Configure démarrage automatique (LaunchAgent macOS)
-   │ → Crée dossiers dans ~/Documents/ComptabiliteFrance/
+   │
+   │ Option 1 (Recommandée) : PKG Installer macOS
+   │   → Télécharge ComptabiliteFrance-Installer.pkg (4.7 KB)
+   │   → Double-clic sur le PKG
+   │   → Suivre l'assistant d'installation macOS
+   │   ⚠️ Problème : macOS Gatekeeper bloque (PKG non signé)
+   │   → Workaround : Clic droit → Ouvrir (contourner Gatekeeper)
+   │   → Nécessite certificat Apple Developer (99€/an) pour signature
+   │
+   │ Option 2 (Avancée) : Installation via Terminal
+   │   curl -fsSL https://compta-france.vercel.app/api/install.sh | bash
+   │   → Installe backend NestJS + SQLite en local
+   │   → Configure démarrage automatique (LaunchAgent macOS)
+   │   → Backend démarre sur http://localhost:3001
+   │   → Crée dossiers dans ~/Documents/ComptabiliteFrance/
+   │
+   │ Option 3 (Avancée) : Téléchargement manuel
+   │   → Télécharge backend.zip depuis Cloudflare R2 (82 MB)
+   │   → Installation manuelle requise
    ↓
 
 MODULE AUTH
 │
 1. Login Firebase (/login-firebase)
+   │ URL: https://compta-france.vercel.app/login-firebase
    │ Module: auth-frontend
-   │ Authentification avec Firebase Auth
+   │ Authentification avec Firebase Auth (email/password)
    ↓
 2. Dashboard Firebase (/dashboard-firebase)
+   │ URL: https://compta-france.vercel.app/dashboard-firebase
    │ Module: auth-frontend
    │ Affiche:
    │   - Informations utilisateur
    │   - Informations licence
    │   - Bouton "Gérer mes entreprises"
    │   - Bouton "Télécharger l'application"
+   │   - Lien "Configurer le backend" (première utilisation)
+   ↓
+   │
+   ├─→ MODULE CONFIG BACKEND (obligatoire première utilisation)
+   │   │
+   │   2a. Configuration Backend (/configurer-backend)
+   │      │ URL: https://compta-france.vercel.app/configurer-backend
+   │      │ Module: config-frontend (refonte complète)
+   │      │ ✨ Nouvelle interface de configuration WebSocket
+   │      │
+   │      │ Étape 1 : Vérifier l'installation
+   │      │   - Confirme que le backend local est installé
+   │      │
+   │      │ Étape 2 : Identifiants de connexion
+   │      │   - Affiche automatiquement le Firebase UID
+   │      │   - Génère automatiquement une MACHINE_KEY
+   │      │   - Boutons "Copier" pour faciliter
+   │      │   - Sauvegarde dans localStorage
+   │      │
+   │      │ Étape 3 : Configuration du LaunchAgent
+   │      │   1. Arrêter le service:
+   │      │      launchctl unload ~/Library/LaunchAgents/com.comptabilite.france.backend.plist
+   │      │
+   │      │   2. Éditer le fichier avec nano:
+   │      │      nano ~/Library/LaunchAgents/com.comptabilite.france.backend.plist
+   │      │
+   │      │   3. Ajouter dans <key>EnvironmentVariables</key>:
+   │      │      <key>CLOUD_API_URL</key>
+   │      │      <string>https://marvelous-joy-production.up.railway.app/api</string>
+   │      │      <key>USER_ID</key>
+   │      │      <string>[Firebase UID]</string>
+   │      │      <key>MACHINE_KEY</key>
+   │      │      <string>[MACHINE_KEY générée]</string>
+   │      │
+   │      │   4. Redémarrer le service:
+   │      │      launchctl load ~/Library/LaunchAgents/com.comptabilite.france.backend.plist
+   │      │
+   │      │   5. Vérifier la connexion:
+   │      │      tail -f ~/Library/Logs/ComptabiliteFrance/backend.log
+   │      │      ✅ Connecté au serveur Railway
+   │      │
+   │      │ Architecture expliquée:
+   │      │   1. Backend local se connecte à Railway via WebSocket
+   │      │   2. Railway route les requêtes du frontend vers backend local
+   │      │   3. Données restent 100% locales (SQLite)
+   │      │   4. Railway voit uniquement les commandes, pas les données
+   │      ↓
+   │      Retour au Dashboard
+   │
    ↓
 
 MODULE GESTION ENTREPRISES
@@ -46,6 +112,8 @@ MODULE GESTION ENTREPRISES
    │ Choix de l'entreprise et exercice comptable
    ↓
 4. Modules métier (saisie, balance, grand-livre, etc)
+   │ Les requêtes passent par Railway → WebSocket → Backend local
+   │ Données 100% locales dans SQLite
 ```
 
 ### 💻 Version Desktop (Electron)
@@ -115,10 +183,16 @@ Chaque utilisateur dispose de :
 
 ### Fonctionnement (Version Web)
 1. L'utilisateur installe le backend via `curl -fsSL https://compta-france.vercel.app/api/install.sh | bash`
-2. Le backend démarre automatiquement (LaunchAgent macOS)
-3. L'utilisateur se connecte sur https://compta-france.vercel.app
-4. Le frontend se connecte à `http://localhost:3001`
-5. **Isolation garantie** : Chaque utilisateur n'accède qu'à ses propres données (SQLite local)
+2. Le backend démarre automatiquement sur `http://localhost:3001` (LaunchAgent macOS)
+3. L'utilisateur se connecte sur https://compta-france.vercel.app avec Firebase
+4. L'utilisateur va sur `/configurer-backend` pour configurer la connexion WebSocket
+5. L'utilisateur édite le LaunchAgent pour ajouter `CLOUD_API_URL`, `USER_ID`, `MACHINE_KEY`
+6. Le backend local se connecte à Railway via WebSocket
+7. Railway route les requêtes du frontend Vercel vers le backend local de l'utilisateur
+8. **Isolation garantie** :
+   - Chaque utilisateur a son propre backend local (SQLite)
+   - Railway route via `userId` unique (Firebase UID)
+   - Données 100% locales, jamais envoyées sur Railway
 
 ### Principe (Version Desktop Electron)
 Chaque utilisateur dispose de :
@@ -142,9 +216,9 @@ Chaque utilisateur dispose de :
 
 ### Pages protégées
 - `/dashboard-firebase` : Vérifie l'authentification Firebase
-- `/configurer-backend` : Vérifie l'authentification Firebase + détection Electron
+- `/configurer-backend` : Vérifie l'authentification Firebase (refonte complète - config WebSocket)
 - `/selection-entreprise` : Accès direct aux données (simplifié)
-- `/telecharger` : Page publique (pas de protection)
+- `/telecharger` : Page publique (pas de protection) - installation automatique mise en avant
 - Toutes les pages de modules doivent implémenter la vérification d'authentification
 
 ### Code de protection type
@@ -168,11 +242,23 @@ const isElectron = typeof window !== 'undefined' &&
 
 ## URLs importantes
 
+### Frontend (Vercel)
 - **App Web** : https://compta-france.vercel.app
+- **Login** : https://compta-france.vercel.app/login-firebase
+- **Dashboard** : https://compta-france.vercel.app/dashboard-firebase
+- **Télécharger** : https://compta-france.vercel.app/telecharger
+- **Configurer backend** : https://compta-france.vercel.app/configurer-backend
 - **Script installation** : https://compta-france.vercel.app/api/install.sh
-- **Page téléchargement** : https://compta-france.vercel.app/telecharger
+
+### Backend & Storage
+- **Railway** : https://marvelous-joy-production.up.railway.app
+- **WebSocket** : wss://marvelous-joy-production.up.railway.app/client
+- **Backend zip (Cloudflare R2)** : https://pub-9e3d86a4776244b2a9dbc8478170a03f.r2.dev/backend.zip (82 MB)
+- **PKG installer (Cloudflare R2)** : https://pub-9e3d86a4776244b2a9dbc8478170a03f.r2.dev/ComptabiliteFrance-Installer.pkg (4.7 KB - non signé)
+
+### Repositories
+- **GitHub** : https://github.com/alain2907/comptabilite-france
 - **GitHub Releases** : https://github.com/alain2907/comptabilite-france/releases
-- **Release installer** : https://github.com/alain2907/comptabilite-france/releases/tag/v1.0.0-installer
 
 ## Commandes utiles
 
