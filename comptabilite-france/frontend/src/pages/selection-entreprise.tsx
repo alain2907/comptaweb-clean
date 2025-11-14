@@ -17,7 +17,7 @@ export default function SelectionEntreprise() {
 
   const handleContinue = () => {
     if (entreprise && exercice) {
-      router.push('/dashboard-firebase');
+      router.push(`/dashboard/${entreprise.id}?exercice=${exercice.id}`);
     }
   };
 
