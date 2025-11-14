@@ -195,6 +195,19 @@ Après installation, le backend a besoin de ces variables pour se connecter à R
   - Suppression avec confirmation
   - Tableau avec tri et statuts
 
+### Module `plan-comptable` (✅ Opérationnel)
+- **Emplacement** : `modules/plan-comptable/`
+- **Page** : `/plan-comptable`
+- **Fonction** : Consultation et édition du plan comptable de l'entreprise
+- **Fonctionnalités** :
+  - Affichage de tous les comptes (PCG français - 8 classes)
+  - Recherche textuelle (numéro + libellé)
+  - Filtre par classe comptable (1-8)
+  - Édition en ligne : libellé, taux TVA, comptes charge/TVA
+  - Configuration TVA automatique pour saisie
+  - Navigation vers détail compte (grand-livre)
+  - Statistiques (nombre de comptes)
+
 ## ⚠️ Important
 
 ### Configuration WebSocket
