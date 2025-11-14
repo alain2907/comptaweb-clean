@@ -6,6 +6,7 @@ import { ExercicesService } from '../exercices/exercices.service';
 import { EcrituresService } from '../ecritures/ecritures.service';
 import { ComptesService } from '../comptes/comptes.service';
 import { EtatsService } from '../etats/etats.service';
+import { JournauxService } from '../journaux/journaux.service';
 
 /**
  * Client WebSocket pour se connecter au serveur Railway
@@ -27,6 +28,7 @@ export class WebSocketClientService implements OnModuleInit, OnModuleDestroy {
     private ecrituresService: EcrituresService,
     private comptesService: ComptesService,
     private etatsService: EtatsService,
+    private journauxService: JournauxService,
   ) {}
 
   onModuleInit() {
@@ -155,6 +157,18 @@ export class WebSocketClientService implements OnModuleInit, OnModuleDestroy {
       case 'exercices:list':
         return this.executeExercicesList(params);
 
+      // Journaux
+      case 'journaux:list':
+        return this.executeJournauxList(params);
+      case 'journaux:get':
+        return this.executeJournauxGet(params);
+      case 'journaux:create':
+        return this.executeJournauxCreate(params);
+      case 'journaux:update':
+        return this.executeJournauxUpdate(params);
+      case 'journaux:delete':
+        return this.executeJournauxDelete(params);
+
       // Écritures
       case 'ecritures:list':
         return this.executeEcrituresList(params);
@@ -228,6 +242,27 @@ export class WebSocketClientService implements OnModuleInit, OnModuleDestroy {
       return await this.exercicesService.findByEntreprise(params.entrepriseId);
     }
     return await this.exercicesService.findAll();
+  }
+
+  private async executeJournauxList(params: { entrepriseId: number }) {
+    return await this.journauxService.findByEntreprise(params.entrepriseId);
+  }
+
+  private async executeJournauxGet(params: { id: number }) {
+    return await this.journauxService.findOne(params.id);
+  }
+
+  private async executeJournauxCreate(params: any) {
+    return await this.journauxService.create(params);
+  }
+
+  private async executeJournauxUpdate(params: { id: number; data: any }) {
+    return await this.journauxService.update(params.id, params.data);
+  }
+
+  private async executeJournauxDelete(params: { id: number }) {
+    await this.journauxService.remove(params.id);
+    return { message: 'Journal supprimé avec succès' };
   }
 
   private async executeEcrituresList(params: {

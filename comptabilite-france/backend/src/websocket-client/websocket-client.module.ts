@@ -6,6 +6,7 @@ import { ExercicesModule } from '../exercices/exercices.module';
 import { EcrituresModule } from '../ecritures/ecritures.module';
 import { ComptesModule } from '../comptes/comptes.module';
 import { EtatsModule } from '../etats/etats.module';
+import { JournauxModule } from '../journaux/journaux.module';
 
 @Module({
   imports: [
@@ -15,6 +16,7 @@ import { EtatsModule } from '../etats/etats.module';
     EcrituresModule,
     ComptesModule,
     EtatsModule,
+    JournauxModule,
   ],
   providers: [WebSocketClientService],
   exports: [WebSocketClientService],
