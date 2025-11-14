@@ -168,6 +168,19 @@ Après installation, le backend a besoin de ces variables pour se connecter à R
   - Boutons d'accès rapide : Saisie, Balance, Grand-livre, Écritures
   - Notes d'entreprise
 
+### Module `saisie-ecritures` (✅ Opérationnel)
+- **Emplacement** : `modules/saisie-ecritures/`
+- **Page** : `/saisie`
+- **Fonction** : Saisie rapide d'écritures comptables au kilomètre
+- **Fonctionnalités** :
+  - Auto-complétion des comptes (plan comptable français)
+  - Détection automatique de TVA (20%, 10%, 5.5%, 2.1%)
+  - Génération automatique des lignes de TVA
+  - Navigation clavier optimisée (Enter, Ctrl+S, Tab)
+  - Auto-save et brouillons
+  - Validation temps réel (Débit = Crédit)
+  - Numérotation automatique des pièces
+
 ## ⚠️ Important
 
 ### Configuration WebSocket
