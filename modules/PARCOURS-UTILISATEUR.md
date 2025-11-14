@@ -6,7 +6,8 @@
 2. **Module Gestion Entreprises** (gestion-entreprises-backend + gestion-entreprises-frontend)
 3. **Module Config Backend** (config-backend + config-frontend)
 4. **Module Installer Backend** (installer-backend) - macOS uniquement
-5. **Module Electron** (electron) - Application desktop (en cours)
+5. **Module Dashboard Entreprise** (dashboard-entreprise) - Dashboard principal entreprise
+6. **Module Electron** (electron) - Application desktop (en cours)
 
 ## Flux de navigation entre modules
 
@@ -33,6 +34,7 @@ INSTALLATION BACKEND (première fois uniquement)
    │   → Configure démarrage automatique (LaunchAgent macOS)
    │   → Backend démarre sur http://localhost:3001
    │   → Crée dossiers dans ~/Documents/ComptabiliteFrance/
+   │   → Crée base de données comptabilite.db
    │
    │ Option 3 (Avancée) : Téléchargement manuel
    │   → Télécharge backend.zip depuis Cloudflare R2 (82 MB)
@@ -111,7 +113,20 @@ MODULE GESTION ENTREPRISES
    │ Module: gestion-entreprises-frontend
    │ Choix de l'entreprise et exercice comptable
    ↓
-4. Modules métier (saisie, balance, grand-livre, etc)
+
+MODULE DASHBOARD ENTREPRISE
+│
+4. Dashboard Entreprise (/dashboard/[id])
+   │ URL: /dashboard/3?exercice=2
+   │ Module: dashboard-entreprise
+   │ Affiche:
+   │   - Informations entreprise (éditable)
+   │   - Statistiques financières (Produits, Charges, Résultat)
+   │   - Soldes Intermédiaires de Gestion (SIG complet)
+   │   - Boutons d'accès rapide aux modules métier
+   │   - Notes d'entreprise
+   ↓
+5. Modules métier (saisie, balance, grand-livre, etc)
    │ Les requêtes passent par Railway → WebSocket → Backend local
    │ Données 100% locales dans SQLite
 ```
@@ -179,7 +194,7 @@ MODULE GESTION ENTREPRISES
 Chaque utilisateur dispose de :
 - Son propre backend local (SQLite sur son PC via installer-backend)
 - Un `USER_ID` unique (son Firebase UID)
-- Données 100% locales dans `~/Documents/ComptabiliteFrance/`
+- Données 100% locales dans un fichier SQLite (chemin configurable dans le LaunchAgent)
 
 ### Fonctionnement (Version Web)
 1. L'utilisateur installe le backend via `curl -fsSL https://compta-france.vercel.app/api/install.sh | bash`

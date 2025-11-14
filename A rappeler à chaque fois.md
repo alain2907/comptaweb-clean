@@ -65,7 +65,7 @@ curl -fsSL https://compta-france.vercel.app/api/install.sh | bash
 
 **Ce qui est installé** :
 - Backend NestJS dans `~/Library/Application Support/ComptabiliteFrance/`
-- Base SQLite vide dans `~/Documents/ComptabiliteFrance/database.sqlite`
+- Base SQLite vide dans `~/Documents/ComptabiliteFrance/comptabilite.db` (⚠️ à remplacer par votre vraie base)
 - LaunchAgent pour démarrage automatique
 - Backend démarre sur `http://localhost:3001`
 
@@ -157,6 +157,17 @@ Après installation, le backend a besoin de ces variables pour se connecter à R
 - **Emplacement** : `modules/config-frontend/`
 - **Fonction** : UI pour configurer le backend et la connexion WebSocket depuis le frontend
 
+### Module `dashboard-entreprise` (✅ Opérationnel)
+- **Emplacement** : `modules/dashboard-entreprise/`
+- **Page** : `/dashboard/[id]?exercice=[exerciceId]`
+- **Fonction** : Dashboard principal après sélection entreprise + exercice
+- **Affichage** :
+  - Informations entreprise (éditable)
+  - Statistiques financières (Produits, Charges, Résultat)
+  - Soldes Intermédiaires de Gestion (SIG complet)
+  - Boutons d'accès rapide : Saisie, Balance, Grand-livre, Écritures
+  - Notes d'entreprise
+
 ## ⚠️ Important
 
 ### Configuration WebSocket
@@ -231,8 +242,12 @@ NEXT_PUBLIC_FIREBASE_PROJECT_ID=compta-3008
 ```
 NODE_ENV=production
 PORT=3001
-DB_PATH=~/Documents/ComptabiliteFrance/database.sqlite
+DB_PATH=/Users/alainnataf/Dropbox/LOGICIEL COMPTA/comptabilite-france/backend/data/comptabilite.sqlite
 CLOUD_API_URL=https://marvelous-joy-production.up.railway.app/api
 USER_ID=<Firebase UID de l'utilisateur>
 MACHINE_KEY=<Clé unique générée>
 ```
+
+**⚠️ Important** :
+- Utiliser le chemin **absolu** vers `comptabilite.sqlite` (la base de production avec toutes les données)
+- Ne PAS utiliser `~/Documents/ComptabiliteFrance/comptabilite.db` (base vide de test)
