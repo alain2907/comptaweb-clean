@@ -106,7 +106,7 @@ export default function TopMenu() {
       label: 'Paramétrage',
       items: [
         { label: 'Entreprises', action: () => router.push('/entreprises') },
-        { label: 'Plan comptable', action: () => router.push('/comptes') },
+        { label: 'Plan comptable', action: () => router.push('/plan-comptable') },
         { label: 'Journaux', action: () => router.push('/journaux') },
         { label: 'Associations libellés-comptes', action: () => router.push('/libelle-compte-maps') },
         { label: '—', action: () => {}, separator: true },
