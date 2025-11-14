@@ -16,10 +16,20 @@ interface UserData {
   } | null;
 }
 
+interface BackendStatus {
+  backendReachable: boolean;
+  linkedToThisUser: boolean;
+  hasDatabase: boolean;
+}
+
+type DashboardState = 'loading' | 'install' | 'configure' | 'ready';
+
 export default function DashboardFirebase() {
   const router = useRouter();
   const [userData, setUserData] = useState<UserData | null>(null);
   const [loading, setLoading] = useState(true);
+  const [dashboardState, setDashboardState] = useState<DashboardState>('loading');
+  const [checkingBackend, setCheckingBackend] = useState(false);
 
   useEffect(() => {
     const unsubscribe = auth.onAuthStateChanged(async (user) => {
@@ -45,6 +55,9 @@ export default function DashboardFirebase() {
 
         const data = await response.json();
         setUserData(data);
+
+        // Vérifier l'état du backend local
+        await checkBackendStatus(data.user.firebase_uid);
       } catch (error) {
         console.error('Error fetching user data:', error);
         router.push('/login-firebase');
@@ -55,6 +68,50 @@ export default function DashboardFirebase() {
 
     return () => unsubscribe();
   }, [router]);
+
+  const checkBackendStatus = async (firebaseUid: string) => {
+    try {
+      setCheckingBackend(true);
+
+      // Vérifier si le backend local répond
+      const healthResponse = await fetch('http://localhost:3001/api', {
+        method: 'GET',
+        signal: AbortSignal.timeout(3000), // Timeout 3 secondes
+      });
+
+      if (!healthResponse.ok) {
+        // Backend pas installé ou pas démarré
+        setDashboardState('install');
+        return;
+      }
+
+      // Backend répond, vérifier s'il est lié à cet utilisateur
+      const statusResponse = await fetch('http://localhost:3001/api/status', {
+        method: 'GET',
+        signal: AbortSignal.timeout(3000),
+      });
+
+      if (statusResponse.ok) {
+        const status = await statusResponse.json();
+
+        if (status.userId === firebaseUid && status.hasDatabase) {
+          // Tout est configuré
+          setDashboardState('ready');
+        } else {
+          // Backend présent mais pas configuré
+          setDashboardState('configure');
+        }
+      } else {
+        setDashboardState('configure');
+      }
+    } catch (error) {
+      console.log('Backend local non accessible:', error);
+      // Backend pas installé
+      setDashboardState('install');
+    } finally {
+      setCheckingBackend(false);
+    }
+  };
 
   const handleLogout = async () => {
     try {
@@ -162,29 +219,134 @@ export default function DashboardFirebase() {
             </ul>
           </div>
 
-          <div className="mt-8 p-6 bg-blue-50 border-2 border-blue-300 rounded-lg text-center">
-            <div className="text-6xl mb-4">💻</div>
-            <h2 className="text-2xl font-bold text-gray-800 mb-4">
-              Application Desktop Disponible
-            </h2>
-            <p className="text-gray-700 mb-6">
-              Pour accéder à vos données comptables locales (SQLite), téléchargez l'application desktop Electron.
-            </p>
-            <p className="text-sm text-gray-600 mb-4">
-              <strong>macOS</strong> : Comptabilite France.app<br/>
-              <strong>Windows</strong> : Comptabilite France.exe<br/>
-              <strong>Linux</strong> : Comptabilite France.AppImage
-            </p>
-            <div className="text-xs text-gray-500 mb-6">
-              💡 L'application démarre automatiquement votre backend local avec SQLite
+          {/* État du backend - 3 cas possibles */}
+          {checkingBackend ? (
+            <div className="mt-8 p-6 bg-gray-50 border border-gray-200 rounded-lg text-center">
+              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto mb-3"></div>
+              <p className="text-gray-600">Vérification du backend local...</p>
             </div>
-            <button
-              onClick={() => router.push('/telecharger')}
-              className="w-full max-w-md mx-auto bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white font-semibold py-4 px-8 rounded-lg transition-all shadow-lg transform hover:scale-105"
-            >
-              📥 Télécharger l'application
-            </button>
-          </div>
+          ) : dashboardState === 'install' ? (
+            // État 1 : Backend pas installé
+            <div className="mt-8 p-6 bg-orange-50 border-2 border-orange-300 rounded-lg">
+              <div className="text-center mb-6">
+                <div className="text-6xl mb-4">⚠️</div>
+                <h2 className="text-2xl font-bold text-gray-800 mb-2">
+                  Étape 1 : Installer le programme sur cet ordinateur
+                </h2>
+                <p className="text-gray-700">
+                  Pour utiliser l'application, vous devez d'abord installer le backend local sur votre Mac.
+                </p>
+              </div>
+
+              <div className="max-w-2xl mx-auto space-y-4">
+                <div className="bg-white border border-orange-200 rounded-lg p-4">
+                  <h3 className="font-semibold text-gray-800 mb-2">📦 Ce qui sera installé :</h3>
+                  <ul className="text-sm text-gray-700 space-y-1 ml-4">
+                    <li>✓ Backend local (serveur NestJS + SQLite)</li>
+                    <li>✓ Base de données locale dans <code className="bg-gray-100 px-1 rounded text-xs">Documents/ComptabiliteFrance/</code></li>
+                    <li>✓ Démarrage automatique à chaque ouverture de session</li>
+                    <li>✓ Données 100% sur votre ordinateur</li>
+                  </ul>
+                </div>
+
+                <div className="flex gap-3">
+                  <button
+                    onClick={() => router.push('/telecharger')}
+                    className="flex-1 bg-orange-600 hover:bg-orange-700 text-white font-bold py-4 px-6 rounded-lg transition-all shadow-lg"
+                  >
+                    📥 Télécharger le programme pour Mac
+                  </button>
+                  <button
+                    onClick={() => router.push('/guide-installation-mac')}
+                    className="flex-1 bg-white hover:bg-gray-50 text-orange-600 font-semibold py-4 px-6 rounded-lg border-2 border-orange-600 transition-all"
+                  >
+                    📘 Voir le guide d'installation
+                  </button>
+                </div>
+              </div>
+            </div>
+          ) : dashboardState === 'configure' ? (
+            // État 2 : Backend installé mais pas configuré
+            <div className="mt-8 p-6 bg-blue-50 border-2 border-blue-300 rounded-lg">
+              <div className="text-center mb-6">
+                <div className="text-6xl mb-4">⚙️</div>
+                <h2 className="text-2xl font-bold text-gray-800 mb-2">
+                  Étape 2 : Configurer cet ordinateur
+                </h2>
+                <p className="text-gray-700">
+                  Le backend est installé, mais il n'est pas encore lié à votre compte.
+                </p>
+              </div>
+
+              <div className="max-w-2xl mx-auto space-y-4">
+                <div className="bg-white border border-blue-200 rounded-lg p-4">
+                  <h3 className="font-semibold text-gray-800 mb-2">🔗 Configuration requise :</h3>
+                  <ul className="text-sm text-gray-700 space-y-1 ml-4">
+                    <li>✓ Lier le backend à votre compte Firebase</li>
+                    <li>✓ Configurer les variables d'environnement</li>
+                    <li>✓ Activer la connexion WebSocket avec Railway</li>
+                  </ul>
+                </div>
+
+                <button
+                  onClick={() => router.push('/configurer-backend')}
+                  className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 px-6 rounded-lg transition-all shadow-lg"
+                >
+                  ⚙️ Configurer cet ordinateur maintenant
+                </button>
+              </div>
+            </div>
+          ) : (
+            // État 3 : Tout est OK
+            <div className="mt-8 p-6 bg-green-50 border-2 border-green-300 rounded-lg">
+              <div className="text-center mb-6">
+                <div className="text-6xl mb-4">✅</div>
+                <h2 className="text-2xl font-bold text-green-800 mb-2">
+                  Ce Mac est correctement configuré
+                </h2>
+                <p className="text-gray-700">
+                  Votre backend local fonctionne et est connecté à votre compte.
+                </p>
+              </div>
+
+              <div className="max-w-2xl mx-auto space-y-4">
+                <div className="grid grid-cols-2 gap-4">
+                  <button
+                    onClick={() => router.push('/selection-entreprise')}
+                    className="bg-green-600 hover:bg-green-700 text-white font-bold py-4 px-6 rounded-lg transition-all shadow-lg"
+                  >
+                    📊 Gérer mes entreprises
+                  </button>
+                  <button
+                    onClick={() => router.push('/dashboard-firebase')}
+                    className="bg-white hover:bg-gray-50 text-green-600 font-semibold py-4 px-6 rounded-lg border-2 border-green-600 transition-all"
+                  >
+                    📂 Ouvrir mon dossier comptable
+                  </button>
+                </div>
+
+                <details className="text-sm text-gray-600">
+                  <summary className="cursor-pointer hover:text-gray-800 font-semibold">
+                    Options avancées
+                  </summary>
+                  <div className="mt-3 space-y-2 pl-4">
+                    <a
+                      href="/telecharger"
+                      className="block text-blue-600 hover:underline"
+                    >
+                      → Réinstaller le programme sur cet ordinateur
+                    </a>
+                    <a
+                      href="/configurer-backend"
+                      className="block text-blue-600 hover:underline"
+                    >
+                      → Reconfigurer la connexion
+                    </a>
+                  </div>
+                </details>
+              </div>
+            </div>
+          )}
         </div>
       </div>
     </div>
