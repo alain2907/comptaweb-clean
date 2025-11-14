@@ -73,40 +73,40 @@ export default function DashboardFirebase() {
     try {
       setCheckingBackend(true);
 
-      // Vérifier si le backend local répond
-      const healthResponse = await fetch('http://localhost:3001/api', {
+      // Appeler Railway pour vérifier l'état du backend local via WebSocket
+      const railwayUrl = process.env.NEXT_PUBLIC_CLOUD_API_URL || 'https://marvelous-joy-production.up.railway.app/api';
+      const statusResponse = await fetch(`${railwayUrl}/proxy/backend/status?userId=${firebaseUid}`, {
         method: 'GET',
-        signal: AbortSignal.timeout(3000), // Timeout 3 secondes
+        signal: AbortSignal.timeout(5000), // Timeout 5 secondes
       });
 
-      if (!healthResponse.ok) {
-        // Backend pas installé ou pas démarré
+      if (!statusResponse.ok) {
+        throw new Error('Erreur Railway');
+      }
+
+      const data = await statusResponse.json();
+
+      if (!data.connected || data.machines.length === 0) {
+        // Aucun backend connecté pour cet utilisateur
         setDashboardState('install');
         return;
       }
 
-      // Backend répond, vérifier s'il est lié à cet utilisateur
-      const statusResponse = await fetch('http://localhost:3001/api/status', {
-        method: 'GET',
-        signal: AbortSignal.timeout(3000),
-      });
+      const machine = data.machines[0];
 
-      if (statusResponse.ok) {
-        const status = await statusResponse.json();
-
-        if (status.userId === firebaseUid && status.hasDatabase) {
-          // Tout est configuré
-          setDashboardState('ready');
-        } else {
-          // Backend présent mais pas configuré
-          setDashboardState('configure');
-        }
+      if (machine.userId === firebaseUid && machine.hasDatabase) {
+        // Tout est configuré
+        setDashboardState('ready');
+      } else if (machine.hasDatabase) {
+        // Backend présent mais pas lié à ce userId
+        setDashboardState('configure');
       } else {
+        // Backend connecté mais pas de database
         setDashboardState('configure');
       }
     } catch (error) {
-      console.log('Backend local non accessible:', error);
-      // Backend pas installé
+      console.log('Backend local non connecté via Railway:', error);
+      // Backend pas installé ou pas connecté
       setDashboardState('install');
     } finally {
       setCheckingBackend(false);

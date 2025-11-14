@@ -139,6 +139,10 @@ export class WebSocketClientService implements OnModuleInit, OnModuleDestroy {
       case 'test:ping':
         return { pong: true, timestamp: params.timestamp, serverTime: Date.now() };
 
+      // Status
+      case 'status':
+        return this.executeStatus();
+
       // Entreprises
       case 'entreprises:list':
         return this.executeEntreprisesList(params);
@@ -181,6 +185,28 @@ export class WebSocketClientService implements OnModuleInit, OnModuleDestroy {
   // ==========================================
   // HANDLERS - À implémenter avec les vrais services
   // ==========================================
+
+  /**
+   * Exécuter la commande status - Renvoyer l'état du backend local
+   */
+  private async executeStatus(): Promise<any> {
+    const fs = require('fs');
+    const path = require('path');
+
+    const userId = this.configService.get<string>('USER_ID');
+    const dbPath = this.configService.get<string>('DB_PATH',
+      path.join(process.env.HOME || '', 'Documents/ComptabiliteFrance/database.sqlite')
+    );
+
+    const hasDatabase = fs.existsSync(dbPath);
+
+    return {
+      userId,
+      hasDatabase,
+      configured: !!(userId && hasDatabase),
+      dbPath,
+    };
+  }
 
   private async executeEntreprisesList(_params: any) {
     const entreprises = await this.entreprisesService.findAll();

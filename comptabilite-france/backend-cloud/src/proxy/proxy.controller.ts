@@ -49,6 +49,67 @@ export class ProxyController {
   }
 
   /**
+   * Backend Status - Vérifie l'état du backend local pour un utilisateur
+   * Utilisé par le dashboard pour afficher les 3 états (install/configure/ready)
+   */
+  @Get('backend/status')
+  async getBackendStatus(@Query('userId') userId: string) {
+    if (!userId) {
+      throw new HttpException(
+        'userId requis',
+        HttpStatus.BAD_REQUEST,
+      );
+    }
+
+    // Vérifier si un client est connecté pour cet userId
+    const clients = this.gatewayService.getClientsByUserId(userId);
+
+    if (clients.length === 0) {
+      // Aucun backend connecté
+      return {
+        connected: false,
+        machines: [],
+      };
+    }
+
+    // Demander le statut au backend local via WebSocket
+    try {
+      const socketId = clients[0]; // Prendre le premier client (si multi-machines, adapter)
+      const backendStatus = await this.clientGateway.sendCommand(
+        socketId,
+        'status',
+        {},
+      );
+
+      return {
+        connected: true,
+        machines: [
+          {
+            machineKey: this.gatewayService.getConnectedClients()
+              .find(c => c.socketId === socketId)?.machineKey || 'unknown',
+            online: true,
+            ...backendStatus,
+          },
+        ],
+      };
+    } catch (error) {
+      // Backend connecté mais ne répond pas à la commande status
+      return {
+        connected: true,
+        machines: [
+          {
+            machineKey: this.gatewayService.getConnectedClients()
+              .find(c => c.socketId === clients[0])?.machineKey || 'unknown',
+            online: true,
+            hasDatabase: false,
+            error: error.message,
+          },
+        ],
+      };
+    }
+  }
+
+  /**
    * Helper - Obtenir le socketId du premier client connecté pour un userId
    * Si aucun client n'est trouvé pour ce userId, utilise le premier client disponible
    * (utile pour le mode développement où le backend local n'a pas d'userId spécifique)
