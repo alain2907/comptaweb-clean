@@ -181,6 +181,20 @@ Après installation, le backend a besoin de ces variables pour se connecter à R
   - Validation temps réel (Débit = Crédit)
   - Numérotation automatique des pièces
 
+### Module `journaux` (✅ Opérationnel)
+- **Emplacement** : `modules/journaux/`
+- **Pages** :
+  - `/journaux` - Liste des journaux
+  - `/journaux/nouveau` - Création de journal
+  - `/journaux/[id]` - Édition de journal
+- **Fonction** : Gestion CRUD des journaux comptables
+- **Fonctionnalités** :
+  - Création de journaux (AC, VE, BQ, CA, OD...)
+  - Modification code/libellé
+  - Activation/désactivation
+  - Suppression avec confirmation
+  - Tableau avec tri et statuts
+
 ## ⚠️ Important
 
 ### Configuration WebSocket

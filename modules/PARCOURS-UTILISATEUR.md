@@ -8,7 +8,8 @@
 4. **Module Installer Backend** (installer-backend) - macOS uniquement
 5. **Module Dashboard Entreprise** (dashboard-entreprise) - Dashboard principal entreprise
 6. **Module Saisie Écritures** (saisie-ecritures) - Saisie rapide d'écritures comptables
-7. **Module Electron** (electron) - Application desktop (en cours)
+7. **Module Journaux** (journaux) - Gestion des journaux comptables (CRUD)
+8. **Module Electron** (electron) - Application desktop (en cours)
 
 ## Flux de navigation entre modules
 
