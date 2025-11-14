@@ -7,6 +7,7 @@ import { EcrituresModule } from '../ecritures/ecritures.module';
 import { ComptesModule } from '../comptes/comptes.module';
 import { EtatsModule } from '../etats/etats.module';
 import { JournauxModule } from '../journaux/journaux.module';
+import { TauxTVAModule } from '../taux-tva/taux-tva.module';
 
 @Module({
   imports: [
@@ -17,6 +18,7 @@ import { JournauxModule } from '../journaux/journaux.module';
     ComptesModule,
     EtatsModule,
     JournauxModule,
+    TauxTVAModule,
   ],
   providers: [WebSocketClientService],
   exports: [WebSocketClientService],

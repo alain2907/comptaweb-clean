@@ -7,6 +7,7 @@ import { EcrituresService } from '../ecritures/ecritures.service';
 import { ComptesService } from '../comptes/comptes.service';
 import { EtatsService } from '../etats/etats.service';
 import { JournauxService } from '../journaux/journaux.service';
+import { TauxTVAService } from '../taux-tva/taux-tva.service';
 
 /**
  * Client WebSocket pour se connecter au serveur Railway
@@ -29,6 +30,7 @@ export class WebSocketClientService implements OnModuleInit, OnModuleDestroy {
     private comptesService: ComptesService,
     private etatsService: EtatsService,
     private journauxService: JournauxService,
+    private tauxTvaService: TauxTVAService,
   ) {}
 
   onModuleInit() {
@@ -180,6 +182,12 @@ export class WebSocketClientService implements OnModuleInit, OnModuleDestroy {
         return this.executeComptesList(params);
       case 'comptes:search':
         return this.executeComptesSearch(params);
+      case 'comptes:update':
+        return this.executeComptesUpdate(params);
+
+      // Taux TVA
+      case 'taux-tva:list':
+        return this.executeTauxTvaList(params);
 
       // États
       case 'etats:balance':
@@ -328,6 +336,14 @@ export class WebSocketClientService implements OnModuleInit, OnModuleDestroy {
     }
 
     return await this.comptesService.search(params.entrepriseId, params.term);
+  }
+
+  private async executeComptesUpdate(params: { id: number; data: any }) {
+    return await this.comptesService.update(params.id, params.data);
+  }
+
+  private async executeTauxTvaList(params: { entrepriseId: number }) {
+    return await this.tauxTvaService.findByEntreprise(params.entrepriseId);
   }
 
   private async executeEtatsBalance(params: {
