@@ -1,4 +1,4 @@
-import { Module } from '@nestjs/common';
+import { Module, DynamicModule } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { ConfigModule } from '@nestjs/config';
 import { AppController } from './app.controller';
@@ -15,69 +15,68 @@ if (!global.crypto) {
   (global as any).crypto = crypto;
 }
 
-// Configuration conditionnelle des imports
-const imports = [
-  ConfigModule.forRoot({
-    isGlobal: true,
-    // En production, ignore les fichiers .env locaux
-    ignoreEnvFile: process.env.NODE_ENV === 'production',
-  }),
-  GatewayModule,
-  ProxyModule,
-];
+@Module({})
+export class AppModule {
+  static forRoot(): DynamicModule {
+    const imports: any[] = [
+      ConfigModule.forRoot({
+        isGlobal: true,
+        ignoreEnvFile: process.env.NODE_ENV === 'production',
+      }),
+      GatewayModule,
+      ProxyModule,
+    ];
 
-// Ajouter TypeORM uniquement si DATABASE_URL est défini
-if (process.env.DATABASE_URL || process.env.DB_HOST) {
-  console.log('✅ TypeORM activé - Base de données détectée');
-  imports.push(
-    TypeOrmModule.forFeature([User, License]),
-    TypeOrmModule.forRootAsync({
-      useFactory: () => {
-        // Logs de diagnostic
-        console.log('🔍 NODE_ENV=', process.env.NODE_ENV);
-        console.log('🔍 DATABASE_URL présent?', !!process.env.DATABASE_URL);
-        console.log('🔍 DATABASE_URL=', process.env.DATABASE_URL?.substring(0, 50) + '...');
+    // Ajouter TypeORM uniquement si DATABASE_URL ou DB_HOST existe
+    if (process.env.DATABASE_URL || process.env.DB_HOST) {
+      console.log('✅ TypeORM activé - Base de données détectée');
+      imports.push(
+        TypeOrmModule.forRootAsync({
+          useFactory: () => {
+            console.log('🔍 NODE_ENV=', process.env.NODE_ENV);
+            console.log('🔍 DATABASE_URL présent?', !!process.env.DATABASE_URL);
 
-        const useUrl = !!process.env.DATABASE_URL;
+            const useUrl = !!process.env.DATABASE_URL;
 
-        if (useUrl) {
-          // Production Railway : utilise DATABASE_URL
-          console.log('✅ Connexion PostgreSQL via DATABASE_URL (Railway)');
-          return {
-            type: 'postgres' as const,
-            url: process.env.DATABASE_URL,
-            entities: [User, License],
-            synchronize: true, // Activer temporairement pour créer les tables
-            logging: true, // Activer les logs pour debug
-            connectTimeoutMS: 30000, // 30 secondes de timeout
-            ssl: false, // URL interne Railway => pas de SSL
-          };
-        } else {
-          // Dev local : fallback sur variables individuelles
-          console.log('⚠️  Connexion PostgreSQL locale (dev) - DB_HOST=', process.env.DB_HOST);
-          return {
-            type: 'postgres' as const,
-            host: process.env.DB_HOST || 'localhost',
-            port: +(process.env.DB_PORT || 5432),
-            username: process.env.DB_USER || 'postgres',
-            password: process.env.DB_PASSWORD || 'postgres',
-            database: process.env.DB_NAME || 'postgres',
-            entities: [User, License],
-            synchronize: true,
-            logging: false,
-          };
-        }
-      },
-    }),
-    AuthModule,
-  );
-} else {
-  console.log('⚠️  TypeORM désactivé - Mode Gateway WebSocket uniquement');
+            if (useUrl) {
+              console.log('✅ Connexion PostgreSQL via DATABASE_URL (Railway)');
+              return {
+                type: 'postgres' as const,
+                url: process.env.DATABASE_URL,
+                entities: [User, License],
+                synchronize: true,
+                logging: true,
+                connectTimeoutMS: 30000,
+                ssl: false,
+              };
+            } else {
+              console.log('⚠️  Connexion PostgreSQL locale (dev)');
+              return {
+                type: 'postgres' as const,
+                host: process.env.DB_HOST || 'localhost',
+                port: +(process.env.DB_PORT || 5432),
+                username: process.env.DB_USER || 'postgres',
+                password: process.env.DB_PASSWORD || 'postgres',
+                database: process.env.DB_NAME || 'postgres',
+                entities: [User, License],
+                synchronize: true,
+                logging: false,
+              };
+            }
+          },
+        }),
+        TypeOrmModule.forFeature([User, License]),
+        AuthModule,
+      );
+    } else {
+      console.log('⚠️  TypeORM désactivé - Mode Gateway WebSocket uniquement');
+    }
+
+    return {
+      module: AppModule,
+      imports,
+      controllers: [AppController],
+      providers: [AppService],
+    };
+  }
 }
-
-@Module({
-  imports,
-  controllers: [AppController],
-  providers: [AppService],
-})
-export class AppModule {}

@@ -3,14 +3,15 @@ import { ValidationPipe } from '@nestjs/common';
 import { AppModule } from './app.module';
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule);
+  const app = await NestFactory.create(AppModule.forRoot());
 
   // CORS pour permettre les requêtes depuis le frontend
   app.enableCors({
     origin: [
       'http://localhost:3000',
       'http://localhost:5173',
-      'https://gestion.vercel.app', // URL production principale
+      'https://compta-france.vercel.app', // URL production Comptabilité France
+      'https://gestion.vercel.app', // URL production gestion (ancien)
       /\.vercel\.app$/, // Autoriser tous les sous-domaines Vercel (previews, etc.)
     ],
     credentials: true,
