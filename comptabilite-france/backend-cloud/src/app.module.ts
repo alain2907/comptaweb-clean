@@ -40,7 +40,8 @@ if (!global.crypto) {
             url: process.env.DATABASE_URL,
             entities: [User, License],
             synchronize: true, // Activer temporairement pour créer les tables
-            logging: false, // Réduire les logs
+            logging: true, // Activer les logs pour debug
+            connectTimeoutMS: 30000, // 30 secondes de timeout
             ssl: false, // URL interne Railway => pas de SSL
           };
         } else {
