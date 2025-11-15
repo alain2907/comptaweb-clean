@@ -2,6 +2,7 @@ import {
   Controller,
   Get,
   Post,
+  Patch,
   Body,
   Param,
   Query,
@@ -249,6 +250,18 @@ export class ProxyController {
       entrepriseId: entrepriseId ? +entrepriseId : undefined,
       term,
       exerciceId: exerciceId ? +exerciceId : undefined,
+    });
+  }
+
+  @Patch('comptes/:id')
+  async updateCompte(
+    @Query('userId') userId: string,
+    @Param('id') id: string,
+    @Body() dto: any,
+  ) {
+    return this.sendCommand(userId, 'comptes:update', {
+      id: +id,
+      data: dto,
     });
   }
 
