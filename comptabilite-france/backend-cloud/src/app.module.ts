@@ -15,13 +15,21 @@ if (!global.crypto) {
   (global as any).crypto = crypto;
 }
 
-@Module({
-  imports: [
-    ConfigModule.forRoot({
-      isGlobal: true,
-      // En production, ignore les fichiers .env locaux
-      ignoreEnvFile: process.env.NODE_ENV === 'production',
-    }),
+// Configuration conditionnelle des imports
+const imports = [
+  ConfigModule.forRoot({
+    isGlobal: true,
+    // En production, ignore les fichiers .env locaux
+    ignoreEnvFile: process.env.NODE_ENV === 'production',
+  }),
+  GatewayModule,
+  ProxyModule,
+];
+
+// Ajouter TypeORM uniquement si DATABASE_URL est défini
+if (process.env.DATABASE_URL || process.env.DB_HOST) {
+  console.log('✅ TypeORM activé - Base de données détectée');
+  imports.push(
     TypeOrmModule.forFeature([User, License]),
     TypeOrmModule.forRootAsync({
       useFactory: () => {
@@ -62,9 +70,13 @@ if (!global.crypto) {
       },
     }),
     AuthModule,
-    GatewayModule,
-    ProxyModule,
-  ],
+  );
+} else {
+  console.log('⚠️  TypeORM désactivé - Mode Gateway WebSocket uniquement');
+}
+
+@Module({
+  imports,
   controllers: [AppController],
   providers: [AppService],
 })
