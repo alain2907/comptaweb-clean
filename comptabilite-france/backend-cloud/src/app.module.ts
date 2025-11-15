@@ -17,6 +17,8 @@ if (!global.crypto) {
 
 @Module({})
 export class AppModule {
+  static typeOrmEnabled = false; // Variable globale pour tracking
+
   static forRoot(): DynamicModule {
     const imports: any[] = [
       ConfigModule.forRoot({
@@ -27,9 +29,10 @@ export class AppModule {
       ProxyModule,
     ];
 
-    // Ajouter TypeORM uniquement si DATABASE_URL ou DB_HOST existe
-    if (process.env.DATABASE_URL || process.env.DB_HOST) {
+    // Ajouter TypeORM uniquement si ENABLE_DATABASE=true explicitement
+    if (process.env.ENABLE_DATABASE === 'true') {
       console.log('✅ TypeORM activé - Base de données détectée');
+      AppModule.typeOrmEnabled = true;
       imports.push(
         TypeOrmModule.forRootAsync({
           useFactory: () => {
@@ -70,6 +73,7 @@ export class AppModule {
       );
     } else {
       console.log('⚠️  TypeORM désactivé - Mode Gateway WebSocket uniquement');
+      AppModule.typeOrmEnabled = false;
     }
 
     return {

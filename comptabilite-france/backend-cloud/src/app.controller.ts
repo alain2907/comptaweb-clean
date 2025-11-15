@@ -1,5 +1,6 @@
 import { Controller, Get } from '@nestjs/common';
 import { AppService } from './app.service';
+import { AppModule } from './app.module';
 
 @Controller()
 export class AppController {
@@ -16,7 +17,7 @@ export class AppController {
       status: 'ok',
       timestamp: new Date().toISOString(),
       service: 'Backend Cloud - WebSocket Gateway',
-      mode: process.env.DATABASE_URL ? 'with-database' : 'gateway-only'
+      mode: AppModule.typeOrmEnabled ? 'with-database' : 'gateway-only'
     };
   }
 }
