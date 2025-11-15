@@ -122,17 +122,21 @@ sudo ./uninstall-linux.sh
 ## 📍 Emplacements des données
 
 ### macOS
-- **Base de données** : `~/Documents/ComptabiliteFrance/data/comptabilite.sqlite`
-- **Logs** : `~/Documents/ComptabiliteFrance/logs/`
+- **Base de données** : Chemin configuré dans le LaunchAgent (variable `DB_PATH`)
+  - Par défaut : `~/Documents/ComptabiliteFrance/comptabilite.db`
+  - Production (dev) : `~/Dropbox/LOGICIEL COMPTA/comptabilite-france/backend/data/comptabilite.sqlite`
+- **Logs** : `~/Library/Logs/ComptabiliteFrance/`
 - **Backups** : `~/Documents/ComptabiliteFrance/backups/`
+- **Exports** : `~/Documents/ComptabiliteFrance/exports/`
+- **Uploads** : `~/Documents/ComptabiliteFrance/uploads/`
 
 ### Windows
-- **Base de données** : `%USERPROFILE%\Documents\ComptabiliteFrance\data\comptabilite.sqlite`
+- **Base de données** : `%USERPROFILE%\Documents\ComptabiliteFrance\comptabilite.db`
 - **Logs** : `%USERPROFILE%\Documents\ComptabiliteFrance\logs\`
 - **Backups** : `%USERPROFILE%\Documents\ComptabiliteFrance\backups\`
 
 ### Linux
-- **Base de données** : `~/.local/share/comptabilite-france/data/comptabilite.sqlite`
+- **Base de données** : `~/.local/share/comptabilite-france/comptabilite.db`
 - **Logs** : `~/.local/share/comptabilite-france/logs/`
 - **Backups** : `~/.local/share/comptabilite-france/backups/`
 
@@ -149,7 +153,7 @@ sudo ./uninstall-linux.sh
 ./comptabilite-france.sh errors
 
 # Ou directement
-tail -f ~/Documents/ComptabiliteFrance/logs/backend.log
+tail -f ~/Library/Logs/ComptabiliteFrance/backend.log
 
 # Windows
 type "%USERPROFILE%\Documents\ComptabiliteFrance\logs\backend.log"

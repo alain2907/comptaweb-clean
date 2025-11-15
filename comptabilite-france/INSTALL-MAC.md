@@ -43,9 +43,12 @@ Le backend local est maintenant installé et **démarre automatiquement** au log
 
 ## 📍 Où sont les données ?
 
-- **Base de données** : `~/Documents/ComptabiliteFrance/data/comptabilite.sqlite`
-- **Logs** : `~/Documents/ComptabiliteFrance/logs/`
+- **Base de données** : Chemin configuré dans `~/Library/LaunchAgents/com.comptabilite.france.backend.plist`
+  - Variable `DB_PATH` à personnaliser selon votre installation
+- **Logs** : `~/Library/Logs/ComptabiliteFrance/`
 - **Backups** : `~/Documents/ComptabiliteFrance/backups/`
+- **Exports** : `~/Documents/ComptabiliteFrance/exports/`
+- **Uploads** : `~/Documents/ComptabiliteFrance/uploads/`
 
 ---
 

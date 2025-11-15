@@ -1,0 +1,16 @@
+#!/bin/bash
+
+# Script post-installation pour PKG macOS
+# S'exécute automatiquement après installation du package
+
+set -e
+
+echo "Lancement de l'installation Comptabilité France..."
+
+# Exécuter le script d'installation
+bash /tmp/comptabilite-france/install-mac.sh
+
+# Nettoyer
+rm -rf /tmp/comptabilite-france
+
+exit 0

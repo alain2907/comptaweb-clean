@@ -126,7 +126,7 @@ export default function GuideInstallationMac() {
               <h3 className="font-bold text-green-800 mb-2">👉 À ce stade, le logiciel est installé :</h3>
               <ul className="text-sm text-green-700 space-y-1 ml-4">
                 <li>✓ Le <strong>serveur local</strong> tourne sur votre Mac (invisible, en arrière-plan)</li>
-                <li>✓ La <strong>base de données SQLite</strong> est créée dans <code className="bg-green-100 px-1 rounded text-xs">Documents/ComptabiliteFrance/</code></li>
+                <li>✓ La <strong>base de données SQLite</strong> est créée dans <code className="bg-green-100 px-1 rounded text-xs">Documents/ComptabiliteFrance/comptabilite.db</code></li>
                 <li>✓ Tout démarre automatiquement, même après un redémarrage</li>
                 <li>✓ Vos données restent <strong>100% sur votre ordinateur</strong></li>
               </ul>
@@ -311,7 +311,7 @@ export default function GuideInstallationMac() {
             <div className="space-y-4">
               <div>
                 <h3 className="font-bold text-gray-800 mb-2">Est-ce que mes données sont en ligne ?</h3>
-                <p className="text-gray-700"><strong>Non !</strong> Vos données comptables restent <strong>100% sur votre ordinateur</strong> dans le dossier <code className="bg-gray-200 px-2 py-1 rounded text-sm">~/Documents/ComptabiliteFrance/</code>. Seul votre compte utilisateur (email/mot de passe) est en ligne.</p>
+                <p className="text-gray-700"><strong>Non !</strong> Vos données comptables restent <strong>100% sur votre ordinateur</strong> dans le fichier <code className="bg-gray-200 px-2 py-1 rounded text-sm">~/Documents/ComptabiliteFrance/comptabilite.db</code>. Seul votre compte utilisateur (email/mot de passe) est en ligne.</p>
               </div>
 
               <div>

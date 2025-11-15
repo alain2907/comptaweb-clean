@@ -31,20 +31,14 @@ export default function LoginFirebase() {
       // Récupérer le token Firebase
       const idToken = await userCredential.user.getIdToken();
 
-      // Appeler le backend pour créer/récupérer l'utilisateur et la licence
-      const response = await fetch(`${process.env.NEXT_PUBLIC_CLOUD_API_URL || 'https://marvelous-joy-production.up.railway.app/api'}/firebase-auth/me`, {
-        headers: {
-          'Authorization': `Bearer ${idToken}`,
-        },
-      });
+      // Sauvegarder les données Firebase dans localStorage
+      const userData = {
+        user: {
+          uid: userCredential.user.uid,
+          email: userCredential.user.email,
+        }
+      };
 
-      if (!response.ok) {
-        throw new Error('Erreur lors de la synchronisation avec le backend');
-      }
-
-      const userData = await response.json();
-
-      // Sauvegarder les données dans localStorage
       localStorage.setItem('firebase_user', JSON.stringify(userData));
       localStorage.setItem('firebase_token', idToken);
 

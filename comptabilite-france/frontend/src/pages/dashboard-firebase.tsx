@@ -40,24 +40,20 @@ export default function DashboardFirebase() {
       }
 
       try {
-        const idToken = await user.getIdToken();
-
-        // Appeler le backend pour récupérer les données utilisateur
-        const response = await fetch(`${process.env.NEXT_PUBLIC_CLOUD_API_URL || 'https://marvelous-joy-production.up.railway.app/api'}/firebase-auth/me`, {
-          headers: {
-            'Authorization': `Bearer ${idToken}`,
+        // Récupérer les données depuis Firebase directement
+        const data: UserData = {
+          user: {
+            id: user.uid,
+            email: user.email || '',
+            firebase_uid: user.uid,
           },
-        });
+          license: null, // Pas de gestion de licences
+        };
 
-        if (!response.ok) {
-          throw new Error('Erreur lors de la récupération des données');
-        }
-
-        const data = await response.json();
         setUserData(data);
 
         // Vérifier l'état du backend local
-        await checkBackendStatus(data.user.firebase_uid);
+        await checkBackendStatus(user.uid);
       } catch (error) {
         console.error('Error fetching user data:', error);
         router.push('/login-firebase');
