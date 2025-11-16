@@ -3,11 +3,11 @@ import { auth } from './firebase.client';
 // URLs des backends
 const isDev = process.env.NODE_ENV !== 'production';
 const LOCAL_API_URL = process.env.NEXT_PUBLIC_API_URL || (isDev ? 'http://localhost:3001/api' : '');
-const CLOUD_API_URL = process.env.NEXT_PUBLIC_CLOUD_API_URL || 'https://marvelous-joy-production.up.railway.app/api';
+const CLOUD_API_URL = process.env.NEXT_PUBLIC_CLOUD_API_URL || 'https://actual-mariya-comptabilite-68bab61c.koyeb.app/api';
 
 // Mode de fonctionnement : 'local' ou 'proxy'
 // En local: accès direct au backend SQLite (localhost:3001)
-// En proxy: accès via Railway qui relay vers backend local via WebSocket
+// En proxy: accès via Koyeb qui relay vers backend local via WebSocket
 // En production, TOUJOURS utiliser le mode proxy sauf si explicitement défini
 const API_MODE = process.env.NEXT_PUBLIC_API_MODE || (isDev ? 'local' : 'proxy');
 
@@ -62,12 +62,17 @@ export async function localApiCall(
     headers['Authorization'] = `Bearer ${token}`;
   }
 
-  // En mode proxy, on passe par Railway
+  // En mode proxy, on passe par Koyeb
   if (API_MODE === 'proxy') {
     // Transformer l'endpoint pour passer par le proxy
     // Ex: /entreprises -> /proxy/entreprises?userId=xxx
     const proxyEndpoint = endpoint.startsWith('/') ? `/proxy${endpoint}` : `/proxy/${endpoint}`;
-    const userId = user?.uid || 'test-user-1'; // Fallback to test-user-1 for local dev
+
+    if (!user?.uid) {
+      throw new Error('User must be authenticated to use proxy mode');
+    }
+
+    const userId = user.uid;
     const url = addUserIdToUrl(`${CLOUD_API_URL}${proxyEndpoint}`, userId);
 
     return fetch(url, {
@@ -86,7 +91,7 @@ export async function localApiCall(
 }
 
 /**
- * Wrapper pour appeler le backend CLOUD (Railway)
+ * Wrapper pour appeler le backend CLOUD (Koyeb)
  */
 export async function cloudApiCall(
   endpoint: string,
@@ -167,7 +172,7 @@ export async function localApiDelete<T>(endpoint: string): Promise<T> {
   return response.json();
 }
 
-// ============= HELPERS BACKEND CLOUD (Railway) =============
+// ============= HELPERS BACKEND CLOUD (Koyeb) =============
 
 export async function cloudApiGet<T>(endpoint: string): Promise<T> {
   const response = await cloudApiCall(endpoint, { method: 'GET' });
