@@ -1,9 +1,3 @@
-[submodule "modules/auth-backend"]
-	path = modules/auth-backend
-	url = https://github.com/alain2907/lc-auth-backend.git
-[submodule "modules/auth-frontend"]
-	path = modules/auth-frontend
-	url = https://github.com/alain2907/lc-auth-frontend.git
 [submodule "modules/gestion-entreprises-backend"]
 	path = modules/gestion-entreprises-backend
 	url = https://github.com/alain2907/lc-gestion-entreprises-backend.git
