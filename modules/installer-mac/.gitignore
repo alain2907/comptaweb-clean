@@ -1,0 +1,23 @@
+# Logs
+*.log
+logs/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Tests
+test-results/
+*.test.log
+
+# Builds
+*.pkg
+*.zip
+*.dmg
+backend/
+node_modules/
+
+# Temporaires
+tmp/
+temp/
+.cache/

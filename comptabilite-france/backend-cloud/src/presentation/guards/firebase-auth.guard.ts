@@ -3,8 +3,10 @@ import {
   ExecutionContext,
   Injectable,
   UnauthorizedException,
+  Inject,
 } from '@nestjs/common';
-import { IAuthService } from '../../domain/ports/auth.port';
+import type { IAuthService } from '../../domain/ports/auth.port';
+import { AUTH_SERVICE_TOKEN } from '../../domain/ports/auth.port';
 
 /**
  * ✅ Guard d'authentification Firebase (Presentation)
@@ -16,7 +18,7 @@ import { IAuthService } from '../../domain/ports/auth.port';
  */
 @Injectable()
 export class FirebaseAuthGuard implements CanActivate {
-  constructor(private authService: IAuthService) {}
+  constructor(@Inject(AUTH_SERVICE_TOKEN) private authService: IAuthService) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
     const req = context.switchToHttp().getRequest();

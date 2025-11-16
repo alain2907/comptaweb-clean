@@ -1,4 +1,4 @@
-import { auth } from './firebase.client';
+import { auth } from './firebase';
 
 // URLs des backends
 const isDev = process.env.NODE_ENV !== 'production';

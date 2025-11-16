@@ -5,7 +5,7 @@ import { FirebaseAuthService } from './infra/services/firebase-auth.service';
 import { FirebaseAuthGuard } from './presentation/guards/firebase-auth.guard';
 import { VerifyUserUseCase } from './application/use-cases/verify-user.use-case';
 import { AuthController } from './presentation/controllers/auth.controller';
-import { IAuthService } from './domain/ports/auth.port';
+import { AUTH_SERVICE_TOKEN } from './domain/ports/auth.port';
 
 /**
  * ✅ Module Auth Firebase (Clean Architecture)
@@ -26,7 +26,7 @@ import { IAuthService } from './domain/ports/auth.port';
     // Infrastructure
     FirebaseAdminClient,
     {
-      provide: IAuthService,
+      provide: AUTH_SERVICE_TOKEN,
       useClass: FirebaseAuthService, // Injection du port
     },
 
@@ -39,7 +39,7 @@ import { IAuthService } from './domain/ports/auth.port';
   controllers: [AuthController],
   exports: [
     FirebaseAuthGuard, // Export pour utilisation dans d'autres modules
-    IAuthService,
+    AUTH_SERVICE_TOKEN,
   ],
 })
 export class AuthFirebaseModule {}

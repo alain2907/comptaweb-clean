@@ -40,3 +40,6 @@ export interface IAuthService {
    */
   deleteUser(uid: string): Promise<void>;
 }
+
+// Token pour injection de dépendance
+export const AUTH_SERVICE_TOKEN = 'IAuthService';

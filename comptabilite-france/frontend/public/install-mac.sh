@@ -3,7 +3,6 @@
 ###############################################################################
 # Installeur Backend Comptabilité France - macOS
 # Installation minimale : Node.js + Backend NestJS + SQLite vierge
-# Backend hébergé sur Cloudflare R2
 ###############################################################################
 
 set -e  # Arrêter en cas d'erreur
@@ -68,11 +67,16 @@ fi
 
 echo "✓ Backend installé" | tee -a "$LOG_FILE"
 
-# 4. Créer la base SQLite vierge
+# 4. Créer la base SQLite vierge et les dossiers de travail
 echo "" | tee -a "$LOG_FILE"
 echo "Étape 4/5 : Création de la base de données SQLite..." | tee -a "$LOG_FILE"
 touch "$DATA_DIR/database.sqlite"
+mkdir -p "$DATA_DIR/exports"
+mkdir -p "$DATA_DIR/uploads"
+mkdir -p "$DATA_DIR/scripts"
+mkdir -p "$DATA_DIR/backups"
 echo "✓ Base de données créée : $DATA_DIR/database.sqlite" | tee -a "$LOG_FILE"
+echo "✓ Dossiers de travail créés" | tee -a "$LOG_FILE"
 
 # 5. Créer le LaunchAgent pour démarrage automatique
 echo "" | tee -a "$LOG_FILE"
@@ -104,6 +108,8 @@ cat > "$PLIST_FILE" <<EOF
         <string>3001</string>
         <key>DB_PATH</key>
         <string>$DATA_DIR/database.sqlite</string>
+        <key>CLOUD_API_URL</key>
+        <string>https://actual-mariya-comptabilite-68bab61c.koyeb.app/api</string>
         <key>EXPORTS_DIR</key>
         <string>$DATA_DIR/exports</string>
         <key>UPLOADS_DIR</key>
@@ -153,7 +159,7 @@ echo "✓ Installation terminée avec succès !" | tee -a "$LOG_FILE"
 echo "=====================================" | tee -a "$LOG_FILE"
 echo "" | tee -a "$LOG_FILE"
 echo "Le backend tourne maintenant sur http://localhost:3001" | tee -a "$LOG_FILE"
-echo "Rendez-vous sur https://compta-france.vercel.app pour utiliser l'application" | tee -a "$LOG_FILE"
+echo "Rendez-vous sur https://gestion3008.vercel.app pour utiliser l'application" | tee -a "$LOG_FILE"
 echo "" | tee -a "$LOG_FILE"
 echo "Logs disponibles dans : $HOME/Library/Logs/ComptabiliteFrance/" | tee -a "$LOG_FILE"
 echo "" | tee -a "$LOG_FILE"

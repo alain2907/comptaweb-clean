@@ -6,22 +6,38 @@ Ce dossier contient tous les modules standalone du projet de comptabilité.
 
 ```
 modules/
-├── auth-backend/         # Module d'authentification Firebase (NestJS + Railway)
-├── auth-frontend/        # Module d'authentification Firebase (Next.js + Vercel)
-└── [futurs modules]/     # Autres modules à venir
+├── auth-firebase/                    # ⭐ Module Auth Firebase (Clean Architecture)
+├── auth-backend/                     # Auth Firebase legacy (deprecated)
+├── auth-frontend/                    # Auth Firebase frontend
+├── gestion-entreprises-backend/      # Gestion entreprises backend
+├── gestion-entreprises-frontend/     # Gestion entreprises frontend
+├── config-backend/                   # Configuration backend
+├── config-frontend/                  # Configuration frontend
+├── dashboard-entreprise/             # Dashboard entreprise
+├── installer-backend/                # Installeur Mac
+├── journaux/                         # Module journaux comptables
+├── plan-comptable/                   # Plan comptable français
+├── saisie-ecritures/                 # Saisie des écritures
+└── electron/                         # Application Electron
 ```
 
 ## Modules existants
 
-### 🔥 auth-backend / auth-frontend
+### 🔐 auth-firebase (NOUVEAU)
+- **Type**: Authentification Firebase + Supabase
+- **Architecture**: Clean Architecture (Domain-Driven Design)
+- **Stack**: NestJS + Firebase Admin SDK + Supabase PostgreSQL
+- **Déploiement**: Koyeb (backend cloud)
+- **Status**: ✅ Déployé en production
+- **URL**: https://actual-mariya-comptabilite-68bab61c.koyeb.app
+- **Doc**: [modules/auth-firebase/README.md](auth-firebase/README.md)
+
+### 🔥 auth-backend / auth-frontend (LEGACY)
 - **Type**: Authentification Firebase
 - **Backend**: NestJS + Firebase Admin SDK + PostgreSQL
 - **Frontend**: Next.js + Firebase Client SDK
 - **Déploiement**: Railway (backend) + Vercel (frontend)
-- **Status**: ✅ Déployé en production
-- **URLs**:
-  - Backend: https://marvelous-joy-production.up.railway.app/api/firebase-auth/me
-  - Frontend: https://compta-france.vercel.app/login-firebase
+- **Status**: ⚠️ Deprecated - Migré vers auth-firebase + Koyeb
 
 ## Convention
 

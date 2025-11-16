@@ -55,7 +55,7 @@ export default function TelechargerPage() {
                   <div>
                     <p className="text-xs text-gray-600 mb-2">Via Terminal (curl) :</p>
                     <code className="block bg-gray-900 text-green-400 p-2 rounded text-xs break-all">
-                      curl -fsSL https://compta-france.vercel.app/api/install.sh | bash
+                      curl -fsSL https://gestion3008.vercel.app/api/install.sh | bash
                     </code>
                   </div>
                   <div>

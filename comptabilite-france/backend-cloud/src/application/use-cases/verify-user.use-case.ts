@@ -1,5 +1,6 @@
-import { Injectable } from '@nestjs/common';
-import { IAuthService, UserInfo } from '../../domain/ports/auth.port';
+import { Injectable, Inject } from '@nestjs/common';
+import type { IAuthService } from '../../domain/ports/auth.port';
+import { UserInfo, AUTH_SERVICE_TOKEN } from '../../domain/ports/auth.port';
 
 /**
  * ✅ Use Case: Vérifier et récupérer les infos d'un utilisateur (Application)
@@ -11,7 +12,7 @@ import { IAuthService, UserInfo } from '../../domain/ports/auth.port';
  */
 @Injectable()
 export class VerifyUserUseCase {
-  constructor(private authService: IAuthService) {}
+  constructor(@Inject(AUTH_SERVICE_TOKEN) private authService: IAuthService) {}
 
   async execute(token: string): Promise<UserInfo> {
     // 1. Vérifier le token
