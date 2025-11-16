@@ -69,15 +69,15 @@ export default function DashboardFirebase() {
     try {
       setCheckingBackend(true);
 
-      // Appeler Railway pour vérifier l'état du backend local via WebSocket
-      const railwayUrl = process.env.NEXT_PUBLIC_CLOUD_API_URL || 'https://marvelous-joy-production.up.railway.app/api';
-      const statusResponse = await fetch(`${railwayUrl}/proxy/backend/status?userId=${firebaseUid}`, {
+      // Appeler Koyeb pour vérifier l'état du backend local via WebSocket
+      const cloudApiUrl = process.env.NEXT_PUBLIC_CLOUD_API_URL || 'https://actual-mariya-comptabilite-68bab61c.koyeb.app/api';
+      const statusResponse = await fetch(`${cloudApiUrl}/proxy/backend/status?userId=${firebaseUid}`, {
         method: 'GET',
         signal: AbortSignal.timeout(5000), // Timeout 5 secondes
       });
 
       if (!statusResponse.ok) {
-        throw new Error('Erreur Railway');
+        throw new Error('Erreur Koyeb');
       }
 
       const data = await statusResponse.json();
@@ -101,7 +101,7 @@ export default function DashboardFirebase() {
         setDashboardState('configure');
       }
     } catch (error) {
-      console.log('Backend local non connecté via Railway:', error);
+      console.log('Backend local non connecté via Koyeb:', error);
       // Backend pas installé ou pas connecté
       setDashboardState('install');
     } finally {
@@ -280,7 +280,7 @@ export default function DashboardFirebase() {
                   <ul className="text-sm text-gray-700 space-y-1 ml-4">
                     <li>✓ Lier le backend à votre compte Firebase</li>
                     <li>✓ Configurer les variables d'environnement</li>
-                    <li>✓ Activer la connexion WebSocket avec Railway</li>
+                    <li>✓ Activer la connexion WebSocket avec Koyeb</li>
                   </ul>
                 </div>
 
