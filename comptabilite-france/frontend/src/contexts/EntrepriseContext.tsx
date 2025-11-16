@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import { entreprisesApi, Entreprise } from '../api/entreprises';
 import { exercicesApi, Exercice } from '../api/exercices';
+import { auth } from '../lib/firebase';
 
 interface EntrepriseContextType {
   entreprise: Entreprise | null;
@@ -20,9 +21,26 @@ export function EntrepriseProvider({ children }: { children: ReactNode }) {
   const [entreprises, setEntreprises] = useState<Entreprise[]>([]);
   const [exercices, setExercices] = useState<Exercice[]>([]);
   const [loading, setLoading] = useState(true);
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
 
-  // Charger les entreprises au montage (sans attendre Firebase)
+  // Écouter l'état d'authentification Firebase
   useEffect(() => {
+    const unsubscribe = auth.onAuthStateChanged((user) => {
+      setIsAuthenticated(!!user);
+      if (!user) {
+        setLoading(false);
+      }
+    });
+
+    return () => unsubscribe();
+  }, []);
+
+  // Charger les entreprises uniquement si l'utilisateur est authentifié
+  useEffect(() => {
+    if (!isAuthenticated) {
+      return;
+    }
+
     async function loadEntreprises() {
       console.log('[EntrepriseContext] Chargement des entreprises...');
       try {
@@ -47,7 +65,7 @@ export function EntrepriseProvider({ children }: { children: ReactNode }) {
       }
     }
     loadEntreprises();
-  }, []);
+  }, [isAuthenticated]);
 
   // Charger les exercices quand l'entreprise change
   useEffect(() => {
