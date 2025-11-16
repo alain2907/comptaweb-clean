@@ -11,17 +11,18 @@ const CLOUD_API_URL = process.env.NEXT_PUBLIC_CLOUD_API_URL || 'https://actual-m
 // En production, TOUJOURS utiliser le mode proxy sauf si explicitement défini
 const API_MODE = process.env.NEXT_PUBLIC_API_MODE || (isDev ? 'local' : 'proxy');
 
-// Debug: décommenter pour diagnostiquer les problèmes de configuration
-// if (typeof window !== 'undefined') {
-//   console.log('[DualApiClient] Configuration:', {
-//     NODE_ENV: process.env.NODE_ENV,
-//     isDev,
-//     API_MODE,
-//     NEXT_PUBLIC_API_MODE: process.env.NEXT_PUBLIC_API_MODE,
-//     LOCAL_API_URL,
-//     CLOUD_API_URL
-//   });
-// }
+// Debug: activer pour diagnostiquer les problèmes de configuration
+if (typeof window !== 'undefined') {
+  console.log('[DualApiClient] Configuration:', {
+    NODE_ENV: process.env.NODE_ENV,
+    isDev,
+    API_MODE,
+    NEXT_PUBLIC_API_MODE: process.env.NEXT_PUBLIC_API_MODE,
+    NEXT_PUBLIC_CLOUD_API_URL: process.env.NEXT_PUBLIC_CLOUD_API_URL,
+    LOCAL_API_URL,
+    CLOUD_API_URL
+  });
+}
 
 /**
  * Ajoute userId aux paramètres de requête si en mode proxy
