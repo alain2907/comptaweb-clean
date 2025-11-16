@@ -6,6 +6,6 @@
   "outputDirectory": ".next",
   "env": {
     "NEXT_PUBLIC_API_MODE": "proxy",
-    "NEXT_PUBLIC_CLOUD_API_URL": "https://comptabilite-france-backend-production.up.railway.app/api"
+    "NEXT_PUBLIC_CLOUD_API_URL": "https://actual-mariya-comptabilite-68bab61c.koyeb.app/api"
   }
 }
