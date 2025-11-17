@@ -111,12 +111,22 @@ export default function JournauxListPage() {
                             )}
                           </td>
                           <td className="px-4 py-3 text-sm text-center">
-                            <button
-                              onClick={() => router.push(`/journaux/edit/${journal.id}`)}
-                              className="px-4 py-1.5 bg-blue-600 text-white rounded hover:bg-blue-700 transition-colors text-sm"
-                            >
-                              ✏️ Éditer
-                            </button>
+                            <div className="flex gap-2 justify-center">
+                              <button
+                                onClick={() => router.push(`/journaux/${journal.code}/ecritures`)}
+                                className="px-3 py-1.5 bg-green-600 text-white rounded hover:bg-green-700 transition-colors text-sm"
+                                title="Voir les écritures"
+                              >
+                                📋 Écritures
+                              </button>
+                              <button
+                                onClick={() => router.push(`/journaux/edit/${journal.id}`)}
+                                className="px-3 py-1.5 bg-blue-600 text-white rounded hover:bg-blue-700 transition-colors text-sm"
+                                title="Éditer le journal"
+                              >
+                                ✏️ Éditer
+                              </button>
+                            </div>
                           </td>
                         </tr>
                       ))
