@@ -35,20 +35,29 @@ export default function PremierMoisPage() {
       setLoading(true);
       const data = await ecrituresApi.getAll(entreprise.id, exercice.id);
 
-      // Calculer le premier mois
-      const debut = new Date(exercice.date_debut);
-      const finPremierMois = new Date(debut.getFullYear(), debut.getMonth() + 1, 0);
+      // ⚙️ On travaille en "YYYY-MM-DD" pour éviter les surprises de fuseau
+      const debutStr = exercice.date_debut.substring(0, 10); // au cas où il y ait une heure
+      const debut = new Date(debutStr + 'T00:00:00');
 
-      console.log('[Premier mois] Date debut:', debut);
-      console.log('[Premier mois] Date fin:', finPremierMois);
+      const finPremierMoisDate = new Date(debut);
+      finPremierMoisDate.setMonth(finPremierMoisDate.getMonth() + 1);
+      finPremierMoisDate.setDate(0); // dernier jour du mois
+      finPremierMoisDate.setHours(23, 59, 59, 999);
+
+      const finStr = finPremierMoisDate.toISOString().substring(0, 10);
+
+      console.log('[Premier mois] Date début (str):', debutStr);
+      console.log('[Premier mois] Date fin (str):', finStr);
       console.log('[Premier mois] Total écritures chargées:', data.length);
 
-      // Filtrer les écritures du premier mois
       const ecrituresPremierMois = data.filter((e) => {
-        const dateEcriture = new Date(e.date_ecriture);
-        const match = dateEcriture >= debut && dateEcriture <= finPremierMois;
+        // On ne garde que la partie date
+        const dateStr = String(e.date_ecriture).substring(0, 10);
+
+        const match = dateStr >= debutStr && dateStr <= finStr;
+
         if (match) {
-          console.log('[Premier mois] Match:', e.date_ecriture, dateEcriture);
+          console.log('[Premier mois] Match:', e.date_ecriture, dateStr);
         }
         return match;
       });
