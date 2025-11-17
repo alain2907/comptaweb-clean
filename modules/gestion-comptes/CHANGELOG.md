@@ -7,6 +7,38 @@ et ce projet adhère au [Semantic Versioning](https://semver.org/lang/fr/).
 
 ---
 
+## [1.1.0] - 2025-11-17
+
+### Corrigé
+
+#### Redirections
+- **BREAKING**: Toutes les redirections pointent maintenant vers `/plan-comptable` au lieu de `/edition-comptes`
+  - Page `/comptes`: Après création → `/plan-comptable`
+  - Page `/comptes`: Bouton Annuler → `/plan-comptable`
+  - Page `/comptes/edit/[id]`: Après modification → `/plan-comptable`
+  - Page `/comptes/edit/[id]`: Après suppression → `/plan-comptable`
+  - Page `/comptes/edit/[id]`: Bouton Annuler → `/plan-comptable`
+  - Page `/comptes/edit/[id]`: Si compte non trouvé → `/plan-comptable`
+
+#### Raison du changement
+- `/edition-comptes` affiche le grand livre (liste de mouvements comptables), pas le plan comptable
+- Après CRUD sur un compte, l'utilisateur doit revenir à la liste des comptes (`/plan-comptable`)
+- Améliore l'UX et le flow de navigation
+
+#### Fichiers modifiés
+- `frontend/pages/comptes.tsx` (2 redirections)
+- `frontend/pages/comptes/edit/[id].tsx` (5 redirections)
+
+### Ajouté
+
+#### Protection
+- Fichier `.module-gestion-comptes.lock` dans `comptabilite-france/frontend/`
+- Documentation des fichiers protégés du module
+- Règles de modification (autorisé/interdit)
+- Tests requis avant modification
+
+---
+
 ## [1.0.0] - 2025-01-17
 
 ### Ajouté
