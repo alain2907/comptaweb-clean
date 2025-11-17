@@ -198,6 +198,23 @@ export class ProxyController {
     });
   }
 
+  @Post('exercices')
+  async createExercice(@Query('userId') userId: string, @Body() dto: any) {
+    return this.sendCommand(userId, 'exercices:create', dto);
+  }
+
+  @Patch('exercices/:id')
+  async updateExercice(
+    @Query('userId') userId: string,
+    @Param('id') id: string,
+    @Body() dto: any,
+  ) {
+    return this.sendCommand(userId, 'exercices:update', {
+      id: +id,
+      data: dto,
+    });
+  }
+
   // ==========================================
   // ÉCRITURES
   // ==========================================
@@ -251,6 +268,11 @@ export class ProxyController {
       term,
       exerciceId: exerciceId ? +exerciceId : undefined,
     });
+  }
+
+  @Post('comptes')
+  async createCompte(@Query('userId') userId: string, @Body() dto: any) {
+    return this.sendCommand(userId, 'comptes:create', dto);
   }
 
   @Patch('comptes/:id')

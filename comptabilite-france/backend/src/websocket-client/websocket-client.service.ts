@@ -158,6 +158,10 @@ export class WebSocketClientService implements OnModuleInit, OnModuleDestroy {
       // Exercices
       case 'exercices:list':
         return this.executeExercicesList(params);
+      case 'exercices:create':
+        return this.executeExercicesCreate(params);
+      case 'exercices:update':
+        return this.executeExercicesUpdate(params);
 
       // Journaux
       case 'journaux:list':
@@ -182,6 +186,8 @@ export class WebSocketClientService implements OnModuleInit, OnModuleDestroy {
         return this.executeComptesList(params);
       case 'comptes:search':
         return this.executeComptesSearch(params);
+      case 'comptes:create':
+        return this.executeComptesCreate(params);
       case 'comptes:update':
         return this.executeComptesUpdate(params);
 
@@ -250,6 +256,14 @@ export class WebSocketClientService implements OnModuleInit, OnModuleDestroy {
       return await this.exercicesService.findByEntreprise(params.entrepriseId);
     }
     return await this.exercicesService.findAll();
+  }
+
+  private async executeExercicesCreate(params: any) {
+    return await this.exercicesService.create(params);
+  }
+
+  private async executeExercicesUpdate(params: { id: number; data: any }) {
+    return await this.exercicesService.update(params.id, params.data);
   }
 
   private async executeJournauxList(params: { entrepriseId: number }) {
@@ -336,6 +350,10 @@ export class WebSocketClientService implements OnModuleInit, OnModuleDestroy {
     }
 
     return await this.comptesService.search(params.entrepriseId, params.term);
+  }
+
+  private async executeComptesCreate(params: any) {
+    return await this.comptesService.findOrCreate(params);
   }
 
   private async executeComptesUpdate(params: { id: number; data: any }) {
