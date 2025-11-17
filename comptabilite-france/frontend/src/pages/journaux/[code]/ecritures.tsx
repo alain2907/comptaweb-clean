@@ -175,56 +175,77 @@ export default function JournalEcrituresPage() {
                     <table className="min-w-full bg-white">
                       <thead className="bg-gray-50">
                         <tr>
-                          <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Date</th>
-                          <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Pièce</th>
-                          <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Libellé</th>
-                          <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Compte</th>
-                          <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">Débit</th>
-                          <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">Crédit</th>
+                          <th className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase">N°</th>
+                          <th className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase">Date</th>
+                          <th className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase">Pièce</th>
+                          <th className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase">Libellé</th>
+                          <th className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase">Compte</th>
+                          <th className="px-3 py-3 text-right text-xs font-medium text-gray-500 uppercase">Débit</th>
+                          <th className="px-3 py-3 text-right text-xs font-medium text-gray-500 uppercase">Crédit</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-gray-200">
-                        {groupe.ecritures.map((ecriture) => (
-                          ecriture.lignes.map((ligne, idx) => (
-                            <tr key={`${ecriture.id}-${idx}`} className="hover:bg-blue-50">
+                        {groupe.ecritures.map((ecriture) => {
+                          // Calculer l'équilibre de l'écriture
+                          const totalDebit = ecriture.lignes.reduce((sum, l) => sum + (Number(l.debit) || 0), 0);
+                          const totalCredit = ecriture.lignes.reduce((sum, l) => sum + (Number(l.credit) || 0), 0);
+                          const isEquilibre = Math.abs(totalDebit - totalCredit) < 0.01;
+
+                          return ecriture.lignes.map((ligne, idx) => (
+                            <tr key={`${ecriture.id}-${idx}`} className={`hover:bg-blue-50 ${!isEquilibre ? 'bg-red-50' : ''}`}>
                               {idx === 0 && (
                                 <>
-                                  <td rowSpan={ecriture.lignes.length} className="px-4 py-3 text-sm text-gray-700">
+                                  <td rowSpan={ecriture.lignes.length} className="px-3 py-3 text-xs font-mono text-gray-500">
+                                    {ecriture.id ? `E${String(ecriture.id).padStart(4, '0')}` : ''}
+                                  </td>
+                                  <td rowSpan={ecriture.lignes.length} className="px-3 py-3 text-sm text-gray-700">
                                     {new Date(ecriture.date_ecriture).toLocaleDateString('fr-FR')}
                                   </td>
-                                  <td rowSpan={ecriture.lignes.length} className="px-4 py-3 text-sm font-mono text-gray-700">
+                                  <td rowSpan={ecriture.lignes.length} className="px-3 py-3 text-sm font-mono text-gray-700">
                                     {ecriture.numero_piece}
                                   </td>
-                                  <td rowSpan={ecriture.lignes.length} className="px-4 py-3 text-sm text-gray-700">
+                                  <td rowSpan={ecriture.lignes.length} className="px-3 py-3 text-sm text-gray-700">
                                     {ecriture.libelle}
+                                    {!isEquilibre && (
+                                      <span className="ml-2 text-xs text-red-600 font-semibold">
+                                        ⚠️ Non équilibré
+                                      </span>
+                                    )}
                                   </td>
                                 </>
                               )}
-                              <td className="px-4 py-3 text-sm font-mono text-blue-600 font-semibold">
+                              <td className="px-3 py-3 text-sm font-mono text-blue-600 font-semibold">
                                 {ligne.numero_compte} - {ligne.libelle_compte}
                               </td>
-                              <td className="px-4 py-3 text-sm text-right font-mono text-gray-900">
+                              <td className="px-3 py-3 text-sm text-right font-mono text-gray-900">
                                 {Number(ligne.debit) > 0 ? Number(ligne.debit).toFixed(2) : ''}
                               </td>
-                              <td className="px-4 py-3 text-sm text-right font-mono text-gray-900">
+                              <td className="px-3 py-3 text-sm text-right font-mono text-gray-900">
                                 {Number(ligne.credit) > 0 ? Number(ligne.credit).toFixed(2) : ''}
                               </td>
                             </tr>
-                          ))
-                        ))}
+                          ));
+                        })}
                       </tbody>
                       <tfoot className="bg-gray-50 font-semibold">
                         <tr>
-                          <td colSpan={4} className="px-4 py-3 text-right text-sm text-gray-700">
+                          <td colSpan={5} className="px-3 py-3 text-right text-sm text-gray-700">
                             Total du mois :
                           </td>
-                          <td className="px-4 py-3 text-right text-sm text-blue-600 font-mono">
+                          <td className="px-3 py-3 text-right text-sm text-blue-600 font-mono">
                             {groupe.totalDebit.toFixed(2)} €
                           </td>
-                          <td className="px-4 py-3 text-right text-sm text-blue-600 font-mono">
+                          <td className="px-3 py-3 text-right text-sm text-blue-600 font-mono">
                             {groupe.totalCredit.toFixed(2)} €
                           </td>
                         </tr>
+                        {Math.abs(groupe.totalDebit - groupe.totalCredit) >= 0.01 && (
+                          <tr className="bg-red-100">
+                            <td colSpan={7} className="px-3 py-2 text-center text-sm text-red-700 font-semibold">
+                              ⚠️ ATTENTION : Le mois n'est pas équilibré (différence : {Math.abs(groupe.totalDebit - groupe.totalCredit).toFixed(2)} €)
+                            </td>
+                          </tr>
+                        )}
                       </tfoot>
                     </table>
                   </div>
@@ -233,10 +254,10 @@ export default function JournalEcrituresPage() {
 
               {/* Total général */}
               <div className="bg-blue-50 border-2 border-blue-200 rounded-lg p-6">
-                <h3 className="text-lg font-bold text-blue-900 mb-2">
-                  📊 Total général
+                <h3 className="text-lg font-bold text-blue-900 mb-4">
+                  📊 Total général - Journal {code}
                 </h3>
-                <div className="grid grid-cols-3 gap-4">
+                <div className="grid grid-cols-4 gap-4">
                   <div>
                     <p className="text-sm text-gray-600">Nombre d'écritures</p>
                     <p className="text-2xl font-bold text-blue-600">
@@ -255,7 +276,29 @@ export default function JournalEcrituresPage() {
                       {ecrituresParMois.reduce((sum, g) => sum + g.totalCredit, 0).toFixed(2)} €
                     </p>
                   </div>
+                  <div>
+                    <p className="text-sm text-gray-600">Équilibre</p>
+                    {(() => {
+                      const totalD = ecrituresParMois.reduce((sum, g) => sum + g.totalDebit, 0);
+                      const totalC = ecrituresParMois.reduce((sum, g) => sum + g.totalCredit, 0);
+                      const diff = Math.abs(totalD - totalC);
+                      return diff < 0.01 ? (
+                        <p className="text-2xl font-bold text-green-600">✅ OK</p>
+                      ) : (
+                        <p className="text-2xl font-bold text-red-600">❌ {diff.toFixed(2)} €</p>
+                      );
+                    })()}
+                  </div>
                 </div>
+                {(() => {
+                  const totalD = ecrituresParMois.reduce((sum, g) => sum + g.totalDebit, 0);
+                  const totalC = ecrituresParMois.reduce((sum, g) => sum + g.totalCredit, 0);
+                  return Math.abs(totalD - totalC) >= 0.01 && (
+                    <div className="mt-4 p-3 bg-red-100 border border-red-300 rounded text-red-800 text-sm">
+                      <strong>⚠️ ALERTE :</strong> Le journal n'est pas équilibré. Vérifiez les écritures marquées en rouge.
+                    </div>
+                  );
+                })()}
               </div>
             </div>
           )}
