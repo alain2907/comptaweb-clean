@@ -21,13 +21,25 @@ export interface Ecriture {
 }
 
 export const ecrituresApi = {
-  async getAll(entrepriseId: number, exerciceId?: number, journalId?: number): Promise<Ecriture[]> {
+  async getAll(
+    entrepriseId: number,
+    exerciceId?: number,
+    journalId?: number,
+    dateDebut?: string,
+    dateFin?: string,
+  ): Promise<Ecriture[]> {
     const params = new URLSearchParams({ entreprise_id: entrepriseId.toString() });
     if (exerciceId) {
       params.append('exercice_id', exerciceId.toString());
     }
     if (journalId) {
       params.append('journal_id', journalId.toString());
+    }
+    if (dateDebut) {
+      params.append('dateDebut', dateDebut);
+    }
+    if (dateFin) {
+      params.append('dateFin', dateFin);
     }
     return localApiGet<Ecriture[]>(`/ecritures?${params}`);
   },

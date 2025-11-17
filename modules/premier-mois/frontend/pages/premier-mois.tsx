@@ -33,10 +33,9 @@ export default function PremierMoisPage() {
 
     try {
       setLoading(true);
-      const data = await ecrituresApi.getAll(entreprise.id, exercice.id);
 
-      // ⚙️ On travaille en "YYYY-MM-DD" pour éviter les surprises de fuseau
-      const debutStr = exercice.date_debut.substring(0, 10); // au cas où il y ait une heure
+      // ⚙️ Calculer le premier mois en "YYYY-MM-DD"
+      const debutStr = exercice.date_debut.substring(0, 10);
       const debut = new Date(debutStr + 'T00:00:00');
 
       const finPremierMoisDate = new Date(debut);
@@ -46,25 +45,20 @@ export default function PremierMoisPage() {
 
       const finStr = finPremierMoisDate.toISOString().substring(0, 10);
 
-      console.log('[Premier mois] Date début (str):', debutStr);
-      console.log('[Premier mois] Date fin (str):', finStr);
-      console.log('[Premier mois] Total écritures chargées:', data.length);
+      console.log('[Premier mois] Filtrage SQL avec dateDebut:', debutStr, 'dateFin:', finStr);
 
-      const ecrituresPremierMois = data.filter((e) => {
-        // On ne garde que la partie date
-        const dateStr = String(e.date_ecriture).substring(0, 10);
+      // 🔥 Filtrer directement en SQL au lieu de charger toutes les écritures
+      const data = await ecrituresApi.getAll(
+        entreprise.id,
+        exercice.id,
+        undefined, // journalId
+        debutStr,  // dateDebut
+        finStr,    // dateFin
+      );
 
-        const match = dateStr >= debutStr && dateStr <= finStr;
+      console.log('[Premier mois] Écritures du premier mois:', data.length);
 
-        if (match) {
-          console.log('[Premier mois] Match:', e.date_ecriture, dateStr);
-        }
-        return match;
-      });
-
-      console.log('[Premier mois] Écritures filtrées:', ecrituresPremierMois.length);
-
-      setEcritures(ecrituresPremierMois);
+      setEcritures(data);
     } catch (err) {
       console.error('Erreur lors du chargement des écritures:', err);
       alert('Erreur lors du chargement des écritures du premier mois');

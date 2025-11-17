@@ -68,7 +68,13 @@ export class EcrituresService {
     return await this.ecritureRepository.save(ecriture);
   }
 
-  async findAll(entrepriseId: number, exerciceId?: number, journalId?: number): Promise<Ecriture[]> {
+  async findAll(
+    entrepriseId: number,
+    exerciceId?: number,
+    journalId?: number,
+    dateDebut?: string,
+    dateFin?: string,
+  ): Promise<Ecriture[]> {
     const query = this.ecritureRepository
       .createQueryBuilder('ecriture')
       .leftJoinAndSelect('ecriture.lignes', 'lignes')
@@ -82,6 +88,14 @@ export class EcrituresService {
 
     if (journalId) {
       query.andWhere('ecriture.journal_id = :journalId', { journalId });
+    }
+
+    if (dateDebut) {
+      query.andWhere('ecriture.date_ecriture >= :dateDebut', { dateDebut });
+    }
+
+    if (dateFin) {
+      query.andWhere('ecriture.date_ecriture <= :dateFin', { dateFin });
     }
 
     return await query

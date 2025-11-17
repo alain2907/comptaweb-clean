@@ -291,6 +291,8 @@ export class WebSocketClientService implements OnModuleInit, OnModuleDestroy {
     entrepriseId?: number;
     exerciceId?: number;
     journalId?: number;
+    dateDebut?: string;
+    dateFin?: string;
     limit?: number;
   }) {
     // Récupérer la première entreprise par défaut si non fournie
@@ -305,12 +307,12 @@ export class WebSocketClientService implements OnModuleInit, OnModuleDestroy {
     const ecritures = await this.ecrituresService.findAll(
       params.entrepriseId,
       params.exerciceId,
+      params.journalId,
+      params.dateDebut,
+      params.dateFin,
     );
 
     let filtered = ecritures;
-    if (params.journalId) {
-      filtered = filtered.filter((e: any) => e.journalId === params.journalId);
-    }
     if (params.limit) {
       filtered = filtered.slice(0, params.limit);
     }
