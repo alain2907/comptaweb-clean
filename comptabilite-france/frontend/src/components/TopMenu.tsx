@@ -20,7 +20,7 @@ interface TopMenuSection {
 export default function TopMenu() {
   const router = useRouter();
   const [openMenu, setOpenMenu] = useState<string | null>(null);
-  const { entreprise, exercice } = useEntreprise();
+  const { entreprise, exercice, exercices, setExerciceId } = useEntreprise();
   const { openWindow } = useWindows();
   const { user, logout } = useAuth();
 
@@ -242,9 +242,20 @@ export default function TopMenu() {
         <div className="ml-auto flex items-center gap-4">
           <div className="text-sm opacity-90">
             <span className="font-semibold">{entreprise.raison_sociale}</span>
-            {exercice && (
-              <span className="ml-3">
-                Exercice {new Date(exercice.date_debut).getFullYear()}
+            {exercice && exercices.length > 0 && (
+              <span className="ml-3 inline-flex items-center gap-2">
+                Exercice
+                <select
+                  value={exercice.id}
+                  onChange={(e) => setExerciceId(parseInt(e.target.value))}
+                  className="bg-blue-500 text-white px-2 py-1 rounded border border-blue-400 hover:bg-blue-400 cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-300"
+                >
+                  {exercices.map((ex) => (
+                    <option key={ex.id} value={ex.id}>
+                      {new Date(ex.date_debut).getFullYear()}
+                    </option>
+                  ))}
+                </select>
               </span>
             )}
           </div>
