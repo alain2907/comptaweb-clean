@@ -2,10 +2,12 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/router';
 import { entreprisesApi, type Entreprise } from '../../../api/entreprises';
 import EntrepriseForm from '../../../components/entreprises/EntrepriseForm';
+import { useEntreprise } from '../../../contexts/EntrepriseContext';
 
 export default function EditEntreprisePage() {
   const router = useRouter();
   const { id } = router.query;
+  const { reloadEntreprises } = useEntreprise();
   const [entreprise, setEntreprise] = useState<Entreprise | null>(null);
   const [loading, setLoading] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -39,6 +41,7 @@ export default function EditEntreprisePage() {
 
       const updated = await entreprisesApi.update(entreprise.id, dataToUpdate);
       alert('Entreprise modifiée avec succès !');
+      await reloadEntreprises();
       router.push('/selection-entreprise');
     } catch (err: any) {
       console.error('Erreur modification entreprise:', err);
@@ -64,6 +67,7 @@ export default function EditEntreprisePage() {
     try {
       await entreprisesApi.delete(entreprise.id);
       alert('Entreprise supprimée avec succès');
+      await reloadEntreprises();
       router.push('/selection-entreprise');
     } catch (err) {
       console.error('Erreur suppression entreprise:', err);

@@ -10,6 +10,7 @@ interface EntrepriseContextType {
   exercices: Exercice[];
   setEntrepriseId: (id: number) => void;
   setExerciceId: (id: number) => void;
+  reloadEntreprises: () => Promise<void>;
   loading: boolean;
 }
 
@@ -35,34 +36,40 @@ export function EntrepriseProvider({ children }: { children: ReactNode }) {
     return () => unsubscribe();
   }, []);
 
+  // Fonction de chargement des entreprises
+  const loadEntreprises = async () => {
+    console.log('[EntrepriseContext] Chargement des entreprises...');
+    try {
+      const data = await entreprisesApi.getAll();
+      console.log('[EntrepriseContext] Entreprises chargées', { count: data.length, data });
+      setEntreprises(data);
+
+      // Restaurer l'entreprise depuis le localStorage
+      const savedEntrepriseId = localStorage.getItem('selectedEntrepriseId');
+      console.log('[EntrepriseContext] savedEntrepriseId from localStorage', savedEntrepriseId);
+      if (savedEntrepriseId) {
+        const ent = data.find((e) => e.id === parseInt(savedEntrepriseId));
+        console.log('[EntrepriseContext] Entreprise trouvée', ent);
+        if (ent) {
+          setEntreprise(ent);
+        }
+      }
+    } catch (error) {
+      console.error('[EntrepriseContext] Erreur lors du chargement des entreprises:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Fonction publique pour recharger les entreprises
+  const reloadEntreprises = async () => {
+    await loadEntreprises();
+  };
+
   // Charger les entreprises uniquement si l'utilisateur est authentifié
   useEffect(() => {
     if (!isAuthenticated) {
       return;
-    }
-
-    async function loadEntreprises() {
-      console.log('[EntrepriseContext] Chargement des entreprises...');
-      try {
-        const data = await entreprisesApi.getAll();
-        console.log('[EntrepriseContext] Entreprises chargées', { count: data.length, data });
-        setEntreprises(data);
-
-        // Restaurer l'entreprise depuis le localStorage
-        const savedEntrepriseId = localStorage.getItem('selectedEntrepriseId');
-        console.log('[EntrepriseContext] savedEntrepriseId from localStorage', savedEntrepriseId);
-        if (savedEntrepriseId) {
-          const ent = data.find((e) => e.id === parseInt(savedEntrepriseId));
-          console.log('[EntrepriseContext] Entreprise trouvée', ent);
-          if (ent) {
-            setEntreprise(ent);
-          }
-        }
-      } catch (error) {
-        console.error('[EntrepriseContext] Erreur lors du chargement des entreprises:', error);
-      } finally {
-        setLoading(false);
-      }
     }
     loadEntreprises();
   }, [isAuthenticated]);
@@ -147,6 +154,7 @@ export function EntrepriseProvider({ children }: { children: ReactNode }) {
         exercices,
         setEntrepriseId,
         setExerciceId,
+        reloadEntreprises,
         loading,
       }}
     >

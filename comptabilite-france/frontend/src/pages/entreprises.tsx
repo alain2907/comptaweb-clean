@@ -2,9 +2,11 @@ import { useState } from 'react';
 import { useRouter } from 'next/router';
 import { entreprisesApi, type Entreprise } from '../api/entreprises';
 import EntrepriseForm from '../components/entreprises/EntrepriseForm';
+import { useEntreprise } from '../contexts/EntrepriseContext';
 
 export default function CreateEntreprisePage() {
   const router = useRouter();
+  const { reloadEntreprises } = useEntreprise();
   const [isLoading, setIsLoading] = useState(false);
 
   const handleSubmit = async (data: Partial<Entreprise>) => {
@@ -12,6 +14,7 @@ export default function CreateEntreprisePage() {
     try {
       const newEntreprise = await entreprisesApi.create(data as Entreprise);
       alert('Entreprise créée avec succès !');
+      await reloadEntreprises();
       router.push('/selection-entreprise');
     } catch (err: any) {
       console.error('Erreur création entreprise:', err);
