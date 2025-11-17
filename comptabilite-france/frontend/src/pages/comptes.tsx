@@ -25,7 +25,7 @@ export default function ComptesPage() {
 
       const newCompte = await comptesApi.create(compteData as Omit<Compte, 'id'>);
       alert('Compte créé avec succès !');
-      router.push('/edition-comptes');
+      router.push('/plan-comptable');
     } catch (err: any) {
       console.error('Erreur lors de la création du compte:', err);
       const errorMsg = err.response?.data?.message || 'Erreur lors de la création du compte';
@@ -36,7 +36,7 @@ export default function ComptesPage() {
   };
 
   const handleCancel = () => {
-    router.push('/edition-comptes');
+    router.push('/plan-comptable');
   };
 
   if (!entrepriseSelectionnee) {

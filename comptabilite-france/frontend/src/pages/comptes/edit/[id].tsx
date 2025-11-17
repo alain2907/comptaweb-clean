@@ -29,7 +29,7 @@ export default function EditComptePage() {
 
       if (!found) {
         alert('Compte non trouvé');
-        router.push('/edition-comptes');
+        router.push('/plan-comptable');
         return;
       }
 
@@ -37,7 +37,7 @@ export default function EditComptePage() {
     } catch (err) {
       console.error('Erreur lors du chargement du compte:', err);
       alert('Erreur lors du chargement du compte');
-      router.push('/edition-comptes');
+      router.push('/plan-comptable');
     } finally {
       setIsLoadingPage(false);
     }
@@ -50,7 +50,7 @@ export default function EditComptePage() {
     try {
       await comptesApi.update(compte.id, data);
       alert('Compte mis à jour avec succès !');
-      router.push('/edition-comptes');
+      router.push('/plan-comptable');
     } catch (err: any) {
       console.error('Erreur lors de la mise à jour du compte:', err);
       const errorMsg = err.response?.data?.message || 'Erreur lors de la mise à jour du compte';
@@ -71,7 +71,7 @@ export default function EditComptePage() {
     try {
       await comptesApi.delete(compte.id);
       alert('Compte supprimé avec succès');
-      router.push('/edition-comptes');
+      router.push('/plan-comptable');
     } catch (err: any) {
       console.error('Erreur lors de la suppression du compte:', err);
       const errorMsg = err.response?.data?.message || 'Erreur lors de la suppression du compte';
@@ -82,7 +82,7 @@ export default function EditComptePage() {
   };
 
   const handleCancel = () => {
-    router.push('/edition-comptes');
+    router.push('/plan-comptable');
   };
 
   if (!entrepriseSelectionnee) {
