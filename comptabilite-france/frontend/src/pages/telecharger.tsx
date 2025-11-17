@@ -118,7 +118,7 @@ export default function TelechargerPage() {
               </li>
               <li className="flex items-start gap-2">
                 <span className="text-green-600 font-bold">✓</span>
-                <span><strong>Synchronisation cloud</strong> via Railway (logique métier uniquement)</span>
+                <span><strong>Synchronisation cloud</strong> via Koyeb (logique métier uniquement)</span>
               </li>
               <li className="flex items-start gap-2">
                 <span className="text-green-600 font-bold">✓</span>

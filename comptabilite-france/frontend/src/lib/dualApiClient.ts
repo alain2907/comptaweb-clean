@@ -37,7 +37,7 @@ function addUserIdToUrl(url: string, userId: string): string {
 /**
  * Client API dual pour gérer les deux backends :
  * - Backend local (SQLite) : données comptables
- * - Backend cloud (Railway) : authentification/licences
+ * - Backend cloud (Koyeb) : authentification/licences
  */
 
 /**

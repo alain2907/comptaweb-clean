@@ -16,7 +16,7 @@ import { GatewayService } from '../gateway/gateway.service';
  * ProxyController - Relaye les requêtes HTTP vers le backend local via WebSocket
  *
  * Architecture:
- * Frontend → Railway (ce controller) → WebSocket → Backend Local → SQLite
+ * Frontend → Koyeb (ce controller) → WebSocket → Backend Local → SQLite
  *
  * Pattern:
  * 1. Frontend appelle GET /proxy/entreprises

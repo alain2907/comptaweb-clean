@@ -55,7 +55,7 @@ export class ClientGateway implements OnGatewayConnection, OnGatewayDisconnect {
     this.gatewayService.registerClient(userId, machineKey, client.id);
     this.logger.log(`Backend local enregistré: userId=${userId}, machine=${machineKey}`);
 
-    client.emit('connected', { message: 'Connecté au serveur Railway' });
+    client.emit('connected', { message: 'Connecté au serveur Koyeb' });
   }
 
   /**

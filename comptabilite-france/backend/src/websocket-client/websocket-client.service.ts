@@ -10,9 +10,9 @@ import { JournauxService } from '../journaux/journaux.service';
 import { TauxTVAService } from '../taux-tva/taux-tva.service';
 
 /**
- * Client WebSocket pour se connecter au serveur Railway
+ * Client WebSocket pour se connecter au serveur Koyeb
  *
- * Ce service permet au backend local de recevoir des commandes depuis Railway
+ * Ce service permet au backend local de recevoir des commandes depuis Koyeb
  * et d'exécuter des opérations sur la base SQLite locale
  */
 @Injectable()
@@ -43,7 +43,7 @@ export class WebSocketClientService implements OnModuleInit, OnModuleDestroy {
   }
 
   /**
-   * Se connecter au serveur Railway WebSocket
+   * Se connecter au serveur Koyeb WebSocket
    */
   connect() {
     const cloudApiUrl = this.configService.get<string>('CLOUD_API_URL', 'http://localhost:3002');
@@ -79,7 +79,7 @@ export class WebSocketClientService implements OnModuleInit, OnModuleDestroy {
     if (!this.socket) return;
 
     this.socket.on('connect', () => {
-      this.logger.log('✅ Connecté au serveur Railway');
+      this.logger.log('✅ Connecté au serveur Koyeb');
       this.reconnectAttempts = 0;
     });
 
@@ -353,7 +353,11 @@ export class WebSocketClientService implements OnModuleInit, OnModuleDestroy {
   }
 
   private async executeComptesCreate(params: any) {
-    return await this.comptesService.findOrCreate(params);
+    return await this.comptesService.findOrCreate(
+      params.entreprise_id,
+      params.numero_compte,
+      params.libelle
+    );
   }
 
   private async executeComptesUpdate(params: { id: number; data: any }) {

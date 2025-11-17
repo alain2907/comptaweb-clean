@@ -47,7 +47,7 @@ export default function ConfigurerBackendPage() {
 
 ###############################################################################
 # Script de configuration automatique - Comptabilité France
-# Ce script configure votre backend local pour se connecter à Railway
+# Ce script configure votre backend local pour se connecter à Koyeb
 ###############################################################################
 
 set -e  # Arrêter en cas d'erreur
@@ -57,7 +57,7 @@ echo "================================================"
 echo ""
 
 PLIST_FILE="$HOME/Library/LaunchAgents/com.comptabilite.france.backend.plist"
-CLOUD_API_URL="https://marvelous-joy-production.up.railway.app/api"
+CLOUD_API_URL="https://actual-mariya-comptabilite-68bab61c.koyeb.app/api"
 USER_ID="${user?.uid || ''}"
 MACHINE_KEY="${machineKey}"
 
@@ -113,8 +113,8 @@ echo "Vérification de la connexion..."
 sleep 3
 
 # Vérifier les logs
-if tail -n 20 "$HOME/Library/Logs/ComptabiliteFrance/backend.log" | grep -q "Connecté au serveur Railway"; then
-    echo "✅ Backend connecté à Railway avec succès !"
+if tail -n 20 "$HOME/Library/Logs/ComptabiliteFrance/backend.log" | grep -q "Connecté au serveur Koyeb"; then
+    echo "✅ Backend connecté à Koyeb avec succès !"
 else
     echo "⚠️  Vérifiez les logs pour plus de détails:"
     echo "tail -f ~/Library/Logs/ComptabiliteFrance/backend.log"
@@ -158,7 +158,7 @@ echo ""
         <div className="bg-white rounded-xl shadow-2xl p-8">
           <h1 className="text-3xl font-bold text-gray-800 mb-2">⚙️ Configurer le Backend Local</h1>
           <p className="text-gray-600 mb-8">
-            Configuration de la connexion WebSocket entre votre backend local et Railway
+            Configuration de la connexion WebSocket entre votre backend local et Koyeb
           </p>
 
           {/* Étape 1 : Vérifier l'installation */}
@@ -272,7 +272,7 @@ echo ""
             <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
               <p className="text-sm text-gray-700">
                 <span className="font-semibold">💡 Que fait ce script ?</span><br/>
-                Il arrête le backend, ajoute vos identifiants (USER_ID et MACHINE_KEY), puis redémarre le backend pour qu'il se connecte à Railway automatiquement.
+                Il arrête le backend, ajoute vos identifiants (USER_ID et MACHINE_KEY), puis redémarre le backend pour qu'il se connecte à Koyeb automatiquement.
               </p>
             </div>
           </div>
@@ -283,11 +283,11 @@ echo ""
             <div className="space-y-2 text-sm text-gray-700">
               <div className="flex items-start gap-2">
                 <span>1.</span>
-                <span>Votre backend local se connecte à Railway via WebSocket</span>
+                <span>Votre backend local se connecte à Koyeb via WebSocket</span>
               </div>
               <div className="flex items-start gap-2">
                 <span>2.</span>
-                <span>Railway route vos requêtes depuis le frontend vers votre backend local</span>
+                <span>Koyeb route vos requêtes depuis le frontend vers votre backend local</span>
               </div>
               <div className="flex items-start gap-2">
                 <span>3.</span>
@@ -295,7 +295,7 @@ echo ""
               </div>
               <div className="flex items-start gap-2">
                 <span>4.</span>
-                <span>Railway ne voit que les commandes, jamais les données comptables</span>
+                <span>Koyeb ne voit que les commandes, jamais les données comptables</span>
               </div>
             </div>
           </div>
