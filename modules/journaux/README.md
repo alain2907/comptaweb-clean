@@ -389,8 +389,7 @@ interface Journal {
 ### Accès
 - **Liste** : `/journaux`
 - **Création** : `/journaux/nouveau`
-- **Édition** : `/journaux/[id]`
-- **Depuis** : TopMenu → Lien "Journaux"
+- **Depuis** : Paramètres → Journaux
 
 ### Retour
 - **Bouton "Annuler"** : Retour vers `/journaux`

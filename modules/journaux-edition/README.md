@@ -31,7 +31,7 @@ modules/journaux-edition/
 
 ## Accès
 
-**Menu** : Non listé (accès direct uniquement)
+**Menu** : États → Journaux édition
 
 **URL** : `/journaux-edition/[id]`
 
