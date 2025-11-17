@@ -1,6 +1,3 @@
-[submodule "modules/gestion-entreprises-backend"]
-	path = modules/gestion-entreprises-backend
-	url = https://github.com/alain2907/lc-gestion-entreprises-backend.git
 [submodule "modules/gestion-entreprises-frontend"]
 	path = modules/gestion-entreprises-frontend
 	url = https://github.com/alain2907/lc-gestion-entreprises-frontend.git
