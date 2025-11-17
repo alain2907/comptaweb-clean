@@ -190,33 +190,25 @@ export default function JournalEcrituresPage() {
 
                           return ecriture.lignes.map((ligne, idx) => (
                             <tr key={`${ecriture.id}-${idx}`} className={`hover:bg-blue-50 ${!isEquilibre ? 'bg-red-50' : ''}`}>
-                              {idx === 0 && (
-                                <>
-                                  <td rowSpan={ecriture.lignes.length} className="px-3 py-3 text-xs font-mono text-gray-500">
-                                    {ecriture.id ? `E${String(ecriture.id).padStart(4, '0')}` : ''}
-                                  </td>
-                                  <td rowSpan={ecriture.lignes.length} className="px-3 py-3 text-sm text-gray-700">
-                                    {new Date(ecriture.date_ecriture).toLocaleDateString('fr-FR')}
-                                  </td>
-                                  <td rowSpan={ecriture.lignes.length} className="px-3 py-3 text-sm font-mono text-gray-700">
-                                    {ecriture.numero_piece}
-                                  </td>
-                                </>
-                              )}
+                              <td className="px-3 py-3 text-xs font-mono text-gray-500">
+                                {ecriture.id ? `E${String(ecriture.id).padStart(4, '0')}` : ''}
+                              </td>
+                              <td className="px-3 py-3 text-sm text-gray-700">
+                                {new Date(ecriture.date_ecriture).toLocaleDateString('fr-FR')}
+                              </td>
+                              <td className="px-3 py-3 text-sm font-mono text-gray-700">
+                                {ecriture.numero_piece}
+                              </td>
                               <td className="px-3 py-3 text-sm font-mono text-blue-600 font-semibold">
                                 {ligne.numero_compte}
                               </td>
                               <td className="px-3 py-3 text-sm text-gray-700">
-                                {idx === 0 ? (
-                                  <>
-                                    {ecriture.libelle}
-                                    {!isEquilibre && (
-                                      <span className="ml-2 text-xs text-red-600 font-semibold">
-                                        ⚠️ Non équilibré
-                                      </span>
-                                    )}
-                                  </>
-                                ) : ''}
+                                {ecriture.libelle}
+                                {!isEquilibre && idx === 0 && (
+                                  <span className="ml-2 text-xs text-red-600 font-semibold">
+                                    ⚠️ Non équilibré
+                                  </span>
+                                )}
                               </td>
                               <td className="px-3 py-3 text-sm text-right font-mono text-gray-900">
                                 {Number(ligne.debit) > 0 ? Number(ligne.debit).toFixed(2) : ''}
