@@ -73,7 +73,7 @@ export default function DashboardFirebase() {
       const cloudApiUrl = process.env.NEXT_PUBLIC_CLOUD_API_URL || 'https://actual-mariya-comptabilite-68bab61c.koyeb.app/api';
       const statusResponse = await fetch(`${cloudApiUrl}/proxy/backend/status?userId=${firebaseUid}`, {
         method: 'GET',
-        signal: AbortSignal.timeout(5000), // Timeout 5 secondes
+        signal: AbortSignal.timeout(35000), // Timeout 35 secondes (backend timeout = 30s)
       });
 
       if (!statusResponse.ok) {
