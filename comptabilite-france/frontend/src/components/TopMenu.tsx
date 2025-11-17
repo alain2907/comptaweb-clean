@@ -150,7 +150,7 @@ export default function TopMenu() {
         { label: 'Comparatif de balances', action: () => alert('Comparatif de balances à venir') },
         { label: 'Comparatif de résultats', action: () => alert('Comparatif de résultats à venir') },
         { label: '—', action: () => {}, separator: true },
-        { label: 'Édition des journaux', action: () => router.push('/journaux-list') },
+        { label: 'Édition des journaux', action: () => router.push('/journaux') },
         { label: 'Journal centralisateur', action: () => alert('Journal centralisateur à venir') },
         { label: 'Grand livre', action: () => openWindow(`Grand Livre #${Date.now()}`, <GrandLivreWindow key={Date.now()} />, 1100, 700) },
         { label: '—', action: () => {}, separator: true },
