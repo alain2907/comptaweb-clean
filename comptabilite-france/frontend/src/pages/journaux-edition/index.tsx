@@ -1,8 +1,8 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/router';
-import TopMenu from '../components/TopMenu';
-import { useEntreprise } from '../contexts/EntrepriseContext';
-import { journauxApi, type Journal } from '../api/journaux';
+import TopMenu from '../../components/TopMenu';
+import { useEntreprise } from '../../contexts/EntrepriseContext';
+import { journauxApi, type Journal } from '../../api/journaux';
 
 export default function JournauxEditionPage() {
   const router = useRouter();

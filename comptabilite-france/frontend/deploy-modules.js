@@ -46,13 +46,13 @@ modules.forEach(moduleName => {
 
   console.log(`\n📄 Déploiement module: ${moduleName}`);
 
-  copyDir(modulePagesDir, PAGES_DIR, moduleName);
+  copyDir(modulePagesDir, PAGES_DIR, moduleName, 0);
   deployedCount++;
 });
 
 console.log(`\n✅ ${deployedCount} module(s) déployé(s) avec succès`);
 
-function copyDir(src, dest, moduleName) {
+function copyDir(src, dest, moduleName, depth) {
   const entries = fs.readdirSync(src, { withFileTypes: true });
 
   entries.forEach(entry => {
@@ -63,17 +63,25 @@ function copyDir(src, dest, moduleName) {
       if (!fs.existsSync(destPath)) {
         fs.mkdirSync(destPath, { recursive: true });
       }
-      copyDir(srcPath, destPath, moduleName);
+      copyDir(srcPath, destPath, moduleName, depth + 1);
     } else if (entry.isFile() && (entry.name.endsWith('.tsx') || entry.name.endsWith('.ts'))) {
       let content = fs.readFileSync(srcPath, 'utf8');
-      content = adjustImports(content, moduleName);
+      content = adjustImports(content, moduleName, depth);
       fs.writeFileSync(destPath, content, 'utf8');
       console.log(`  ✓ ${entry.name} → ${path.relative(PAGES_DIR, destPath)}`);
     }
   });
 }
 
-function adjustImports(content, moduleName) {
-  content = content.replace(/from ['"]\.\.\/\.\.\/\.\.\//g, "from '../");
+function adjustImports(content, moduleName, depth) {
+  // depth = 0 : pages/file.tsx → ../
+  // depth = 1 : pages/folder/file.tsx → ../../
+  // depth = 2 : pages/folder/subfolder/file.tsx → ../../../
+  const levels = depth + 1;
+  const newPath = '../'.repeat(levels);
+
+  // Remplacer ../../../ par le bon nombre de niveaux
+  content = content.replace(/from ['"]\.\.\/\.\.\/\.\.\//g, `from '${newPath}`);
+
   return content;
 }
