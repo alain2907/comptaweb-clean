@@ -1,9 +1,9 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/router';
-import CompteForm from '../../../components/comptes/CompteForm';
-import { comptesApi } from '../../../api/comptes';
-import { Compte } from '../../../types/compte';
-import { useEntreprise } from '../../../contexts/EntrepriseContext';
+import CompteForm from '../../../../components/comptes/CompteForm';
+import { comptesApi } from '../../../../api/comptes';
+import { Compte } from '../../../../types/compte';
+import { useEntreprise } from '../../../../contexts/EntrepriseContext';
 
 export default function EditComptePage() {
   const router = useRouter();
