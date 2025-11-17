@@ -15,7 +15,7 @@ interface EcritureParMois {
 
 export default function JournalEcrituresPage() {
   const router = useRouter();
-  const { code } = router.query;
+  const { code, dateDebut, dateFin } = router.query;
   const { entreprise, exercice } = useEntreprise();
   const [journal, setJournal] = useState<Journal | null>(null);
   const [ecrituresParMois, setEcrituresParMois] = useState<EcritureParMois[]>([]);
@@ -29,7 +29,7 @@ export default function JournalEcrituresPage() {
     if (code) {
       loadData();
     }
-  }, [entreprise, exercice, code]);
+  }, [entreprise, exercice, code, dateDebut, dateFin]);
 
   const loadData = async () => {
     if (!entreprise || !exercice || !code) return;
@@ -47,8 +47,14 @@ export default function JournalEcrituresPage() {
       }
       setJournal(foundJournal);
 
-      // Charger les écritures du journal directement (filtré en SQL)
-      const ecrituresJournal = await ecrituresApi.getAll(entreprise.id, exercice.id, foundJournal.id);
+      // Charger les écritures du journal avec filtres de date
+      const ecrituresJournal = await ecrituresApi.getAll(
+        entreprise.id,
+        exercice.id,
+        foundJournal.id,
+        dateDebut as string | undefined,
+        dateFin as string | undefined
+      );
 
       // Grouper par mois
       const grouped = groupByMonth(ecrituresJournal);
