@@ -18,6 +18,11 @@ export interface Ecriture {
   libelle: string;
   lignes: LigneEcriture[];
   date_creation?: string;
+  journal?: {
+    id: number;
+    code: string;
+    libelle: string;
+  };
 }
 
 export const ecrituresApi = {

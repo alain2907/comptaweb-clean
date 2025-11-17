@@ -146,7 +146,7 @@ export default function PremierMoisPage() {
                           {formatDate(ecriture.date_ecriture)}
                         </td>
                         <td className="px-4 py-3 text-sm font-mono text-blue-600 font-semibold">
-                          {ecriture.journal_id}
+                          {ecriture.journal?.code || ecriture.journal_id}
                         </td>
                         <td className="px-4 py-3 text-sm font-mono text-gray-700">
                           {ecriture.numero_piece}
