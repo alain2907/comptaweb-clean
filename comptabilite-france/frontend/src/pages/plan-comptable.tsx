@@ -2,16 +2,15 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/router';
 import TopMenu from '../components/TopMenu';
 import { comptesApi, type Compte } from '../api/comptes';
-import { entreprisesApi, type Entreprise } from '../api/entreprises';
 import { tauxTvaApi, type TauxTVA } from '../api/taux-tva';
+import { useEntreprise } from '../contexts/EntrepriseContext';
 
 export default function PlanComptablePage() {
   const router = useRouter();
+  const { entreprise } = useEntreprise();
   const [comptes, setComptes] = useState<Compte[]>([]);
   const [filteredComptes, setFilteredComptes] = useState<Compte[]>([]);
   const [loading, setLoading] = useState(true);
-  const [entreprise, setEntreprise] = useState<Entreprise | null>(null);
-  const [entrepriseId, setEntrepriseId] = useState<number | null>(null);
   const [searchTerm, setSearchTerm] = useState('');
   const [filterClasse, setFilterClasse] = useState<string>('');
   const [editingId, setEditingId] = useState<number | null>(null);
@@ -22,34 +21,15 @@ export default function PlanComptablePage() {
   const [tauxTvaList, setTauxTvaList] = useState<TauxTVA[]>([]);
 
   useEffect(() => {
-    if (typeof window !== 'undefined') {
-      const savedId = localStorage.getItem('currentEntrepriseId');
-      if (savedId) {
-        setEntrepriseId(Number(savedId));
-      }
+    if (entreprise) {
+      loadComptes(entreprise.id);
+      loadTauxTva(entreprise.id);
     }
-  }, []);
-
-  useEffect(() => {
-    if (entrepriseId) {
-      loadEntreprise(entrepriseId);
-      loadComptes(entrepriseId);
-      loadTauxTva(entrepriseId);
-    }
-  }, [entrepriseId]);
+  }, [entreprise]);
 
   useEffect(() => {
     applyFilters();
   }, [comptes, searchTerm, filterClasse]);
-
-  const loadEntreprise = async (id: number) => {
-    try {
-      const data = await entreprisesApi.getOne(id);
-      setEntreprise(data);
-    } catch (err) {
-      console.error('Erreur chargement entreprise:', err);
-    }
-  };
 
   const loadComptes = async (id: number) => {
     setLoading(true);
@@ -99,6 +79,7 @@ export default function PlanComptablePage() {
   };
 
   const handleSave = async (id: number) => {
+    if (!entreprise) return;
     try {
       const updateData: { libelle?: string; taux_tva?: number | null; compte_charge?: string | null; compte_tva?: string | null } = {
         libelle: editLibelle,
@@ -108,7 +89,7 @@ export default function PlanComptablePage() {
       };
       await comptesApi.update(id, updateData);
       setEditingId(null);
-      loadComptes(entrepriseId!);
+      loadComptes(entreprise.id);
     } catch (err) {
       console.error('Erreur mise à jour compte:', err);
       alert('Erreur lors de la mise à jour du compte');
@@ -138,7 +119,7 @@ export default function PlanComptablePage() {
     return classNames[classe] || '';
   };
 
-  if (!entrepriseId) {
+  if (!entreprise) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-blue-50">
         <TopMenu />
@@ -150,7 +131,7 @@ export default function PlanComptablePage() {
                 ⚠️ Veuillez d'abord sélectionner une entreprise
               </p>
               <button
-                onClick={() => router.push('/liste')}
+                onClick={() => router.push('/selection-entreprise')}
                 className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
               >
                 Choisir une entreprise
@@ -175,7 +156,7 @@ export default function PlanComptablePage() {
       <TopMenu />
       <div className="max-w-7xl mx-auto p-8">
         <button
-          onClick={() => router.push(`/dashboard/${entrepriseId}`)}
+          onClick={() => router.push(`/dashboard/${entreprise.id}`)}
           className="mb-4 text-blue-600 hover:text-blue-800 flex items-center gap-2"
         >
           ← Retour au dashboard
