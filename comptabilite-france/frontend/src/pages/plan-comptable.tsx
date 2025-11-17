@@ -182,13 +182,21 @@ export default function PlanComptablePage() {
         </button>
 
         <div className="bg-white rounded-lg shadow-lg p-8">
-          <div className="mb-6">
-            <h2 className="text-2xl font-bold text-gray-900 mb-2">Plan Comptable</h2>
-            {entreprise && (
-              <p className="text-gray-600">
-                Entreprise : <span className="font-semibold">{entreprise.raison_sociale}</span>
-              </p>
-            )}
+          <div className="mb-6 flex justify-between items-start">
+            <div>
+              <h2 className="text-2xl font-bold text-gray-900 mb-2">Plan Comptable</h2>
+              {entreprise && (
+                <p className="text-gray-600">
+                  Entreprise : <span className="font-semibold">{entreprise.raison_sociale}</span>
+                </p>
+              )}
+            </div>
+            <button
+              onClick={() => router.push('/comptes')}
+              className="px-6 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 flex items-center gap-2"
+            >
+              + Nouveau compte
+            </button>
           </div>
 
           {/* Filtres */}
@@ -343,12 +351,16 @@ export default function PlanComptablePage() {
                           </button>
                         </div>
                       ) : (
-                        <button
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            handleEdit(compte);
-                          }}
-                          className="px-3 py-1 bg-blue-600 text-white rounded hover:bg-blue-700 text-xs"
+                        <div className="flex gap-2" onClick={(e) => e.stopPropagation()}>
+                          <button
+                            onClick={() => router.push(`/comptes/edit/${compte.id}`)}
+                            className="px-3 py-1 bg-blue-600 text-white rounded hover:bg-blue-700 text-xs"
+                          >
+                            Éditer
+                          </button>
+                          <button
+                            onClick={() => handleEdit(compte)}
+                            className="px-3 py-1 bg-gray-600 text-white rounded hover:bg-gray-700 text-xs"
                         >
                           ✎ Modifier
                         </button>
