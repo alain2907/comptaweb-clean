@@ -46,11 +46,8 @@ export default function JournalEcrituresPage() {
       }
       setJournal(foundJournal);
 
-      // Charger toutes les écritures de l'exercice
-      const ecritures = await ecrituresApi.getAll(entreprise.id, exercice.id);
-
-      // Filtrer par journal
-      const ecrituresJournal = ecritures.filter(e => e.journal_id === foundJournal.id);
+      // Charger les écritures du journal directement (filtré en SQL)
+      const ecrituresJournal = await ecrituresApi.getAll(entreprise.id, exercice.id, foundJournal.id);
 
       // Grouper par mois
       const grouped = groupByMonth(ecrituresJournal);

@@ -25,10 +25,12 @@ export class EcrituresController {
   async findAll(
     @Query('entreprise_id', ParseIntPipe) entrepriseId: number,
     @Query('exercice_id') exerciceId?: string,
+    @Query('journal_id') journalId?: string,
   ) {
     return await this.ecrituresService.findAll(
       entrepriseId,
       exerciceId ? parseInt(exerciceId) : undefined,
+      journalId ? parseInt(journalId) : undefined,
     );
   }
 
