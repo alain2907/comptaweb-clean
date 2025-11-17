@@ -1,0 +1,21 @@
+# Dépendances
+node_modules/
+*.log
+
+# Build
+dist/
+build/
+.next/
+
+# Tests
+coverage/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
