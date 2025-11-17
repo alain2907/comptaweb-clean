@@ -8,7 +8,7 @@ import { useEntreprise } from '../../../contexts/EntrepriseContext';
 export default function EditComptePage() {
   const router = useRouter();
   const { id } = router.query;
-  const { entrepriseSelectionnee } = useEntreprise();
+  const { entreprise: entrepriseSelectionnee } = useEntreprise();
   const [compte, setCompte] = useState<Compte | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [isLoadingPage, setIsLoadingPage] = useState(true);

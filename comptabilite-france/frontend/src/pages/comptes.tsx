@@ -7,7 +7,7 @@ import { useEntreprise } from '../contexts/EntrepriseContext';
 
 export default function ComptesPage() {
   const router = useRouter();
-  const { entrepriseSelectionnee } = useEntreprise();
+  const { entreprise: entrepriseSelectionnee } = useEntreprise();
   const [isLoading, setIsLoading] = useState(false);
 
   const handleSubmit = async (data: Partial<Compte>) => {
