@@ -58,7 +58,16 @@ export default function PremierMoisPage() {
 
       console.log('[Premier mois] Écritures du premier mois:', data.length);
 
-      setEcritures(data);
+      // Trier par ordre chronologique (ASC) au lieu de DESC
+      const sorted = data.sort((a: Ecriture, b: Ecriture) => {
+        const dateA = new Date(a.date_ecriture).getTime();
+        const dateB = new Date(b.date_ecriture).getTime();
+        if (dateA !== dateB) return dateA - dateB;
+        // Si même date, trier par ID
+        return (a.id || 0) - (b.id || 0);
+      });
+
+      setEcritures(sorted);
     } catch (err) {
       console.error('Erreur lors du chargement des écritures:', err);
       alert('Erreur lors du chargement des écritures du premier mois');
