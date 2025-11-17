@@ -50,7 +50,7 @@ export default function JournalEcrituresPage() {
       const ecritures = await ecrituresApi.getAll(entreprise.id, exercice.id);
 
       // Filtrer par journal
-      const ecrituresJournal = ecritures.filter(e => e.journal.code === code);
+      const ecrituresJournal = ecritures.filter(e => e.journal_id === foundJournal.id);
 
       // Grouper par mois
       const grouped = groupByMonth(ecrituresJournal);
