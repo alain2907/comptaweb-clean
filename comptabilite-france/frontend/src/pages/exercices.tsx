@@ -5,7 +5,7 @@ import { useEntreprise } from '../contexts/EntrepriseContext';
 
 export default function CreateExercicePage() {
   const router = useRouter();
-  const { entrepriseSelectionnee } = useEntreprise();
+  const { entreprise: entrepriseSelectionnee } = useEntreprise();
   const [isLoading, setIsLoading] = useState(false);
   const [formData, setFormData] = useState({
     annee: new Date().getFullYear(),
