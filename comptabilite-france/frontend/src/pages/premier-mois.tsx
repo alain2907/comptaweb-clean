@@ -39,11 +39,21 @@ export default function PremierMoisPage() {
       const debut = new Date(exercice.date_debut);
       const finPremierMois = new Date(debut.getFullYear(), debut.getMonth() + 1, 0);
 
+      console.log('[Premier mois] Date debut:', debut);
+      console.log('[Premier mois] Date fin:', finPremierMois);
+      console.log('[Premier mois] Total écritures chargées:', data.length);
+
       // Filtrer les écritures du premier mois
       const ecrituresPremierMois = data.filter((e) => {
         const dateEcriture = new Date(e.date_ecriture);
-        return dateEcriture >= debut && dateEcriture <= finPremierMois;
+        const match = dateEcriture >= debut && dateEcriture <= finPremierMois;
+        if (match) {
+          console.log('[Premier mois] Match:', e.date_ecriture, dateEcriture);
+        }
+        return match;
       });
+
+      console.log('[Premier mois] Écritures filtrées:', ecrituresPremierMois.length);
 
       setEcritures(ecrituresPremierMois);
     } catch (err) {

@@ -26,11 +26,15 @@ export class EcrituresController {
     @Query('entreprise_id', ParseIntPipe) entrepriseId: number,
     @Query('exercice_id') exerciceId?: string,
     @Query('journal_id') journalId?: string,
+    @Query('date_debut') dateDebut?: string,
+    @Query('date_fin') dateFin?: string,
   ) {
     return await this.ecrituresService.findAll(
       entrepriseId,
       exerciceId ? parseInt(exerciceId) : undefined,
       journalId ? parseInt(journalId) : undefined,
+      dateDebut,
+      dateFin,
     );
   }
 
