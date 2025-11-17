@@ -107,7 +107,7 @@ export default function TopMenu() {
       items: [
         { label: 'Entreprises', action: () => router.push('/entreprises') },
         { label: 'Plan comptable', action: () => router.push('/plan-comptable') },
-        { label: 'Journaux', action: () => router.push('/journaux') },
+        { label: 'Journaux', action: () => router.push('/journaux-list') },
         { label: 'Associations libellés-comptes', action: () => router.push('/libelle-compte-maps') },
         { label: '—', action: () => {}, separator: true },
         { label: 'Fusion de comptes…', action: () => router.push('/fusion-comptes') },
@@ -147,7 +147,7 @@ export default function TopMenu() {
         { label: 'Comparatif de balances', action: () => alert('Comparatif de balances à venir') },
         { label: 'Comparatif de résultats', action: () => alert('Comparatif de résultats à venir') },
         { label: '—', action: () => {}, separator: true },
-        { label: 'Journal', action: () => router.push('/journaux') },
+        { label: 'Édition des journaux', action: () => router.push('/journaux-list') },
         { label: 'Journal centralisateur', action: () => alert('Journal centralisateur à venir') },
         { label: 'Grand livre', action: () => openWindow(`Grand Livre #${Date.now()}`, <GrandLivreWindow key={Date.now()} />, 1100, 700) },
         { label: '—', action: () => {}, separator: true },
