@@ -1,0 +1,15 @@
+# Dépendances
+node_modules/
+*.log
+
+# Build
+dist/
+build/
+.next/
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
