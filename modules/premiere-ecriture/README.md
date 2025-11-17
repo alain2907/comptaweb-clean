@@ -44,6 +44,33 @@ modules/premiere-ecriture/
 
 - `ecrituresApi.getOne(1)` : Récupération de l'écriture ID = 1
 
+## Dépendances Backend
+
+Ce module nécessite :
+
+1. **EcrituresService** (NestJS)
+   - Méthode `findOne(id)` pour récupérer l'écriture avec ses relations
+   - Relations chargées : `lignes`, `lignes.compte`, `journal`
+
+2. **Koyeb Proxy Backend**
+   - Route `GET /ecritures/:id` qui appelle `ecritures:get` via WebSocket
+   - WebSocketClientService handler pour `ecritures:get`
+
+3. **Vercel Frontend**
+   - API client `ecrituresApi.getOne(id)` qui appelle `/api/ecritures/${id}`
+
+## Améliorations Techniques (v1.1.0)
+
+### Support Backend Complet
+- Ajout du handler WebSocket `ecritures:get` dans `websocket-client.service.ts`
+- Ajout de la route Koyeb `GET /ecritures/:id` dans `proxy.controller.ts`
+- Architecture complète : Vercel → Koyeb (WebSocket) → Backend local (NestJS)
+
+### Chargement des Relations
+- Relations TypeORM chargées automatiquement : journal, lignes, comptes
+- Affichage du code journal (AN, BQ, CA, etc.)
+- Affichage des numéros de compte pour chaque ligne
+
 ## Version
 
 Voir [CHANGELOG.md](./CHANGELOG.md)

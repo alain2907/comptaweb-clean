@@ -1,5 +1,17 @@
 # Changelog - Module Premier Mois
 
+## [1.1.0] - 2025-11-17
+
+### Amélioré
+- Filtrage SQL côté serveur avec paramètres `dateDebut` et `dateFin`
+- Tri chronologique (ASC) : écritures affichées du 01 au 31
+- Affichage code journal (AN, BQ, CA) au lieu de l'ID numérique
+- Contournement de la limite de 100 écritures grâce au filtrage SQL
+
+### Corrigé
+- Ordre d'affichage inversé (était DESC au lieu de ASC)
+- Colonne journal affichait l'ID au lieu du code
+
 ## [1.0.0] - 2025-11-17
 
 ### Ajouté

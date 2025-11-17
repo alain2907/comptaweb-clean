@@ -72,14 +72,31 @@ Redirige vers la page de saisie rapide avec l'écriture pré-chargée pour édit
 ## Dépendances
 
 ### APIs
-- `ecrituresApi.getAll(entrepriseId, exerciceId)` : Récupération des écritures
+- `ecrituresApi.getAll(entrepriseId, exerciceId, journalId, dateDebut, dateFin)` : Récupération des écritures filtrées par date
 - `ecrituresApi.delete(id)` : Suppression
+
+### Backend
+- `EcrituresService.findAll()` : Filtrage SQL avec paramètres dateDebut/dateFin
+- Koyeb proxy : Route `GET /proxy/ecritures` avec support des paramètres de date
 
 ### Contextes
 - `EntrepriseContext` : Récupération entreprise et exercice en cours
 
 ### Composants
 - `TopMenu` : Menu de navigation
+
+## Améliorations techniques
+
+### Filtrage SQL (v1.1.0)
+- Filtrage côté serveur au lieu de client-side
+- Utilisation des paramètres `dateDebut` et `dateFin` pour filtrer en SQL
+- Contourne la limite de 100 écritures en ne chargeant que celles du premier mois
+- Tri chronologique (ASC) : du 01 au 31 du mois
+
+### Affichage
+- Code journal (AN, BQ, CA, etc.) au lieu de l'ID numérique
+- Ordre chronologique croissant (plus ancien en haut)
+- Highlight rouge pour les écritures non équilibrées
 
 ## Version
 
