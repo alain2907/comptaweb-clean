@@ -141,6 +141,8 @@ export default function TopMenu() {
     {
       label: 'États',
       items: [
+        { label: 'Premier mois', action: () => router.push('/premier-mois') },
+        { label: '—', action: () => {}, separator: true },
         { label: 'Balance', action: () => openWindow(`Balance #${Date.now()}`, <BalanceWindow key={Date.now()} />, 1000, 600) },
         { label: 'Balance progressive', action: () => router.push('/balance-progressive') },
         { label: 'Balance âgée', action: () => alert('Balance âgée à venir') },
