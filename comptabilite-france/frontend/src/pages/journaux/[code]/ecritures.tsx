@@ -4,6 +4,7 @@ import TopMenu from '../../../components/TopMenu';
 import { useEntreprise } from '../../../contexts/EntrepriseContext';
 import { ecrituresApi, type Ecriture } from '../../../api/ecritures';
 import { journauxApi, type Journal } from '../../../api/journaux';
+import EditableCell from '../../../components/EditableCell';
 
 interface EcritureParMois {
   mois: string; // "2025-01"
@@ -105,6 +106,53 @@ export default function JournalEcrituresPage() {
     return date.toLocaleDateString('fr-FR', { year: 'numeric', month: 'long' });
   };
 
+  // Fonctions de sauvegarde pour les cellules éditables
+  const handleUpdateEcriture = async (ecritureId: number, field: string, value: string | number) => {
+    try {
+      const ecriture = ecrituresParMois
+        .flatMap(g => g.ecritures)
+        .find(e => e.id === ecritureId);
+
+      if (!ecriture) return;
+
+      const updatedData: any = { ...ecriture, [field]: value };
+      await ecrituresApi.update(ecritureId, updatedData);
+
+      // Recharger les données
+      await loadData();
+    } catch (error) {
+      console.error('Erreur mise à jour écriture:', error);
+      throw error;
+    }
+  };
+
+  const handleUpdateLigne = async (ecritureId: number, ligneId: number, field: string, value: string | number) => {
+    try {
+      // Ici il faudra une API pour mettre à jour une ligne spécifique
+      // Pour l'instant on met à jour toute l'écriture
+      const ecriture = ecrituresParMois
+        .flatMap(g => g.ecritures)
+        .find(e => e.id === ecritureId);
+
+      if (!ecriture) return;
+
+      const updatedLignes = ecriture.lignes.map(l => {
+        if (l.id === ligneId) {
+          return { ...l, [field]: value };
+        }
+        return l;
+      });
+
+      await ecrituresApi.update(ecritureId, { ...ecriture, lignes: updatedLignes });
+
+      // Recharger les données
+      await loadData();
+    } catch (error) {
+      console.error('Erreur mise à jour ligne:', error);
+      throw error;
+    }
+  };
+
   if (!entreprise || !exercice) return null;
 
   return (
@@ -193,28 +241,55 @@ export default function JournalEcrituresPage() {
                               <td className="px-3 py-3 text-xs font-mono text-gray-500">
                                 {ecriture.id ? `E${String(ecriture.id).padStart(4, '0')}` : ''}
                               </td>
-                              <td className="px-3 py-3 text-sm text-gray-700">
-                                {new Date(ecriture.date_ecriture).toLocaleDateString('fr-FR')}
+                              <td className="px-1 py-1">
+                                <EditableCell
+                                  value={ecriture.date_ecriture}
+                                  type="date"
+                                  className="text-sm text-gray-700"
+                                  onSave={(val) => handleUpdateEcriture(ecriture.id!, 'date_ecriture', val)}
+                                />
                               </td>
-                              <td className="px-3 py-3 text-sm font-mono text-gray-700">
-                                {ecriture.numero_piece}
+                              <td className="px-1 py-1">
+                                <EditableCell
+                                  value={ecriture.numero_piece}
+                                  className="text-sm font-mono text-gray-700"
+                                  onSave={(val) => handleUpdateEcriture(ecriture.id!, 'numero_piece', val)}
+                                />
                               </td>
-                              <td className="px-3 py-3 text-sm font-mono text-blue-600 font-semibold">
-                                {ligne.numero_compte}
+                              <td className="px-1 py-1">
+                                <EditableCell
+                                  value={ligne.numero_compte}
+                                  className="text-sm font-mono text-blue-600 font-semibold"
+                                  onSave={(val) => handleUpdateLigne(ecriture.id!, ligne.id!, 'numero_compte', val)}
+                                />
                               </td>
-                              <td className="px-3 py-3 text-sm text-gray-700">
-                                {ecriture.libelle}
+                              <td className="px-1 py-1">
+                                <EditableCell
+                                  value={ecriture.libelle}
+                                  className="text-sm text-gray-700"
+                                  onSave={(val) => handleUpdateEcriture(ecriture.id!, 'libelle', val)}
+                                />
                                 {!isEquilibre && idx === 0 && (
                                   <span className="ml-2 text-xs text-red-600 font-semibold">
                                     ⚠️ Non équilibré
                                   </span>
                                 )}
                               </td>
-                              <td className="px-3 py-3 text-sm text-right font-mono text-gray-900">
-                                {Number(ligne.debit) > 0 ? Number(ligne.debit).toFixed(2) : ''}
+                              <td className="px-1 py-1 text-right">
+                                <EditableCell
+                                  value={Number(ligne.debit) || 0}
+                                  type="number"
+                                  className="text-sm font-mono text-gray-900 text-right"
+                                  onSave={(val) => handleUpdateLigne(ecriture.id!, ligne.id!, 'debit', val)}
+                                />
                               </td>
-                              <td className="px-3 py-3 text-sm text-right font-mono text-gray-900">
-                                {Number(ligne.credit) > 0 ? Number(ligne.credit).toFixed(2) : ''}
+                              <td className="px-1 py-1 text-right">
+                                <EditableCell
+                                  value={Number(ligne.credit) || 0}
+                                  type="number"
+                                  className="text-sm font-mono text-gray-900 text-right"
+                                  onSave={(val) => handleUpdateLigne(ecriture.id!, ligne.id!, 'credit', val)}
+                                />
                               </td>
                             </tr>
                           ));
