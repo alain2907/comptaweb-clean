@@ -175,9 +175,8 @@ export default function JournalEcrituresPage() {
                           <th className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase">N°</th>
                           <th className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase">Date</th>
                           <th className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase">Pièce</th>
-                          <th className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase">Libellé écriture</th>
                           <th className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase">Compte</th>
-                          <th className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase">Libellé compte</th>
+                          <th className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase">Libellé écriture</th>
                           <th className="px-3 py-3 text-right text-xs font-medium text-gray-500 uppercase">Débit</th>
                           <th className="px-3 py-3 text-right text-xs font-medium text-gray-500 uppercase">Crédit</th>
                         </tr>
@@ -202,21 +201,22 @@ export default function JournalEcrituresPage() {
                                   <td rowSpan={ecriture.lignes.length} className="px-3 py-3 text-sm font-mono text-gray-700">
                                     {ecriture.numero_piece}
                                   </td>
-                                  <td rowSpan={ecriture.lignes.length} className="px-3 py-3 text-sm text-gray-700">
-                                    {ecriture.libelle}
-                                    {!isEquilibre && (
-                                      <span className="ml-2 text-xs text-red-600 font-semibold">
-                                        ⚠️ Non équilibré
-                                      </span>
-                                    )}
-                                  </td>
                                 </>
                               )}
                               <td className="px-3 py-3 text-sm font-mono text-blue-600 font-semibold">
                                 {ligne.numero_compte}
                               </td>
                               <td className="px-3 py-3 text-sm text-gray-700">
-                                {ligne.libelle_compte}
+                                {idx === 0 ? (
+                                  <>
+                                    {ecriture.libelle}
+                                    {!isEquilibre && (
+                                      <span className="ml-2 text-xs text-red-600 font-semibold">
+                                        ⚠️ Non équilibré
+                                      </span>
+                                    )}
+                                  </>
+                                ) : ''}
                               </td>
                               <td className="px-3 py-3 text-sm text-right font-mono text-gray-900">
                                 {Number(ligne.debit) > 0 ? Number(ligne.debit).toFixed(2) : ''}
@@ -230,7 +230,7 @@ export default function JournalEcrituresPage() {
                       </tbody>
                       <tfoot className="bg-gray-50 font-semibold">
                         <tr>
-                          <td colSpan={6} className="px-3 py-3 text-right text-sm text-gray-700">
+                          <td colSpan={5} className="px-3 py-3 text-right text-sm text-gray-700">
                             Total du mois :
                           </td>
                           <td className="px-3 py-3 text-right text-sm text-blue-600 font-mono">
@@ -242,7 +242,7 @@ export default function JournalEcrituresPage() {
                         </tr>
                         {Math.abs(groupe.totalDebit - groupe.totalCredit) >= 0.01 && (
                           <tr className="bg-red-100">
-                            <td colSpan={8} className="px-3 py-2 text-center text-sm text-red-700 font-semibold">
+                            <td colSpan={7} className="px-3 py-2 text-center text-sm text-red-700 font-semibold">
                               ⚠️ ATTENTION : Le mois n'est pas équilibré (différence : {Math.abs(groupe.totalDebit - groupe.totalCredit).toFixed(2)} €)
                             </td>
                           </tr>
