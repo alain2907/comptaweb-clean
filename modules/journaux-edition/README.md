@@ -1,12 +1,12 @@
 # Module Journaux Édition
 
-Module d'affichage des écritures par journal et par période (état comptable).
+Module d'affichage et d'édition des écritures par journal et par période.
 
 ## Description
 
-Ce module permet de **consulter** les écritures comptables d'un journal spécifique sur une période donnée.
+Ce module permet de **consulter et modifier** les écritures comptables d'un journal spécifique sur une période donnée.
 
-**État comptable en lecture seule** : Aucune modification possible.
+**État comptable avec édition inline** : Modification directe des cellules par double-clic.
 
 ## Fonctionnalités
 
@@ -17,9 +17,17 @@ Ce module permet de **consulter** les écritures comptables d'un journal spécif
 - Bouton "Afficher les écritures"
 - Validation : journal et période obligatoires
 
-### Page d'affichage (`/journaux/[code]/ecritures`)
-- Affichage des écritures groupées par mois
+### Page d'affichage et d'édition (`/journaux/[code]/ecritures`)
+- Affichage des écritures filtrées par journal et période via URL (`?dateDebut=AAAA-MM-JJ&dateFin=AAAA-MM-JJ`)
 - Colonnes : N° | Date | Pièce | Compte | Libellé écriture | Débit | Crédit
+- **Édition inline** : Double-clic sur n'importe quelle cellule pour modifier
+  - N° : Lecture seule
+  - Date : Éditeur de date
+  - Pièce : Texte éditable
+  - Compte : Numéro de compte éditable
+  - Libellé écriture : Texte éditable
+  - Débit/Crédit : Nombres éditables
+  - Validation : Entrée pour sauvegarder, Échap pour annuler, blur pour sauvegarder
 - Totaux par mois (Débit / Crédit)
 - Total général du journal
 - Détection des écritures non équilibrées
@@ -60,17 +68,25 @@ modules/journaux-edition/
 4. Validation des champs
 5. Redirection vers `/journaux/{code}/ecritures?dateDebut={debut}&dateFin={fin}`
 
-### Page d'affichage (réutilise module existant)
+### Page d'affichage avec édition inline
 
-La page `/journaux/[code]/ecritures` (module séparé) :
-- Filtre les écritures par journal et période (via query params)
+La page `/journaux/[code]/ecritures` :
+- Lit les paramètres URL : `code` (code journal), `dateDebut`, `dateFin`
+- Filtre les écritures par journal et période via `ecrituresApi.getAll(entrepriseId, exerciceId, journalId, dateDebut, dateFin)`
 - Groupe les écritures par mois
 - Affiche les totaux et détecte les déséquilibres
+- Édition inline avec composant `EditableCell` :
+  - Double-clic pour activer l'édition
+  - Entrée ou blur pour sauvegarder
+  - Échap pour annuler
+  - Sauvegarde automatique via API (`ecrituresApi.update()` ou `lignesApi.update()`)
 
 ## API utilisée
 
 - `journauxApi.findByEntreprise(id)` : Liste des journaux actifs
-- `ecrituresApi.getAll(entrepriseId, exerciceId, journalId, dateDebut, dateFin)` : Écritures filtrées
+- `ecrituresApi.getAll(entrepriseId, exerciceId, journalId, dateDebut, dateFin)` : Écritures filtrées par journal et période
+- `ecrituresApi.update(id, data)` : Mise à jour d'une écriture (date, pièce, libellé)
+- `lignesApi.update(id, data)` : Mise à jour d'une ligne d'écriture (compte, débit, crédit)
 
 ## Dépendances Backend
 
@@ -90,13 +106,18 @@ Ce module nécessite :
    - API client `journauxApi.findByEntreprise(id)`
    - API client `ecrituresApi.getAll()` avec paramètres de filtrage
 
-## Limitations
+## Fonctionnalités
 
-- ✅ Consultation uniquement (lecture seule)
-- ✅ Filtrage par journal et période
-- ❌ Pas de modification d'écritures
-- ❌ Pas de création d'écritures
-- ✅ Seuls les journaux actifs sont affichés
+- ✅ Consultation des écritures par journal et période
+- ✅ Filtrage par journal et période via URL (`?dateDebut=X&dateFin=Y`)
+- ✅ Modification inline des écritures (double-clic sur cellule)
+- ✅ Modification des champs : Date, Pièce, Compte, Libellé, Débit, Crédit
+- ✅ Sauvegarde automatique à chaque modification
+- ✅ Totaux par mois et total général
+- ✅ Détection des écritures déséquilibrées
+- ✅ Seuls les journaux actifs sont affichés dans le sélecteur
+- ❌ Pas de création d'écritures (utiliser la saisie rapide)
+- ❌ Pas de suppression d'écritures
 
 ## Version
 
