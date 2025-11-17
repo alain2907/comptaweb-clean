@@ -319,6 +319,27 @@ const JournalEditPage = () => {
 };
 ```
 
+## 🔧 Dépendances Backend
+
+Ce module nécessite :
+
+1. **JournauxService** (NestJS)
+   - Méthode `findByEntreprise(entrepriseId)` pour lister les journaux
+   - Méthode `create(data)` pour créer un journal
+   - Méthode `delete(id)` pour supprimer un journal
+   - Méthode `findOne(id)` pour récupérer un journal (création uniquement)
+
+2. **Koyeb Proxy Backend**
+   - Route `GET /journaux?entrepriseId=X` qui appelle `journaux:list` via WebSocket
+   - Route `POST /journaux` qui appelle `journaux:create` via WebSocket
+   - Route `DELETE /journaux/:id` qui appelle `journaux:delete` via WebSocket
+   - WebSocketClientService handlers pour les commandes journaux
+
+3. **Vercel Frontend**
+   - API client `journauxApi.findByEntreprise(id)` qui appelle `/api/journaux?entrepriseId=X`
+   - API client `journauxApi.create(data)` qui appelle `/api/journaux` (POST)
+   - API client `journauxApi.delete(id)` qui appelle `/api/journaux/${id}` (DELETE)
+
 ## 🔧 Configuration
 
 ### API Routes Utilisées
