@@ -178,6 +178,8 @@ export class WebSocketClientService implements OnModuleInit, OnModuleDestroy {
       // Écritures
       case 'ecritures:list':
         return this.executeEcrituresList(params);
+      case 'ecritures:get':
+        return this.executeEcrituresGet(params);
       case 'ecritures:create':
         return this.executeEcrituresCreate(params);
 
@@ -318,6 +320,14 @@ export class WebSocketClientService implements OnModuleInit, OnModuleDestroy {
     }
 
     return filtered;
+  }
+
+  private async executeEcrituresGet(params: { id: number }) {
+    const ecriture = await this.ecrituresService.findOne(params.id);
+    if (!ecriture) {
+      throw new Error(`Écriture ${params.id} non trouvée`);
+    }
+    return ecriture;
   }
 
   private async executeEcrituresCreate(params: any) {
