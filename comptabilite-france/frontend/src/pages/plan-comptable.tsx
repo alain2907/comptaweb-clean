@@ -361,9 +361,10 @@ export default function PlanComptablePage() {
                           <button
                             onClick={() => handleEdit(compte)}
                             className="px-3 py-1 bg-gray-600 text-white rounded hover:bg-gray-700 text-xs"
-                        >
-                          ✎ Modifier
-                        </button>
+                          >
+                            ✎ Modifier
+                          </button>
+                        </div>
                       )}
                     </td>
                   </tr>
