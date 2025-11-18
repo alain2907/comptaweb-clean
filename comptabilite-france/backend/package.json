@@ -8,6 +8,7 @@
   "scripts": {
     "build": "nest build",
     "format": "prettier --write \"src/**/*.ts\" \"test/**/*.ts\"",
+    "prestart": "pkill -9 -f 'nest start' 2>/dev/null || true; lsof -ti:3001 | xargs kill -9 2>/dev/null || true",
     "start": "nest start",
     "prestart:dev": "lsof -ti:3001 | xargs kill -9 2>/dev/null || true",
     "start:dev": "nest start --watch",
