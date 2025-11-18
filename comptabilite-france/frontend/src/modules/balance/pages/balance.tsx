@@ -27,6 +27,19 @@ export default function BalancePage() {
   const [filterCompteDebut, setFilterCompteDebut] = useState<string>('');
   const [filterCompteFin, setFilterCompteFin] = useState<string>('');
 
+  // Lire les paramètres URL au chargement
+  useEffect(() => {
+    if (router.isReady) {
+      const { dateDebut: urlDateDebut, dateFin: urlDateFin, classe, compteDebut, compteFin } = router.query;
+
+      if (urlDateDebut && typeof urlDateDebut === 'string') setDateDebut(urlDateDebut);
+      if (urlDateFin && typeof urlDateFin === 'string') setDateFin(urlDateFin);
+      if (classe && typeof classe === 'string') setFilterClasse(classe);
+      if (compteDebut && typeof compteDebut === 'string') setFilterCompteDebut(compteDebut);
+      if (compteFin && typeof compteFin === 'string') setFilterCompteFin(compteFin);
+    }
+  }, [router.isReady, router.query]);
+
   useEffect(() => {
     if (!entreprise) {
       router.push('/selection-entreprise');
@@ -40,7 +53,7 @@ export default function BalancePage() {
   }, [entreprise]);
 
   useEffect(() => {
-    if (exercice) {
+    if (exercice && !dateDebut && !dateFin) {
       setDateDebut(exercice.date_debut);
       setDateFin(exercice.date_fin);
     }
@@ -51,6 +64,29 @@ export default function BalancePage() {
       calculerBalance();
     }
   }, [entreprise, exercice, comptes, dateDebut, dateFin]);
+
+  const updateUrlParams = (params: Partial<{
+    dateDebut: string;
+    dateFin: string;
+    classe: string;
+    compteDebut: string;
+    compteFin: string;
+  }>) => {
+    const currentQuery = { ...router.query };
+
+    Object.entries(params).forEach(([key, value]) => {
+      if (value) {
+        currentQuery[key] = value;
+      } else {
+        delete currentQuery[key];
+      }
+    });
+
+    router.push({
+      pathname: router.pathname,
+      query: currentQuery
+    }, undefined, { shallow: true });
+  };
 
   const loadComptes = async (id: number) => {
     try {
@@ -219,7 +255,10 @@ export default function BalancePage() {
                 <input
                   type="date"
                   value={dateDebut}
-                  onChange={(e) => setDateDebut(e.target.value)}
+                  onChange={(e) => {
+                    setDateDebut(e.target.value);
+                    updateUrlParams({ dateDebut: e.target.value });
+                  }}
                   className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
                 />
               </div>
@@ -228,7 +267,10 @@ export default function BalancePage() {
                 <input
                   type="date"
                   value={dateFin}
-                  onChange={(e) => setDateFin(e.target.value)}
+                  onChange={(e) => {
+                    setDateFin(e.target.value);
+                    updateUrlParams({ dateFin: e.target.value });
+                  }}
                   className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
                 />
               </div>
@@ -241,13 +283,20 @@ export default function BalancePage() {
                 value={filterClasse}
                 onChange={(e) => {
                   setFilterClasse(e.target.value);
+                  updateUrlParams({ classe: e.target.value });
                   // Auto-remplir la plage de comptes selon la classe
                   if (e.target.value) {
                     setFilterCompteDebut(e.target.value);
                     setFilterCompteFin(e.target.value + '9999999');
+                    updateUrlParams({
+                      classe: e.target.value,
+                      compteDebut: e.target.value,
+                      compteFin: e.target.value + '9999999'
+                    });
                   } else {
                     setFilterCompteDebut('');
                     setFilterCompteFin('');
+                    updateUrlParams({ classe: '', compteDebut: '', compteFin: '' });
                   }
                 }}
                 className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
@@ -270,7 +319,10 @@ export default function BalancePage() {
                 <input
                   type="text"
                   value={filterCompteDebut}
-                  onChange={(e) => setFilterCompteDebut(e.target.value)}
+                  onChange={(e) => {
+                    setFilterCompteDebut(e.target.value);
+                    updateUrlParams({ compteDebut: e.target.value });
+                  }}
                   placeholder="Ex: 401"
                   className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 font-mono"
                 />
@@ -280,7 +332,10 @@ export default function BalancePage() {
                 <input
                   type="text"
                   value={filterCompteFin}
-                  onChange={(e) => setFilterCompteFin(e.target.value)}
+                  onChange={(e) => {
+                    setFilterCompteFin(e.target.value);
+                    updateUrlParams({ compteFin: e.target.value });
+                  }}
                   placeholder="Ex: 409"
                   className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 font-mono"
                 />
