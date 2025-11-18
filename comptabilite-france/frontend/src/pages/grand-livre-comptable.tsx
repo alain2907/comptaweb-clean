@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/router';
 import TopMenu from '../components/TopMenu';
+import ModalEcriture from '../components/ModalEcriture';
 import { grandLivreApi, type LigneGrandLivre } from '../api/grand-livre';
 import { exercicesApi, type Exercice } from '../api/exercices';
 import { useEntreprise } from '../contexts/EntrepriseContext';
@@ -23,6 +24,7 @@ export default function GrandLivreComptablePage() {
   const [comptesOuverts, setComptesOuverts] = useState<Set<string>>(new Set());
   const [loading, setLoading] = useState(false);
   const [exercices, setExercices] = useState<Exercice[]>([]);
+  const [ecritureSelectionnee, setEcritureSelectionnee] = useState<number | null>(null);
 
   // Filtres
   const [dateDebut, setDateDebut] = useState('');
@@ -436,7 +438,9 @@ export default function GrandLivreComptablePage() {
                             {compte.lignes.map((ligne, index) => (
                               <tr
                                 key={index}
-                                className="hover:bg-blue-50 transition-colors"
+                                onClick={() => setEcritureSelectionnee(ligne.ecriture_id)}
+                                className="hover:bg-blue-100 transition-colors cursor-pointer"
+                                title="Cliquer pour voir le détail de l'écriture"
                               >
                                 <td className="px-4 py-2 text-sm">
                                   {formatDate(ligne.date_ecriture)}
@@ -523,6 +527,14 @@ export default function GrandLivreComptablePage() {
           )}
         </div>
       </div>
+
+      {/* Modal Écriture */}
+      {ecritureSelectionnee && (
+        <ModalEcriture
+          ecritureId={ecritureSelectionnee}
+          onClose={() => setEcritureSelectionnee(null)}
+        />
+      )}
     </div>
   );
 }

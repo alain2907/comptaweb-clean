@@ -1,6 +1,7 @@
 import { localApiGet } from '../lib/dualApiClient';
 
 export interface LigneGrandLivre {
+  ecriture_id: number;
   date_ecriture: string;
   numero_piece: string;
   libelle_ecriture: string;

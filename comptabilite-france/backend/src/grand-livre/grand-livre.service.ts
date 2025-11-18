@@ -6,6 +6,7 @@ import { Ecriture } from '../ecritures/ecriture.entity';
 import { Compte } from '../comptes/compte.entity';
 
 export interface LigneGrandLivre {
+  ecriture_id: number;
   date_ecriture: string;
   numero_piece: string;
   libelle_ecriture: string;
@@ -117,6 +118,7 @@ export class GrandLivreService {
       soldesParCompte[ligne.numero_compte] += mouvement;
 
       lignesGrandLivre.push({
+        ecriture_id: ecriture.id,
         date_ecriture: ecriture.date_ecriture.toString(),
         numero_piece: ecriture.numero_piece,
         libelle_ecriture: ecriture.libelle,
