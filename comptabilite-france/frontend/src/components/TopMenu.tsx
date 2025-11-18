@@ -128,7 +128,7 @@ export default function TopMenu() {
       label: 'Comptes',
       items: [
         { label: 'Plan comptable…', action: () => router.push('/plan-comptable') },
-        { label: 'Balance…', action: () => openWindow(`Balance #${Date.now()}`, <BalanceWindow key={Date.now()} />, 1000, 600) },
+        { label: 'Balance…', action: () => router.push('/balance') },
         { label: 'Bilan…', action: () => router.push('/bilan') },
         { label: 'Résultat…', action: () => router.push('/resultat') },
         { label: 'Comparatif de balances…', action: () => alert('Comparatif de balances à venir') },
@@ -144,7 +144,7 @@ export default function TopMenu() {
         { label: 'Premier mois', action: () => router.push('/premier-mois') },
         { label: 'Première écriture', action: () => router.push('/premiere-ecriture') },
         { label: '—', action: () => {}, separator: true },
-        { label: 'Balance', action: () => openWindow(`Balance #${Date.now()}`, <BalanceWindow key={Date.now()} />, 1000, 600) },
+        { label: 'Balance', action: () => router.push('/balance') },
         { label: 'Balance progressive', action: () => router.push('/balance-progressive') },
         { label: 'Balance âgée', action: () => alert('Balance âgée à venir') },
         { label: 'Comparatif de balances', action: () => alert('Comparatif de balances à venir') },
