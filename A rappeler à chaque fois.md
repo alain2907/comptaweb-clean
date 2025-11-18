@@ -2,7 +2,7 @@
 
 ## 🎯 Principe Fondamental
 
-**Railway = Logique métier uniquement (0 données) + Proxy WebSocket**
+**Koyeb = Logique métier uniquement (0 données) + Proxy WebSocket**
 **SQLite = Données comptables uniquement (toujours en local chez l'utilisateur)**
 
 ## 📊 Architecture Détaillée
@@ -11,7 +11,7 @@
 ```
 Frontend (Vercel - https://compta-france.vercel.app)
     ↓ HTTPS API calls (mode proxy)
-Railway (https://marvelous-joy-production.up.railway.app)
+Koyeb (https://actual-mariya-comptabilite-68bab61c.koyeb.app)
     ↓ WebSocket relay
 Backend Local (machine utilisateur - port 3001)
     ↓ SQLite local
@@ -19,10 +19,10 @@ Données comptables (~/Documents/ComptabiliteFrance/)
 ```
 
 **Flux de données** :
-1. Frontend Vercel envoie requête → Railway (`/proxy/entreprises?userId=xxx`)
-2. Railway route via WebSocket → Backend local de l'utilisateur
+1. Frontend Vercel envoie requête → Koyeb (`/proxy/entreprises?userId=xxx`)
+2. Koyeb route via WebSocket → Backend local de l'utilisateur
 3. Backend local exécute sur SQLite → Renvoie résultat via WebSocket
-4. Railway retourne la réponse → Frontend Vercel
+4. Koyeb retourne la réponse → Frontend Vercel
 
 **Installation** :
 ```bash
@@ -48,11 +48,11 @@ Données comptables (~/Documents/ComptabiliteFrance/)
 
 ## 🔒 Principe de Privacy-First
 
-- **Données comptables** : JAMAIS sur Railway, TOUJOURS en local sur la machine de l'utilisateur
-- **Railway** : Authentification Firebase + Proxy WebSocket uniquement (logique métier)
+- **Données comptables** : JAMAIS sur Koyeb, TOUJOURS en local sur la machine de l'utilisateur
+- **Koyeb** : Authentification Firebase + Proxy WebSocket uniquement (logique métier)
 - **SQLite** : Base de données locale sur chaque machine utilisateur
 - **Multi-utilisateur** : Chaque Firebase UID a son propre backend local isolé
-- **WebSocket** : Railway route les requêtes vers le bon backend via `userId`
+- **WebSocket** : Koyeb route les requêtes vers le bon backend via `userId`
 
 ## 🚀 Installation & Démarrage
 
@@ -70,8 +70,8 @@ curl -fsSL https://compta-france.vercel.app/api/install.sh | bash
 - Backend démarre sur `http://localhost:3001`
 
 **⚠️ Configuration WebSocket requise** :
-Après installation, le backend a besoin de ces variables pour se connecter à Railway :
-- `CLOUD_API_URL` : https://marvelous-joy-production.up.railway.app/api
+Après installation, le backend a besoin de ces variables pour se connecter à Koyeb :
+- `CLOUD_API_URL` : https://actual-mariya-comptabilite-68bab61c.koyeb.app/api
 - `USER_ID` : Firebase UID de l'utilisateur
 - `MACHINE_KEY` : Clé unique de la machine
 
@@ -86,12 +86,12 @@ Après installation, le backend a besoin de ces variables pour se connecter à R
    - Arrêter le service : `launchctl unload ~/Library/LaunchAgents/com.comptabilite.france.backend.plist`
    - Éditer le fichier : `nano ~/Library/LaunchAgents/com.comptabilite.france.backend.plist`
    - Ajouter les 3 variables dans `<key>EnvironmentVariables</key>` :
-     - `CLOUD_API_URL` → https://marvelous-joy-production.up.railway.app/api
+     - `CLOUD_API_URL` → https://actual-mariya-comptabilite-68bab61c.koyeb.app/api
      - `USER_ID` → Firebase UID copié
      - `MACHINE_KEY` → Clé générée
    - Redémarrer : `launchctl load ~/Library/LaunchAgents/com.comptabilite.france.backend.plist`
    - Vérifier les logs : `tail -f ~/Library/Logs/ComptabiliteFrance/backend.log`
-6. Voir dans les logs : "✅ Connecté au serveur Railway"
+6. Voir dans les logs : "✅ Connecté au serveur Koyeb"
 7. Commencer à utiliser l'application (données 100% locales)
 
 **Dossiers créés** :
@@ -243,9 +243,9 @@ Après installation, le backend a besoin de ces variables pour se connecter à R
 - Lien vers `/configurer-backend` pour la première utilisation
 
 ### Données
-- Les données SQLite sont **toujours locales**, jamais envoyées sur Railway
+- Les données SQLite sont **toujours locales**, jamais envoyées sur Koyeb
 - Le backend écoute uniquement sur `localhost:3001` (pas d'accès réseau externe)
-- Railway voit uniquement les commandes et résultats (pas les données brutes)
+- Koyeb voit uniquement les commandes et résultats (pas les données brutes)
 
 ## 🔗 URLs
 
@@ -258,8 +258,8 @@ Après installation, le backend a besoin de ces variables pour se connecter à R
 - **Script install API** : https://compta-france.vercel.app/api/install.sh
 
 ### Backend & Storage
-- **Railway** : https://marvelous-joy-production.up.railway.app
-- **Railway WebSocket** : wss://marvelous-joy-production.up.railway.app/client
+- **Koyeb** : https://actual-mariya-comptabilite-68bab61c.koyeb.app
+- **Koyeb WebSocket** : wss://actual-mariya-comptabilite-68bab61c.koyeb.app/client
 - **Backend zip (Cloudflare R2)** : https://pub-9e3d86a4776244b2a9dbc8478170a03f.r2.dev/backend.zip (82 MB)
 - **PKG installer (Cloudflare R2)** : https://pub-9e3d86a4776244b2a9dbc8478170a03f.r2.dev/ComptabiliteFrance-Installer.pkg (4.7 KB - non signé)
 
@@ -272,7 +272,7 @@ Après installation, le backend a besoin de ces variables pour se connecter à R
 ### Frontend (Vercel)
 ```
 NEXT_PUBLIC_API_MODE=proxy
-NEXT_PUBLIC_CLOUD_API_URL=https://marvelous-joy-production.up.railway.app/api
+NEXT_PUBLIC_CLOUD_API_URL=https://actual-mariya-comptabilite-68bab61c.koyeb.app/api
 NEXT_PUBLIC_FIREBASE_API_KEY=AIzaSyDLo9WiL2rZPgKY3l_1QsUxue4nuVX2o7s
 NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN=compta-3008.firebaseapp.com
 NEXT_PUBLIC_FIREBASE_PROJECT_ID=compta-3008
@@ -283,7 +283,7 @@ NEXT_PUBLIC_FIREBASE_PROJECT_ID=compta-3008
 NODE_ENV=production
 PORT=3001
 DB_PATH=/Users/alainnataf/Dropbox/LOGICIEL COMPTA/comptabilite-france/backend/data/comptabilite.sqlite
-CLOUD_API_URL=https://marvelous-joy-production.up.railway.app/api
+CLOUD_API_URL=https://actual-mariya-comptabilite-68bab61c.koyeb.app/api
 USER_ID=<Firebase UID de l'utilisateur>
 MACHINE_KEY=<Clé unique générée>
 ```
