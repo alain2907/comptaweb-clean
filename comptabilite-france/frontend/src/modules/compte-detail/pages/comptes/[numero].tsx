@@ -41,11 +41,11 @@ export default function CompteDetailPage() {
   }, [entreprise]);
 
   useEffect(() => {
-    if (entreprise && exercice && numero) {
+    if (entreprise && exercice && numero && journaux.length > 0) {
       loadCompte();
       loadMouvements();
     }
-  }, [entreprise, exercice, numero]);
+  }, [entreprise, exercice, numero, journaux]);
 
   const loadCompte = async () => {
     if (!entreprise || !exercice) return;

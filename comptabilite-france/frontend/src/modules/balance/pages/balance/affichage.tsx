@@ -106,14 +106,11 @@ export default function BalancePage() {
 
       const totauxParCompte: { [key: string]: { debit: number; credit: number } } = {};
 
-      // Filtrer par période
-      const dateDebutFilter = new Date(dateDebut);
-      const dateFinFilter = new Date(dateFin);
-
+      // Filtrer par période (comparaison en string pour éviter les problèmes de timezone)
       ecritures
         .filter((ecriture: Ecriture) => {
-          const dateEcriture = new Date(ecriture.date_ecriture);
-          return dateEcriture >= dateDebutFilter && dateEcriture <= dateFinFilter;
+          const dateStr = ecriture.date_ecriture.substring(0, 10); // YYYY-MM-DD
+          return dateStr >= dateDebut && dateStr <= dateFin;
         })
         .forEach((ecriture: Ecriture) => {
           ecriture.lignes.forEach((ligne) => {
@@ -127,11 +124,7 @@ export default function BalancePage() {
         });
 
       const balanceData: LigneBalance[] = Object.keys(totauxParCompte)
-        .sort((a, b) => {
-          // Tri naturel : compare les numéros de compte correctement
-          // Supporte les comptes purement numériques et alphanumériques
-          return a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' });
-        })
+        .sort()
         .map((numeroCompte) => {
           const totaux = totauxParCompte[numeroCompte];
           const solde = totaux.debit - totaux.credit;
