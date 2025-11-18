@@ -3,8 +3,8 @@ import { useRouter } from 'next/router';
 import TopMenu from '../../components/TopMenu';
 import { ecrituresApi, type Ecriture } from '../../api/ecritures';
 import { comptesApi, type Compte } from '../../api/comptes';
-import { entreprisesApi, type Entreprise } from '../../api/entreprises';
 import { journauxApi, type Journal } from '../../api/journaux';
+import { useEntreprise } from '../../contexts/EntrepriseContext';
 
 interface Mouvement {
   date: string;
@@ -20,57 +20,38 @@ interface Mouvement {
 export default function CompteDetailPage() {
   const router = useRouter();
   const { numero } = router.query;
+  const { entreprise, exercice } = useEntreprise();
   const [compte, setCompte] = useState<Compte | null>(null);
   const [mouvements, setMouvements] = useState<Mouvement[]>([]);
   const [loading, setLoading] = useState(true);
-  const [entreprise, setEntreprise] = useState<Entreprise | null>(null);
-  const [selectedExercice, setSelectedExercice] = useState<number | null>(null);
-  const [entrepriseId, setEntrepriseId] = useState<number | null>(null);
   const [isEditing, setIsEditing] = useState(false);
   const [editedLibelle, setEditedLibelle] = useState('');
   const [journaux, setJournaux] = useState<Journal[]>([]);
 
   useEffect(() => {
-    if (typeof window !== 'undefined') {
-      const savedId = localStorage.getItem('currentEntrepriseId');
-      if (savedId) {
-        setEntrepriseId(Number(savedId));
-      }
+    if (!entreprise) {
+      router.push('/selection-entreprise');
     }
-  }, []);
+  }, [entreprise, router]);
 
   useEffect(() => {
-    if (entrepriseId) {
-      loadEntreprise(entrepriseId);
-      loadJournaux(entrepriseId);
+    if (entreprise) {
+      loadJournaux(entreprise.id);
     }
-  }, [entrepriseId]);
+  }, [entreprise]);
 
   useEffect(() => {
-    if (entrepriseId && numero && selectedExercice) {
+    if (entreprise && exercice && numero) {
       loadCompte();
       loadMouvements();
     }
-  }, [entrepriseId, numero, selectedExercice]);
-
-  const loadEntreprise = async (id: number) => {
-    try {
-      const data = await entreprisesApi.getOne(id);
-      setEntreprise(data);
-      if (data.exercices && data.exercices.length > 0) {
-        const dernierExercice = data.exercices.sort((a: any, b: any) => b.annee - a.annee)[0];
-        setSelectedExercice(dernierExercice.id);
-      }
-    } catch (err) {
-      console.error('Erreur chargement entreprise:', err);
-    }
-  };
+  }, [entreprise, exercice, numero]);
 
   const loadCompte = async () => {
-    if (!entrepriseId || !selectedExercice) return;
+    if (!entreprise || !exercice) return;
 
     try {
-      const comptes = await comptesApi.getAll(entrepriseId, selectedExercice);
+      const comptes = await comptesApi.getAll(entreprise.id, exercice.id);
       const compteFound = comptes.find(c => c.numero_compte === numero);
       setCompte(compteFound || null);
       setEditedLibelle(compteFound?.libelle || '');
@@ -80,11 +61,11 @@ export default function CompteDetailPage() {
   };
 
   const loadMouvements = async () => {
-    if (!entrepriseId || !selectedExercice) return;
+    if (!entreprise || !exercice) return;
 
     setLoading(true);
     try {
-      const ecritures = await ecrituresApi.getAll(entrepriseId, selectedExercice);
+      const ecritures = await ecrituresApi.getAll(entreprise.id, exercice.id);
 
       const mouvementsData: Mouvement[] = [];
       let solde = 0;
@@ -123,9 +104,9 @@ export default function CompteDetailPage() {
     }
   };
 
-  const loadJournaux = async (id: number) => {
+  const loadJournaux = async (entrepriseId: number) => {
     try {
-      const data = await journauxApi.findByEntreprise(id);
+      const data = await journauxApi.findByEntreprise(entrepriseId);
       setJournaux(data);
     } catch (err) {
       console.error('Erreur chargement journaux:', err);
@@ -163,28 +144,8 @@ export default function CompteDetailPage() {
 
   const soldeFinal = totaux.debit - totaux.credit;
 
-  if (!entrepriseId) {
-    return (
-      <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-blue-50">
-        <TopMenu />
-        <div className="max-w-6xl mx-auto p-8">
-          <div className="bg-white rounded-lg shadow-lg p-8">
-            <h2 className="text-2xl font-bold text-gray-900 mb-6">Détail du compte</h2>
-            <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-6">
-              <p className="text-yellow-800 mb-4">
-                ⚠️ Veuillez d'abord sélectionner une entreprise
-              </p>
-              <button
-                onClick={() => router.push('/liste')}
-                className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
-              >
-                Choisir une entreprise
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
-    );
+  if (!entreprise) {
+    return null;
   }
 
   if (loading) {
@@ -270,23 +231,12 @@ export default function CompteDetailPage() {
             </div>
           </div>
 
-          {/* Filtre exercice */}
+          {/* Info exercice */}
           <div className="mb-6">
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              Exercice
-            </label>
-            <select
-              value={selectedExercice || ''}
-              onChange={(e) => setSelectedExercice(Number(e.target.value))}
-              className="w-64 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
-            >
-              <option value="">Sélectionner un exercice</option>
-              {entreprise?.exercices?.map((ex: any) => (
-                <option key={ex.id} value={ex.id}>
-                  Exercice {ex.annee}
-                </option>
-              ))}
-            </select>
+            <p className="text-sm text-gray-700">
+              Exercice : <span className="font-semibold">{exercice?.annee}</span>
+              {' '}({new Date(exercice?.date_debut || '').toLocaleDateString('fr-FR')} - {new Date(exercice?.date_fin || '').toLocaleDateString('fr-FR')})
+            </p>
           </div>
 
           {/* Liste des mouvements */}
@@ -347,7 +297,7 @@ export default function CompteDetailPage() {
                       </td>
                       <td className="px-4 py-3 text-center">
                         <button
-                          onClick={() => router.push(`/ecritures/${mvt.ecritureId}`)}
+                          onClick={() => router.push(`/journaux-edition?ecriture=${mvt.ecritureId}`)}
                           className="text-sm text-blue-600 hover:text-blue-800"
                         >
                           Voir
