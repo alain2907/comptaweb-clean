@@ -1,0 +1,335 @@
+import { useState, useEffect } from 'react';
+import { useRouter } from 'next/router';
+import TopMenu from '../components/TopMenu';
+import { grandLivreApi, type LigneGrandLivre } from '../api/grand-livre';
+import { exercicesApi, type Exercice } from '../api/exercices';
+import { useEntreprise } from '../contexts/EntrepriseContext';
+
+export default function GrandLivreComptablePage() {
+  const router = useRouter();
+  const { entreprise } = useEntreprise();
+  const [lignesGrandLivre, setLignesGrandLivre] = useState<LigneGrandLivre[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [exercices, setExercices] = useState<Exercice[]>([]);
+
+  // Filtres
+  const [dateDebut, setDateDebut] = useState('');
+  const [dateFin, setDateFin] = useState('');
+  const [exerciceId, setExerciceId] = useState<number | undefined>(undefined);
+  const [classesSelectionnees, setClassesSelectionnees] = useState<string[]>([]);
+  const [compteDebut, setCompteDebut] = useState('');
+  const [compteFin, setCompteFin] = useState('');
+
+  useEffect(() => {
+    if (entreprise) {
+      loadExercices(entreprise.id);
+    }
+  }, [entreprise]);
+
+  const loadExercices = async (entrepriseId: number) => {
+    try {
+      const data = await exercicesApi.getByEntreprise(entrepriseId);
+      setExercices(data);
+    } catch (err) {
+      console.error('Erreur chargement exercices:', err);
+    }
+  };
+
+  const loadGrandLivre = async () => {
+    if (!entreprise) return;
+
+    setLoading(true);
+    try {
+      const data = await grandLivreApi.getGrandLivre({
+        entreprise_id: entreprise.id,
+        date_debut: dateDebut || undefined,
+        date_fin: dateFin || undefined,
+        exercice_id: exerciceId,
+        classes: classesSelectionnees.length > 0 ? classesSelectionnees : undefined,
+        compte_debut: compteDebut || undefined,
+        compte_fin: compteFin || undefined,
+      });
+      setLignesGrandLivre(data);
+    } catch (err) {
+      console.error('Erreur chargement grand livre:', err);
+      alert('Erreur lors du chargement du grand livre');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleClasseToggle = (classe: string) => {
+    setClassesSelectionnees(prev =>
+      prev.includes(classe)
+        ? prev.filter(c => c !== classe)
+        : [...prev, classe]
+    );
+  };
+
+  const calculerTotaux = () => {
+    const totalDebit = lignesGrandLivre.reduce((sum, ligne) => sum + ligne.debit, 0);
+    const totalCredit = lignesGrandLivre.reduce((sum, ligne) => sum + ligne.credit, 0);
+
+    return { totalDebit, totalCredit };
+  };
+
+  const formatMontant = (montant: number) => {
+    return new Intl.NumberFormat('fr-FR', {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    }).format(montant);
+  };
+
+  const formatDate = (dateStr: string) => {
+    const date = new Date(dateStr);
+    return date.toLocaleDateString('fr-FR');
+  };
+
+  if (!entreprise) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-blue-50">
+        <TopMenu />
+        <div className="max-w-6xl mx-auto p-8">
+          <div className="bg-white rounded-lg shadow-lg p-8">
+            <h2 className="text-2xl font-bold text-gray-900 mb-6">Grand Livre Comptable</h2>
+            <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-6">
+              <p className="text-yellow-800 mb-4">
+                ⚠️ Veuillez d'abord sélectionner une entreprise
+              </p>
+              <button
+                onClick={() => router.push('/selection-entreprise')}
+                className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
+              >
+                Choisir une entreprise
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  const totaux = calculerTotaux();
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-blue-50">
+      <TopMenu />
+      <div className="max-w-7xl mx-auto p-8">
+        <button
+          onClick={() => router.push(`/dashboard/${entreprise.id}`)}
+          className="mb-4 text-blue-600 hover:text-blue-800 flex items-center gap-2"
+        >
+          ← Retour au dashboard
+        </button>
+
+        <div className="bg-white rounded-lg shadow-lg p-8">
+          <div className="mb-6">
+            <h2 className="text-2xl font-bold text-gray-900 mb-2">Grand Livre Comptable</h2>
+            {entreprise && (
+              <p className="text-gray-600">
+                Entreprise : <span className="font-semibold">{entreprise.raison_sociale}</span>
+              </p>
+            )}
+          </div>
+
+          {/* Filtres */}
+          <div className="mb-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Date de début
+              </label>
+              <input
+                type="date"
+                value={dateDebut}
+                onChange={(e) => setDateDebut(e.target.value)}
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+              />
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Date de fin
+              </label>
+              <input
+                type="date"
+                value={dateFin}
+                onChange={(e) => setDateFin(e.target.value)}
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+              />
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Exercice
+              </label>
+              <select
+                value={exerciceId || ''}
+                onChange={(e) => setExerciceId(e.target.value ? Number(e.target.value) : undefined)}
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+              >
+                <option value="">Tous les exercices</option>
+                {exercices.map((ex) => (
+                  <option key={ex.id} value={ex.id}>
+                    Exercice {ex.annee}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Compte de début
+              </label>
+              <input
+                type="text"
+                value={compteDebut}
+                onChange={(e) => setCompteDebut(e.target.value)}
+                placeholder="Ex: 401000"
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 font-mono"
+              />
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Compte de fin
+              </label>
+              <input
+                type="text"
+                value={compteFin}
+                onChange={(e) => setCompteFin(e.target.value)}
+                placeholder="Ex: 409999"
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 font-mono"
+              />
+            </div>
+          </div>
+
+          {/* Classes */}
+          <div className="mb-6">
+            <label className="block text-sm font-medium text-gray-700 mb-2">
+              Classes de comptes
+            </label>
+            <div className="flex flex-wrap gap-2">
+              {['1', '2', '3', '4', '5', '6', '7'].map((classe) => (
+                <button
+                  key={classe}
+                  onClick={() => handleClasseToggle(classe)}
+                  className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
+                    classesSelectionnees.includes(classe)
+                      ? 'bg-blue-600 text-white'
+                      : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                  }`}
+                >
+                  Classe {classe}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Bouton Générer */}
+          <div className="mb-6">
+            <button
+              onClick={loadGrandLivre}
+              disabled={loading}
+              className="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:bg-gray-400 font-semibold"
+            >
+              {loading ? 'Génération en cours...' : 'Générer le grand livre'}
+            </button>
+          </div>
+
+          {/* Stats */}
+          {lignesGrandLivre.length > 0 && (
+            <div className="mb-6 grid grid-cols-2 md:grid-cols-3 gap-4">
+              <div className="bg-blue-50 border border-blue-200 rounded-lg px-4 py-3">
+                <p className="text-xs text-blue-600 mb-1">Lignes</p>
+                <p className="text-xl font-bold text-blue-900">{lignesGrandLivre.length}</p>
+              </div>
+              <div className="bg-green-50 border border-green-200 rounded-lg px-4 py-3">
+                <p className="text-xs text-green-600 mb-1">Total Débit</p>
+                <p className="text-xl font-bold text-green-900">{formatMontant(totaux.totalDebit)} €</p>
+              </div>
+              <div className="bg-orange-50 border border-orange-200 rounded-lg px-4 py-3">
+                <p className="text-xs text-orange-600 mb-1">Total Crédit</p>
+                <p className="text-xl font-bold text-orange-900">{formatMontant(totaux.totalCredit)} €</p>
+              </div>
+            </div>
+          )}
+
+          {/* Table du grand livre */}
+          {lignesGrandLivre.length > 0 && (
+            <div className="overflow-x-auto">
+              <table className="w-full">
+                <thead>
+                  <tr className="bg-gradient-to-r from-blue-600 to-blue-700 text-white">
+                    <th className="px-4 py-3 text-left text-sm font-semibold">Date</th>
+                    <th className="px-4 py-3 text-left text-sm font-semibold">Pièce</th>
+                    <th className="px-4 py-3 text-left text-sm font-semibold">Libellé</th>
+                    <th className="px-4 py-3 text-left text-sm font-semibold">Compte</th>
+                    <th className="px-4 py-3 text-right text-sm font-semibold">Débit</th>
+                    <th className="px-4 py-3 text-right text-sm font-semibold">Crédit</th>
+                    <th className="px-4 py-3 text-right text-sm font-semibold">Solde</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-gray-200">
+                  {lignesGrandLivre.map((ligne, index) => (
+                    <tr
+                      key={index}
+                      className="hover:bg-blue-50 transition-colors"
+                    >
+                      <td className="px-4 py-3 text-sm">
+                        {formatDate(ligne.date_ecriture)}
+                      </td>
+                      <td className="px-4 py-3 text-sm font-mono">
+                        {ligne.numero_piece}
+                      </td>
+                      <td className="px-4 py-3 text-sm">
+                        {ligne.libelle_ecriture}
+                      </td>
+                      <td className="px-4 py-3 text-sm font-mono font-semibold text-blue-600">
+                        {ligne.numero_compte} - {ligne.libelle_compte}
+                      </td>
+                      <td className="px-4 py-3 text-sm text-right font-mono">
+                        {ligne.debit > 0 ? formatMontant(ligne.debit) : '-'}
+                      </td>
+                      <td className="px-4 py-3 text-sm text-right font-mono">
+                        {ligne.credit > 0 ? formatMontant(ligne.credit) : '-'}
+                      </td>
+                      <td className={`px-4 py-3 text-sm text-right font-mono font-semibold ${
+                        ligne.solde >= 0 ? 'text-green-700' : 'text-orange-700'
+                      }`}>
+                        {formatMontant(ligne.solde)}
+                      </td>
+                    </tr>
+                  ))}
+
+                  {/* Ligne de totaux */}
+                  <tr className="bg-gray-100 font-bold">
+                    <td className="px-4 py-3 text-sm" colSpan={4}>
+                      TOTAUX
+                    </td>
+                    <td className="px-4 py-3 text-sm text-right font-mono">
+                      {formatMontant(totaux.totalDebit)}
+                    </td>
+                    <td className="px-4 py-3 text-sm text-right font-mono">
+                      {formatMontant(totaux.totalCredit)}
+                    </td>
+                    <td className="px-4 py-3 text-sm text-right font-mono">
+                      {formatMontant(totaux.totalDebit - totaux.totalCredit)}
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          )}
+
+          {!loading && lignesGrandLivre.length === 0 && (
+            <div className="text-center py-12">
+              <p className="text-gray-500">
+                Cliquez sur "Générer le grand livre" pour afficher les résultats
+              </p>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
