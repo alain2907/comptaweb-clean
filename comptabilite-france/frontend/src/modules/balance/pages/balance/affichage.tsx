@@ -1,10 +1,10 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/router';
-import TopMenu from '../../../components/TopMenu';
-import { ecrituresApi, type Ecriture } from '../../../api/ecritures';
-import { comptesApi, type Compte } from '../../../api/comptes';
-import { useEntreprise } from '../../../contexts/EntrepriseContext';
-import { exportToCsv, formatDateForFilename } from '../../../utils/csvExport';
+import TopMenu from '../../../../components/TopMenu';
+import { ecrituresApi, type Ecriture } from '../../../../api/ecritures';
+import { comptesApi, type Compte } from '../../../../api/comptes';
+import { useEntreprise } from '../../../../contexts/EntrepriseContext';
+import { exportToCsv, formatDateForFilename } from '../../../../utils/csvExport';
 
 interface LigneBalance {
   numero_compte: string;

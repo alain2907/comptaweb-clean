@@ -10,13 +10,22 @@ Ce module permet de **consulter** la balance comptable avec totaux débit/crédi
 
 ## Fonctionnalités
 
-### Page Balance (`/balance`)
+### Page de sélection (`/balance`)
+- **Filtres de sélection** :
+  - Période (date début / date fin) - **obligatoire**
+  - Raccourcis période : Mois en cours, Mois dernier, Exercice complet
+  - Classe de comptes (1-7) - optionnel
+  - Plage de comptes (du compte X au compte Y) - optionnel
+- **Bouton "Afficher la balance"** : Redirection vers `/balance/affichage?dateDebut=X&dateFin=Y`
+
+### Page d'affichage (`/balance/affichage`)
 - Affichage de tous les comptes ayant des mouvements
 - Colonnes : Compte | Libellé | Débit | Crédit | Solde Débiteur | Solde Créditeur
-- **Filtres** :
+- **Filtres dynamiques** (depuis URL) :
   - Période (date début / date fin)
   - Classe de comptes (1-7)
   - Plage de comptes (du compte X au compte Y)
+  - Mise à jour URL à chaque changement de filtre
 - **Totaux** :
   - Total général débit/crédit
   - Total soldes débiteur/créditeur
@@ -37,7 +46,9 @@ modules/balance/
 ├── README.md
 ├── CHANGELOG.md
 └── pages/
-    └── balance.tsx
+    └── balance/
+        ├── index.tsx           (page de sélection)
+        └── affichage.tsx       (page d'affichage)
 ```
 
 ## Accès
@@ -46,17 +57,36 @@ modules/balance/
 - Comptes → Balance…
 - États → Balance
 
-**URL** : `/balance`
+**URLs** :
+- `/balance` : Page de sélection avec filtres
+- `/balance/affichage?dateDebut=2025-01-01&dateFin=2025-01-31&classe=4` : Affichage de la balance filtrée
 
 ## Fonctionnement
 
-### Chargement des données
+### Flow utilisateur
+
+1. `/balance` : Page de sélection
+   - Utilisateur sélectionne période (obligatoire)
+   - Utilisateur sélectionne classe/plage (optionnel)
+   - Clic "Afficher la balance"
+
+2. Redirection vers `/balance/affichage?dateDebut=X&dateFin=Y&classe=4`
+
+3. Page d'affichage :
+   - Lecture des paramètres URL
+   - Chargement du plan comptable
+   - Chargement des écritures
+   - Calcul de la balance
+   - Affichage du tableau
+
+### Chargement des données (page affichage)
 
 1. Vérification de l'entreprise active (redirection si absente)
-2. Chargement du plan comptable via `comptesApi.getAll(entrepriseId)`
-3. Initialisation des dates avec l'exercice en cours
-4. Chargement des écritures via `ecrituresApi.getAll(entrepriseId, exerciceId)`
-5. Calcul des totaux par compte (filtrage par période)
+2. Lecture des paramètres URL (`dateDebut`, `dateFin`, `classe`, `compteDebut`, `compteFin`)
+3. Chargement du plan comptable via `comptesApi.getAll(entrepriseId)`
+4. Initialisation des dates depuis URL ou exercice en cours
+5. Chargement des écritures via `ecrituresApi.getAll(entrepriseId, exerciceId)`
+6. Calcul des totaux par compte (filtrage par période)
 
 ### Calcul de la balance
 

@@ -1,5 +1,28 @@
 # Changelog - Module Balance
 
+## [2.0.0] - 2025-11-18
+
+### Changement majeur
+- **Séparation en 2 pages** : Sélection + Affichage (comme module journaux-edition)
+- Page `/balance` : Sélection avec filtres (période obligatoire, classe/plage optionnels)
+- Page `/balance/affichage` : Affichage de la balance avec URL params
+
+### Ajouté
+- **Page de sélection** (`/balance`) :
+  - Formulaire de sélection : période (obligatoire), classe, plage de comptes
+  - Raccourcis période : Mois en cours, Mois dernier, Exercice complet
+  - Bouton "Afficher la balance" avec redirection
+- **Paramètres URL** :
+  - `?dateDebut=X&dateFin=Y` : Période
+  - `?classe=4` : Classe de comptes
+  - `?compteDebut=401&compteFin=409` : Plage de comptes
+  - Mise à jour URL automatique lors des changements de filtres
+  - Liens partageables
+
+### Modifié
+- Structure des pages : `balance.tsx` → `balance/index.tsx` + `balance/affichage.tsx`
+- Imports ajustés pour nouvelle profondeur (../../../../)
+
 ## [1.0.0] - 2025-11-18
 
 ### Ajouté
