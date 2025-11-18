@@ -145,6 +145,7 @@ export default function TopMenu() {
         { label: 'Première écriture', action: () => router.push('/premiere-ecriture') },
         { label: '—', action: () => {}, separator: true },
         { label: 'Balance', action: () => router.push('/balance') },
+        { label: 'Balance simplifiée (debug)', action: () => router.push('/balance-simple') },
         { label: 'Balance progressive', action: () => router.push('/balance-progressive') },
         { label: 'Balance âgée', action: () => alert('Balance âgée à venir') },
         { label: 'Comparatif de balances', action: () => alert('Comparatif de balances à venir') },
