@@ -127,7 +127,11 @@ export default function BalancePage() {
         });
 
       const balanceData: LigneBalance[] = Object.keys(totauxParCompte)
-        .sort()
+        .sort((a, b) => {
+          // Tri naturel : compare les numéros de compte correctement
+          // Supporte les comptes purement numériques et alphanumériques
+          return a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' });
+        })
         .map((numeroCompte) => {
           const totaux = totauxParCompte[numeroCompte];
           const solde = totaux.debit - totaux.credit;
