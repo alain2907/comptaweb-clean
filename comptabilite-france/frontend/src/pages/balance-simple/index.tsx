@@ -67,6 +67,15 @@ export default function BalanceSimplePage() {
       console.log('Période:', dateDebut, 'à', dateFin);
       console.log('Classes:', classeDebut, 'à', classeFin);
 
+      // Afficher les 3 premières dates pour debug
+      if (ecritures.length > 0) {
+        console.log('Exemples de dates:');
+        ecritures.slice(0, 3).forEach((e: Ecriture) => {
+          console.log('  - date_ecriture brute:', e.date_ecriture);
+          console.log('  - substring(0,10):', e.date_ecriture.substring(0, 10));
+        });
+      }
+
       const totauxParCompte: { [key: string]: { debit: number; credit: number } } = {};
 
       // Filtrer par période
