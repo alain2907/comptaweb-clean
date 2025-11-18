@@ -17,7 +17,7 @@ export default function ModalEcriture({ ecritureId, onClose }: ModalEcritureProp
   const loadEcriture = async () => {
     try {
       setLoading(true);
-      const data = await ecrituresApi.getById(ecritureId);
+      const data = await ecrituresApi.getOne(ecritureId);
       setEcriture(data);
     } catch (err) {
       console.error('Erreur chargement écriture:', err);
