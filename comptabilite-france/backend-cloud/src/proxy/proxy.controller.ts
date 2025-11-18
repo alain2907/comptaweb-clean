@@ -225,14 +225,27 @@ export class ProxyController {
     @Query('entreprise_id') entrepriseId?: string,
     @Query('exercice_id') exerciceId?: string,
     @Query('journalId') journalId?: string,
+    @Query('journal_id') journalIdAlt?: string,
+    @Query('dateDebut') dateDebut?: string,
+    @Query('dateFin') dateFin?: string,
     @Query('limit') limit = '100',
   ) {
     return this.sendCommand(userId, 'ecritures:list', {
       entrepriseId: entrepriseId ? +entrepriseId : undefined,
       exerciceId: exerciceId ? +exerciceId : undefined,
-      journalId: journalId ? +journalId : undefined,
+      journalId: journalId ? +journalId : (journalIdAlt ? +journalIdAlt : undefined),
+      dateDebut,
+      dateFin,
       limit: +limit,
     });
+  }
+
+  @Get('ecritures/:id')
+  async getEcriture(
+    @Query('userId') userId: string,
+    @Param('id') id: string,
+  ) {
+    return this.sendCommand(userId, 'ecritures:get', { id: +id });
   }
 
   @Post('ecritures')

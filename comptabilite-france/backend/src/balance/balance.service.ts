@@ -50,7 +50,8 @@ export class BalanceService {
     let query = this.ligneEcritureRepository
       .createQueryBuilder('ligne')
       .innerJoin('ligne.ecriture', 'ecriture')
-      .where('ecriture.entreprise_id = :entreprise_id', { entreprise_id });
+      .innerJoin('ecriture.exercice', 'exercice')
+      .where('exercice.entreprise_id = :entreprise_id', { entreprise_id });
 
     // Filtres de date
     if (date_debut) {
