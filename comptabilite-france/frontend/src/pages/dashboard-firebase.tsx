@@ -239,42 +239,127 @@ export default function DashboardFirebase() {
               <p className="text-gray-600">Vérification du backend local...</p>
             </div>
           ) : dashboardState === 'install' ? (
-            // État 1 : Backend pas installé
-            <div className="mt-8 p-6 bg-orange-50 border-2 border-orange-300 rounded-lg">
-              <div className="text-center mb-6">
-                <div className="text-6xl mb-4">⚠️</div>
-                <h2 className="text-2xl font-bold text-gray-800 mb-2">
-                  Étape 1 : Installer le programme sur cet ordinateur
-                </h2>
-                <p className="text-gray-700">
-                  Pour utiliser l'application, vous devez d'abord installer le backend local sur votre Mac.
-                </p>
-              </div>
-
-              <div className="max-w-2xl mx-auto space-y-4">
-                <div className="bg-white border border-orange-200 rounded-lg p-4">
-                  <h3 className="font-semibold text-gray-800 mb-2">📦 Ce qui sera installé :</h3>
-                  <ul className="text-sm text-gray-700 space-y-1 ml-4">
-                    <li>✓ Backend local (serveur NestJS + SQLite)</li>
-                    <li>✓ Base de données locale dans <code className="bg-gray-100 px-1 rounded text-xs">Documents/ComptabiliteFrance/</code></li>
-                    <li>✓ Démarrage automatique à chaque ouverture de session</li>
-                    <li>✓ Données 100% sur votre ordinateur</li>
-                  </ul>
+            // État 1 : Backend non détecté - Afficher les deux options
+            <div className="mt-8 space-y-6">
+              {/* Section Nouvel utilisateur */}
+              <div className="p-6 bg-orange-50 border-2 border-orange-300 rounded-lg">
+                <div className="mb-6">
+                  <div className="flex items-center gap-3 mb-2">
+                    <div className="text-4xl">🆕</div>
+                    <h2 className="text-2xl font-bold text-gray-800">
+                      Nouvel utilisateur
+                    </h2>
+                  </div>
+                  <p className="text-gray-700">
+                    Première utilisation ? Installez le backend local sur votre Mac.
+                  </p>
                 </div>
 
-                <div className="flex gap-3">
-                  <button
-                    onClick={() => router.push('/telecharger')}
-                    className="flex-1 bg-orange-600 hover:bg-orange-700 text-white font-bold py-4 px-6 rounded-lg transition-all shadow-lg"
-                  >
-                    📥 Télécharger le programme pour Mac
-                  </button>
-                  <button
-                    onClick={() => router.push('/guide-installation-mac')}
-                    className="flex-1 bg-white hover:bg-gray-50 text-orange-600 font-semibold py-4 px-6 rounded-lg border-2 border-orange-600 transition-all"
-                  >
-                    📘 Voir le guide d'installation
-                  </button>
+                <div className="space-y-4">
+                  <div className="bg-white border border-orange-200 rounded-lg p-4">
+                    <h3 className="font-semibold text-gray-800 mb-2">📦 Ce qui sera installé :</h3>
+                    <ul className="text-sm text-gray-700 space-y-1 ml-4">
+                      <li>✓ Backend local (serveur NestJS + SQLite)</li>
+                      <li>✓ Base de données locale dans <code className="bg-gray-100 px-1 rounded text-xs">Documents/ComptabiliteFrance/</code></li>
+                      <li>✓ Démarrage automatique à chaque ouverture de session</li>
+                      <li>✓ Données 100% sur votre ordinateur</li>
+                    </ul>
+                  </div>
+
+                  <div className="flex gap-3">
+                    <button
+                      onClick={() => router.push('/telecharger')}
+                      className="flex-1 bg-orange-600 hover:bg-orange-700 text-white font-bold py-4 px-6 rounded-lg transition-all shadow-lg"
+                    >
+                      📥 Télécharger le programme
+                    </button>
+                    <button
+                      onClick={() => router.push('/guide-installation-mac')}
+                      className="flex-1 bg-white hover:bg-gray-50 text-orange-600 font-semibold py-4 px-6 rounded-lg border-2 border-orange-600 transition-all"
+                    >
+                      📘 Guide d'installation
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              {/* Section Utilisateur habituel */}
+              <div className="p-6 bg-blue-50 border-2 border-blue-300 rounded-lg">
+                <div className="mb-6">
+                  <div className="flex items-center gap-3 mb-2">
+                    <div className="text-4xl">🔧</div>
+                    <h2 className="text-2xl font-bold text-gray-800">
+                      Utilisateur habituel
+                    </h2>
+                  </div>
+                  <p className="text-gray-700">
+                    Le backend est installé mais ne répond pas ? Gérez le service.
+                  </p>
+                </div>
+
+                <div className="space-y-4">
+                  <div className="bg-white border border-blue-200 rounded-lg p-4">
+                    <h3 className="font-semibold text-gray-800 mb-2">🛠️ Actions disponibles :</h3>
+                    <ul className="text-sm text-gray-700 space-y-1 ml-4">
+                      <li>• Arrêter le service backend</li>
+                      <li>• Relancer le service backend</li>
+                      <li>• Vérifier les logs d'erreurs</li>
+                      <li>• Réinitialiser la configuration</li>
+                    </ul>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-3">
+                    <button
+                      onClick={() => {
+                        const cmd = 'launchctl unload ~/Library/LaunchAgents/com.comptabilite.france.backend.dev.plist';
+                        navigator.clipboard.writeText(cmd);
+                        alert('Commande copiée ! Collez-la dans le Terminal pour arrêter le service.');
+                      }}
+                      className="bg-red-600 hover:bg-red-700 text-white font-semibold py-3 px-4 rounded-lg transition-all"
+                    >
+                      🛑 Arrêter le service
+                    </button>
+                    <button
+                      onClick={() => {
+                        const cmd = 'launchctl load ~/Library/LaunchAgents/com.comptabilite.france.backend.dev.plist';
+                        navigator.clipboard.writeText(cmd);
+                        alert('Commande copiée ! Collez-la dans le Terminal pour démarrer le service.');
+                      }}
+                      className="bg-green-600 hover:bg-green-700 text-white font-semibold py-3 px-4 rounded-lg transition-all"
+                    >
+                      🚀 Démarrer le service
+                    </button>
+                    <button
+                      onClick={() => {
+                        const cmd = 'tail -f ~/Library/Logs/ComptabiliteFrance/backend-dev.log';
+                        navigator.clipboard.writeText(cmd);
+                        alert('Commande copiée ! Collez-la dans le Terminal pour voir les logs en temps réel.');
+                      }}
+                      className="bg-gray-600 hover:bg-gray-700 text-white font-semibold py-3 px-4 rounded-lg transition-all"
+                    >
+                      📋 Voir les logs
+                    </button>
+                    <button
+                      onClick={() => {
+                        const cmds = [
+                          'launchctl unload ~/Library/LaunchAgents/com.comptabilite.france.backend.dev.plist',
+                          'sleep 2',
+                          'launchctl load ~/Library/LaunchAgents/com.comptabilite.france.backend.dev.plist'
+                        ].join(' && ');
+                        navigator.clipboard.writeText(cmds);
+                        alert('Commandes copiées ! Collez-les dans le Terminal pour redémarrer le service.');
+                      }}
+                      className="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-4 rounded-lg transition-all"
+                    >
+                      🔄 Redémarrer le service
+                    </button>
+                  </div>
+
+                  <div className="bg-yellow-50 border border-yellow-300 rounded-lg p-3">
+                    <p className="text-sm text-gray-700">
+                      <span className="font-semibold">💡 Astuce :</span> Cliquez sur un bouton pour copier la commande, puis collez-la dans le Terminal (⌘+V).
+                    </p>
+                  </div>
                 </div>
               </div>
             </div>
