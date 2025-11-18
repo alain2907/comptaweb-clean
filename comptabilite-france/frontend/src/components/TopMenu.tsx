@@ -183,6 +183,12 @@ export default function TopMenu() {
       ]
     },
     {
+      label: 'Modules',
+      items: [
+        { label: 'Balance Comptable', action: () => router.push('/balance-comptable') },
+      ]
+    },
+    {
       label: 'Fenêtre',
       items: [
         { label: 'Réorganiser', action: () => {} },

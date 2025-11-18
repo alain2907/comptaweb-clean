@@ -7,6 +7,7 @@ import { AppService } from './app.service';
 import { EntreprisesModule } from './entreprises/entreprises.module';
 import { EcrituresModule } from './ecritures/ecritures.module';
 import { ComptesModule } from './comptes/comptes.module';
+import { BalanceModule } from './balance/balance.module';
 import { JournauxModule } from './journaux/journaux.module';
 import { FECModule } from './fec/fec.module';
 import { ExercicesModule } from './exercices/exercices.module';
@@ -43,6 +44,7 @@ import { Exercice } from './exercices/exercice.entity';
     ExercicesModule,
     EcrituresModule,
     ComptesModule,
+    BalanceModule,
     JournauxModule,
     FECModule,
     LibelleCompteMapModule,
