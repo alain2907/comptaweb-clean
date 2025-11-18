@@ -157,12 +157,15 @@ export default function BalancePage() {
       return false;
     }
 
-    // Filtre par plage de comptes
-    if (filterCompteDebut && ligne.numero_compte < filterCompteDebut) {
-      return false;
-    }
-    if (filterCompteFin && ligne.numero_compte > filterCompteFin) {
-      return false;
+    // Filtre par plage de comptes (basé sur le premier chiffre = classe comptable)
+    if (filterCompteDebut || filterCompteFin) {
+      const classeCompte = ligne.numero_compte[0];
+      if (filterCompteDebut && classeCompte < filterCompteDebut) {
+        return false;
+      }
+      if (filterCompteFin && classeCompte > filterCompteFin) {
+        return false;
+      }
     }
 
     return true;
