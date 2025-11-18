@@ -80,8 +80,9 @@ function adjustImports(content, moduleName, depth) {
   const levels = depth + 1;
   const newPath = '../'.repeat(levels);
 
-  // Remplacer ../../../ par le bon nombre de niveaux
-  content = content.replace(/from ['"]\.\.\/\.\.\/\.\.\//g, `from '${newPath}`);
+  // Remplacer tous les chemins relatifs par le bon nombre de niveaux
+  // Capture n'importe quel nombre de ../ au début d'un import
+  content = content.replace(/from ['"]((\.\.\/)+)/g, `from '${newPath}`);
 
   return content;
 }
