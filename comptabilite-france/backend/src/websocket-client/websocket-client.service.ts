@@ -5,6 +5,7 @@ import { EntreprisesService } from '../entreprises/entreprises.service';
 import { ExercicesService } from '../exercices/exercices.service';
 import { EcrituresService } from '../ecritures/ecritures.service';
 import { ComptesService } from '../comptes/comptes.service';
+import { BalanceService } from '../balance/balance.service';
 import { EtatsService } from '../etats/etats.service';
 import { JournauxService } from '../journaux/journaux.service';
 import { TauxTVAService } from '../taux-tva/taux-tva.service';
@@ -28,6 +29,7 @@ export class WebSocketClientService implements OnModuleInit, OnModuleDestroy {
     private exercicesService: ExercicesService,
     private ecrituresService: EcrituresService,
     private comptesService: ComptesService,
+    private balanceService: BalanceService,
     private etatsService: EtatsService,
     private journauxService: JournauxService,
     private tauxTvaService: TauxTVAService,
@@ -196,6 +198,10 @@ export class WebSocketClientService implements OnModuleInit, OnModuleDestroy {
       // Taux TVA
       case 'taux-tva:list':
         return this.executeTauxTvaList(params);
+
+      // Balance Comptable
+      case 'balance:get':
+        return this.executeBalanceGet(params);
 
       // États
       case 'etats:balance':
@@ -378,6 +384,19 @@ export class WebSocketClientService implements OnModuleInit, OnModuleDestroy {
 
   private async executeTauxTvaList(params: { entrepriseId: number }) {
     return await this.tauxTvaService.findByEntreprise(params.entrepriseId);
+  }
+
+  private async executeBalanceGet(params: {
+    entreprise_id: number;
+    date_debut?: string;
+    date_fin?: string;
+    exercice_id?: number;
+    classes?: string[];
+    compte_debut?: string;
+    compte_fin?: string;
+    inclure_comptes_vides?: boolean;
+  }) {
+    return await this.balanceService.calculerBalance(params);
   }
 
   private async executeEtatsBalance(params: {

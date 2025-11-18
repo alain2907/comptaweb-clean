@@ -5,6 +5,7 @@ import { EntreprisesModule } from '../entreprises/entreprises.module';
 import { ExercicesModule } from '../exercices/exercices.module';
 import { EcrituresModule } from '../ecritures/ecritures.module';
 import { ComptesModule } from '../comptes/comptes.module';
+import { BalanceModule } from '../balance/balance.module';
 import { EtatsModule } from '../etats/etats.module';
 import { JournauxModule } from '../journaux/journaux.module';
 import { TauxTVAModule } from '../taux-tva/taux-tva.module';
@@ -16,6 +17,7 @@ import { TauxTVAModule } from '../taux-tva/taux-tva.module';
     ExercicesModule,
     EcrituresModule,
     ComptesModule,
+    BalanceModule,
     EtatsModule,
     JournauxModule,
     TauxTVAModule,
