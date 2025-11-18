@@ -69,7 +69,24 @@ export default function DashboardFirebase() {
     try {
       setCheckingBackend(true);
 
-      // Appeler Koyeb pour vérifier l'état du backend local via WebSocket
+      // PRIORITÉ 1: Vérifier si le backend local est accessible directement
+      try {
+        const localResponse = await fetch('http://localhost:3001/api/entreprises', {
+          method: 'GET',
+          signal: AbortSignal.timeout(2000), // Timeout rapide de 2 secondes
+        });
+
+        if (localResponse.ok) {
+          console.log('✅ Backend local détecté sur localhost:3001');
+          // Backend local accessible directement
+          setDashboardState('ready');
+          return;
+        }
+      } catch (localError) {
+        console.log('Backend local non accessible directement, essai via Koyeb...');
+      }
+
+      // PRIORITÉ 2: Appeler Koyeb pour vérifier l'état du backend local via WebSocket
       const cloudApiUrl = process.env.NEXT_PUBLIC_CLOUD_API_URL || 'https://actual-mariya-comptabilite-68bab61c.koyeb.app/api';
       const statusResponse = await fetch(`${cloudApiUrl}/proxy/backend/status?userId=${firebaseUid}`, {
         method: 'GET',

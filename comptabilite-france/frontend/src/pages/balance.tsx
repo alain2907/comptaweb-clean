@@ -4,6 +4,7 @@ import TopMenu from '../components/TopMenu';
 import { ecrituresApi, type Ecriture } from '../api/ecritures';
 import { comptesApi, type Compte } from '../api/comptes';
 import { useEntreprise } from '../contexts/EntrepriseContext';
+import { exportToCsv, formatDateForFilename } from '../utils/csvExport';
 
 interface LigneBalance {
   numero_compte: string;
@@ -21,72 +22,80 @@ export default function BalancePage() {
   const [loading, setLoading] = useState(true);
   const [comptes, setComptes] = useState<Compte[]>([]);
   const [filterClasse, setFilterClasse] = useState<string>('');
-
-  console.log('[Balance] Render', { entreprise: entreprise?.id, exercice: exercice?.id, comptesCount: comptes.length, loading });
+  const [dateDebut, setDateDebut] = useState<string>('');
+  const [dateFin, setDateFin] = useState<string>('');
+  const [filterCompteDebut, setFilterCompteDebut] = useState<string>('');
+  const [filterCompteFin, setFilterCompteFin] = useState<string>('');
 
   useEffect(() => {
-    console.log('[Balance] useEffect entreprise check', { entreprise: entreprise?.id });
     if (!entreprise) {
       router.push('/selection-entreprise');
     }
   }, [entreprise, router]);
 
   useEffect(() => {
-    console.log('[Balance] useEffect loadComptes', { entreprise: entreprise?.id, exercice: exercice?.id });
-    if (entreprise && exercice) {
-      loadComptes(entreprise.id, exercice.id);
+    if (entreprise) {
+      loadComptes(entreprise.id);
     }
-  }, [entreprise, exercice]);
+  }, [entreprise]);
 
   useEffect(() => {
-    console.log('[Balance] useEffect calculerBalance', { entreprise: entreprise?.id, exercice: exercice?.id, comptesCount: comptes.length });
-    if (entreprise && exercice && comptes.length > 0) {
+    if (exercice) {
+      setDateDebut(exercice.date_debut);
+      setDateFin(exercice.date_fin);
+    }
+  }, [exercice]);
+
+  useEffect(() => {
+    if (entreprise && exercice && comptes.length > 0 && dateDebut && dateFin) {
       calculerBalance();
     }
-  }, [entreprise, exercice, comptes]);
+  }, [entreprise, exercice, comptes, dateDebut, dateFin]);
 
-  const loadComptes = async (id: number, exerciceId: number) => {
-    console.log('[Balance] loadComptes appelé', { id, exerciceId });
+  const loadComptes = async (id: number) => {
     try {
-      const data = await comptesApi.getAll(id, exerciceId);
-      console.log('[Balance] Comptes chargés', { count: data.length, data });
+      const data = await comptesApi.getAll(id);
       setComptes(data);
     } catch (err) {
-      console.error('[Balance] Erreur chargement comptes:', err);
+      console.error('Erreur chargement comptes:', err);
     }
   };
 
   const calculerBalance = async () => {
     if (!entreprise || !exercice) return;
 
-    console.log('[Balance] calculerBalance appelé', { entrepriseId: entreprise.id, exerciceId: exercice.id });
     setLoading(true);
     try {
       const ecritures = await ecrituresApi.getAll(entreprise.id, exercice.id);
-      console.log('[Balance] Écritures chargées', { count: ecritures.length });
 
-      // Calculer les totaux par compte
       const totauxParCompte: { [key: string]: { debit: number; credit: number } } = {};
 
-      ecritures.forEach((ecriture: Ecriture) => {
-        ecriture.lignes.forEach((ligne) => {
-          const compte = ligne.numero_compte;
-          if (!totauxParCompte[compte]) {
-            totauxParCompte[compte] = { debit: 0, credit: 0 };
-          }
-          totauxParCompte[compte].debit += Number(ligne.debit) || 0;
-          totauxParCompte[compte].credit += Number(ligne.credit) || 0;
-        });
-      });
+      // Filtrer par période
+      const dateDebutFilter = new Date(dateDebut);
+      const dateFinFilter = new Date(dateFin);
 
-      // Créer la balance
+      ecritures
+        .filter((ecriture: Ecriture) => {
+          const dateEcriture = new Date(ecriture.date_ecriture);
+          return dateEcriture >= dateDebutFilter && dateEcriture <= dateFinFilter;
+        })
+        .forEach((ecriture: Ecriture) => {
+          ecriture.lignes.forEach((ligne) => {
+            const compte = ligne.numero_compte;
+            if (!totauxParCompte[compte]) {
+              totauxParCompte[compte] = { debit: 0, credit: 0 };
+            }
+            totauxParCompte[compte].debit += Number(ligne.debit) || 0;
+            totauxParCompte[compte].credit += Number(ligne.credit) || 0;
+          });
+        });
+
       const balanceData: LigneBalance[] = Object.keys(totauxParCompte)
         .sort()
         .map((numeroCompte) => {
           const totaux = totauxParCompte[numeroCompte];
           const solde = totaux.debit - totaux.credit;
 
-          // Récupérer le libellé du compte
           const compte = comptes.find(c => c.numero_compte === numeroCompte);
           const libelle = compte?.libelle || 'Compte inconnu';
 
@@ -99,7 +108,7 @@ export default function BalancePage() {
             soldeCrediteur: solde < 0 ? Math.abs(solde) : 0,
           };
         })
-        .filter(ligne => ligne.debitTotal !== 0 || ligne.creditTotal !== 0); // Exclure les comptes sans mouvement
+        .filter(ligne => ligne.debitTotal !== 0 || ligne.creditTotal !== 0);
 
       setBalance(balanceData);
     } catch (err) {
@@ -109,12 +118,23 @@ export default function BalancePage() {
     }
   };
 
-  // Filtrage par classe de compte
-  const filteredBalance = filterClasse
-    ? balance.filter(ligne => ligne.numero_compte.startsWith(filterClasse))
-    : balance;
+  const filteredBalance = balance.filter(ligne => {
+    // Filtre par classe
+    if (filterClasse && !ligne.numero_compte.startsWith(filterClasse)) {
+      return false;
+    }
 
-  // Calcul des totaux
+    // Filtre par plage de comptes
+    if (filterCompteDebut && ligne.numero_compte < filterCompteDebut) {
+      return false;
+    }
+    if (filterCompteFin && ligne.numero_compte > filterCompteFin) {
+      return false;
+    }
+
+    return true;
+  });
+
   const totaux = filteredBalance.reduce(
     (acc, ligne) => ({
       debit: acc.debit + ligne.debitTotal,
@@ -125,12 +145,43 @@ export default function BalancePage() {
     { debit: 0, credit: 0, soldeDebiteur: 0, soldeCrediteur: 0 }
   );
 
+  const handleExportCsv = () => {
+    const csvData = filteredBalance.map(ligne => ({
+      'Compte': ligne.numero_compte,
+      'Libellé': ligne.libelle,
+      'Débit': ligne.debitTotal,
+      'Crédit': ligne.creditTotal,
+      'Solde Débiteur': ligne.soldeDebiteur,
+      'Solde Créditeur': ligne.soldeCrediteur,
+    }));
+
+    // Ajouter la ligne de totaux
+    csvData.push({
+      'Compte': 'TOTAUX',
+      'Libellé': '',
+      'Débit': totaux.debit,
+      'Crédit': totaux.credit,
+      'Solde Débiteur': totaux.soldeDebiteur,
+      'Solde Créditeur': totaux.soldeCrediteur,
+    });
+
+    const filename = `balance_${entreprise?.raison_sociale.replace(/\s/g, '_')}_${formatDateForFilename()}.csv`;
+    exportToCsv(csvData, filename);
+  };
+
+  const handleCompteClick = (numeroCompte: string) => {
+    router.push(`/comptes/${numeroCompte}`);
+  };
+
   if (!entreprise) return null;
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <p className="text-gray-500">Chargement...</p>
+      <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-blue-50">
+        <TopMenu />
+        <div className="flex items-center justify-center h-full p-8">
+          <p className="text-gray-500">Chargement...</p>
+        </div>
       </div>
     );
   }
@@ -139,30 +190,66 @@ export default function BalancePage() {
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-blue-50">
       <TopMenu />
       <div className="max-w-7xl mx-auto p-8">
-        <button
-          onClick={() => router.push(`/dashboard/${entreprise.id}`)}
-          className="mb-4 text-blue-600 hover:text-blue-800 flex items-center gap-2"
-        >
-          ← Retour au dashboard
-        </button>
-
         <div className="bg-white rounded-lg shadow-lg p-8">
-          <div className="mb-6">
-            <h2 className="text-2xl font-bold text-gray-900 mb-2">Balance Comptable</h2>
-            <p className="text-gray-600">
-              Entreprise : <span className="font-semibold">{entreprise.raison_sociale}</span>
-            </p>
+          <div className="mb-6 flex justify-between items-start">
+            <div>
+              <h2 className="text-2xl font-bold text-gray-900 mb-2">Balance Comptable</h2>
+              <p className="text-gray-600">
+                {entreprise.raison_sociale} - Exercice {exercice && new Date(exercice.date_debut).getFullYear()}
+              </p>
+            </div>
+            <button
+              onClick={handleExportCsv}
+              className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 font-medium flex items-center gap-2"
+              title="Exporter en CSV"
+            >
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+              </svg>
+              Exporter CSV
+            </button>
           </div>
 
           {/* Filtres */}
-          <div className="mb-6">
+          <div className="mb-6 space-y-4">
+            {/* Période */}
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Date début</label>
+                <input
+                  type="date"
+                  value={dateDebut}
+                  onChange={(e) => setDateDebut(e.target.value)}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Date fin</label>
+                <input
+                  type="date"
+                  value={dateFin}
+                  onChange={(e) => setDateFin(e.target.value)}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                />
+              </div>
+            </div>
+
+            {/* Classe de comptes */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                Classe de comptes
-              </label>
+              <label className="block text-sm font-medium text-gray-700 mb-1">Classe de comptes</label>
               <select
                 value={filterClasse}
-                onChange={(e) => setFilterClasse(e.target.value)}
+                onChange={(e) => {
+                  setFilterClasse(e.target.value);
+                  // Auto-remplir la plage de comptes selon la classe
+                  if (e.target.value) {
+                    setFilterCompteDebut(e.target.value);
+                    setFilterCompteFin(e.target.value + '9999999');
+                  } else {
+                    setFilterCompteDebut('');
+                    setFilterCompteFin('');
+                  }
+                }}
                 className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
               >
                 <option value="">Toutes les classes</option>
@@ -175,107 +262,102 @@ export default function BalancePage() {
                 <option value="7">Classe 7 - Produits</option>
               </select>
             </div>
-          </div>
 
-          {/* Actions */}
-          <div className="mb-6 flex gap-4">
-            <button
-              onClick={() => window.print()}
-              className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
-            >
-              📄 Imprimer
-            </button>
-          </div>
-
-          {/* Balance */}
-          {filteredBalance.length === 0 ? (
-            <div className="text-center py-12">
-              <p className="text-gray-500 mb-4">Aucune écriture pour cet exercice</p>
-              <button
-                onClick={() => router.push('/saisie')}
-                className="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium"
-              >
-                Créer la première écriture
-              </button>
-            </div>
-          ) : (
-            <div className="overflow-x-auto">
-              <table className="min-w-full bg-white border border-gray-200">
-                <thead className="bg-gray-50">
-                  <tr>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider border-b">
-                      Compte
-                    </th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider border-b">
-                      Libellé
-                    </th>
-                    <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider border-b">
-                      Débit
-                    </th>
-                    <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider border-b">
-                      Crédit
-                    </th>
-                    <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider border-b">
-                      Solde Débiteur
-                    </th>
-                    <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider border-b">
-                      Solde Créditeur
-                    </th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-gray-200">
-                  {filteredBalance.map((ligne, idx) => (
-                    <tr
-                      key={idx}
-                      onClick={() => router.push(`/comptes/${ligne.numero_compte}`)}
-                      className="hover:bg-blue-50 cursor-pointer transition-colors"
-                    >
-                      <td className="px-4 py-3 text-sm font-mono text-blue-600 font-semibold">{ligne.numero_compte}</td>
-                      <td className="px-4 py-3 text-sm text-gray-700">{ligne.libelle}</td>
-                      <td className="px-4 py-3 text-sm text-right font-mono text-gray-900">
-                        {ligne.debitTotal > 0 ? ligne.debitTotal.toFixed(2) : ''}
-                      </td>
-                      <td className="px-4 py-3 text-sm text-right font-mono text-gray-900">
-                        {ligne.creditTotal > 0 ? ligne.creditTotal.toFixed(2) : ''}
-                      </td>
-                      <td className="px-4 py-3 text-sm text-right font-mono text-gray-900">
-                        {ligne.soldeDebiteur > 0 ? ligne.soldeDebiteur.toFixed(2) : ''}
-                      </td>
-                      <td className="px-4 py-3 text-sm text-right font-mono text-gray-900">
-                        {ligne.soldeCrediteur > 0 ? ligne.soldeCrediteur.toFixed(2) : ''}
-                      </td>
-                    </tr>
-                  ))}
-                  {/* Ligne de totaux */}
-                  <tr className="bg-blue-50 font-bold">
-                    <td colSpan={2} className="px-4 py-3 text-sm text-blue-900">TOTAUX</td>
-                    <td className="px-4 py-3 text-sm text-right font-mono text-blue-900">
-                      {totaux.debit.toFixed(2)}
-                    </td>
-                    <td className="px-4 py-3 text-sm text-right font-mono text-blue-900">
-                      {totaux.credit.toFixed(2)}
-                    </td>
-                    <td className="px-4 py-3 text-sm text-right font-mono text-blue-900">
-                      {totaux.soldeDebiteur.toFixed(2)}
-                    </td>
-                    <td className="px-4 py-3 text-sm text-right font-mono text-blue-900">
-                      {totaux.soldeCrediteur.toFixed(2)}
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
-
-              <div className="mt-4 text-sm text-gray-600">
-                <p>{filteredBalance.length} compte{filteredBalance.length > 1 ? 's' : ''} affiché{filteredBalance.length > 1 ? 's' : ''}</p>
-                <p className="mt-2">
-                  Équilibre : {totaux.debit.toFixed(2)} = {totaux.credit.toFixed(2)}
-                  {Math.abs(totaux.debit - totaux.credit) < 0.01
-                    ? ' ✅ Équilibrée'
-                    : ' ⚠️ Déséquilibrée'}
-                </p>
+            {/* Plage de comptes */}
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Du compte</label>
+                <input
+                  type="text"
+                  value={filterCompteDebut}
+                  onChange={(e) => setFilterCompteDebut(e.target.value)}
+                  placeholder="Ex: 401"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 font-mono"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Au compte</label>
+                <input
+                  type="text"
+                  value={filterCompteFin}
+                  onChange={(e) => setFilterCompteFin(e.target.value)}
+                  placeholder="Ex: 409"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 font-mono"
+                />
               </div>
             </div>
-          )}
+          </div>
+
+          {/* Tableau */}
+          <div className="overflow-x-auto">
+            {filteredBalance.length === 0 ? (
+              <div className="text-center py-12">
+                <p className="text-gray-500 mb-4">Aucune écriture pour cet exercice</p>
+                <button
+                  onClick={() => router.push('/saisie')}
+                  className="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium"
+                >
+                  Créer la première écriture
+                </button>
+              </div>
+            ) : (
+              <>
+                <table className="min-w-full bg-white border border-gray-200">
+                  <thead className="bg-gray-50">
+                    <tr>
+                      <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider border-b">Compte</th>
+                      <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider border-b">Libellé</th>
+                      <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider border-b">Débit</th>
+                      <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider border-b">Crédit</th>
+                      <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider border-b">Solde Débiteur</th>
+                      <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider border-b">Solde Créditeur</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-gray-200">
+                    {filteredBalance.map((ligne, idx) => (
+                      <tr
+                        key={idx}
+                        onClick={() => handleCompteClick(ligne.numero_compte)}
+                        className="hover:bg-blue-50 cursor-pointer transition-colors"
+                      >
+                        <td className="px-4 py-3 text-sm font-mono text-blue-600 font-semibold hover:underline">{ligne.numero_compte}</td>
+                        <td className="px-4 py-3 text-sm text-gray-700">{ligne.libelle}</td>
+                        <td className="px-4 py-3 text-sm text-right font-mono text-gray-900">
+                          {ligne.debitTotal > 0 ? ligne.debitTotal.toFixed(2) : ''}
+                        </td>
+                        <td className="px-4 py-3 text-sm text-right font-mono text-gray-900">
+                          {ligne.creditTotal > 0 ? ligne.creditTotal.toFixed(2) : ''}
+                        </td>
+                        <td className="px-4 py-3 text-sm text-right font-mono text-gray-900">
+                          {ligne.soldeDebiteur > 0 ? ligne.soldeDebiteur.toFixed(2) : ''}
+                        </td>
+                        <td className="px-4 py-3 text-sm text-right font-mono text-gray-900">
+                          {ligne.soldeCrediteur > 0 ? ligne.soldeCrediteur.toFixed(2) : ''}
+                        </td>
+                      </tr>
+                    ))}
+                    <tr className="bg-blue-50 font-bold">
+                      <td colSpan={2} className="px-4 py-3 text-sm text-blue-900">TOTAUX</td>
+                      <td className="px-4 py-3 text-sm text-right font-mono text-blue-900">{totaux.debit.toFixed(2)}</td>
+                      <td className="px-4 py-3 text-sm text-right font-mono text-blue-900">{totaux.credit.toFixed(2)}</td>
+                      <td className="px-4 py-3 text-sm text-right font-mono text-blue-900">{totaux.soldeDebiteur.toFixed(2)}</td>
+                      <td className="px-4 py-3 text-sm text-right font-mono text-blue-900">{totaux.soldeCrediteur.toFixed(2)}</td>
+                    </tr>
+                  </tbody>
+                </table>
+
+                <div className="mt-4 text-sm text-gray-600">
+                  <p>{filteredBalance.length} compte{filteredBalance.length > 1 ? 's' : ''} affiché{filteredBalance.length > 1 ? 's' : ''}</p>
+                  <p className="mt-2">
+                    Équilibre : {totaux.debit.toFixed(2)} = {totaux.credit.toFixed(2)}
+                    {Math.abs(totaux.debit - totaux.credit) < 0.01
+                      ? ' ✅ Équilibrée'
+                      : ' ⚠️ Déséquilibrée'}
+                  </p>
+                </div>
+              </>
+            )}
+          </div>
         </div>
       </div>
     </div>
