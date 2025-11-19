@@ -14,6 +14,7 @@ import { TauxTVAService } from '../taux-tva/taux-tva.service';
 import { FECService } from '../fec/fec.service';
 import { FacturesService } from '../factures/factures.service';
 import { FacturesAutoService } from '../factures/factures-auto.service';
+import { LibelleCompteMapService } from '../libelle-compte-maps/libelle-compte-map.service';
 
 /**
  * Client WebSocket pour se connecter au serveur Koyeb
@@ -43,6 +44,7 @@ export class WebSocketClientService implements OnModuleInit, OnModuleDestroy {
     private fecService: FECService,
     private facturesService: FacturesService,
     private facturesAutoService: FacturesAutoService,
+    private libelleCompteMapService: LibelleCompteMapService,
   ) {}
 
   onModuleInit() {
@@ -238,6 +240,14 @@ export class WebSocketClientService implements OnModuleInit, OnModuleDestroy {
         return this.executeFacturesBalanceClients(params);
       case 'factures:incrementer':
         return this.executeFacturesIncrementer(params);
+
+      // Libellé-Compte Maps
+      case 'libelle-compte-maps:find':
+        return this.executeLibelleCompteMapsFindByEntreprise(params);
+      case 'libelle-compte-maps:upsert':
+        return this.executeLibelleCompteMapsUpsert(params);
+      case 'libelle-compte-maps:delete':
+        return this.executeLibelleCompteMapsDelete(params);
 
       default:
         throw new Error(`Commande inconnue: ${command}`);
@@ -528,6 +538,27 @@ export class WebSocketClientService implements OnModuleInit, OnModuleDestroy {
       params.exerciceId,
       params.nbFactures,
     );
+    return { success: true };
+  }
+
+  private async executeLibelleCompteMapsFindByEntreprise(params: { entreprise_id: number }) {
+    return await this.libelleCompteMapService.findByEntreprise(params.entreprise_id);
+  }
+
+  private async executeLibelleCompteMapsUpsert(params: {
+    entreprise_id: number;
+    libelle: string;
+    numero_compte: string;
+  }) {
+    return await this.libelleCompteMapService.upsert(
+      params.entreprise_id,
+      params.libelle,
+      params.numero_compte,
+    );
+  }
+
+  private async executeLibelleCompteMapsDelete(params: { id: number }) {
+    await this.libelleCompteMapService.delete(params.id);
     return { success: true };
   }
 

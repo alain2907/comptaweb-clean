@@ -11,7 +11,7 @@ export interface LibelleCompteMap {
 
 export const libelleCompteMapsApi = {
   async findByEntreprise(entrepriseId: number): Promise<LibelleCompteMap[]> {
-    return localApiGet<LibelleCompteMap[]>(`/api/libelle-compte-maps?entreprise_id=${entrepriseId}`);
+    return localApiGet<LibelleCompteMap[]>(`/libelle-compte-maps?entreprise_id=${entrepriseId}`);
   },
 
   async upsert(
@@ -19,7 +19,7 @@ export const libelleCompteMapsApi = {
     libelle: string,
     numeroCompte: string,
   ): Promise<LibelleCompteMap> {
-    return localApiPost<LibelleCompteMap>('/api/libelle-compte-maps', {
+    return localApiPost<LibelleCompteMap>('/libelle-compte-maps', {
       entreprise_id: entrepriseId,
       libelle,
       numero_compte: numeroCompte,
@@ -27,6 +27,6 @@ export const libelleCompteMapsApi = {
   },
 
   async delete(id: number): Promise<void> {
-    await localApiDelete<void>(`/api/libelle-compte-maps/${id}`);
+    await localApiDelete<void>(`/libelle-compte-maps/${id}`);
   },
 };
