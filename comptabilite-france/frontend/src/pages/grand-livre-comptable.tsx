@@ -21,12 +21,22 @@ export default function GrandLivreComptablePage() {
   const router = useRouter();
   const { user, loading: authLoading } = useAuth();
   const { entreprise } = useEntreprise();
+
+  // États - TOUS les hooks doivent être déclarés AVANT tout return
   const [lignesGrandLivre, setLignesGrandLivre] = useState<LigneGrandLivre[]>([]);
   const [comptesGroupes, setComptesGroupes] = useState<CompteGrandLivre[]>([]);
   const [comptesOuverts, setComptesOuverts] = useState<Set<string>>(new Set());
   const [loading, setLoading] = useState(false);
   const [exercices, setExercices] = useState<Exercice[]>([]);
   const [ecritureSelectionnee, setEcritureSelectionnee] = useState<number | null>(null);
+
+  // Filtres
+  const [dateDebut, setDateDebut] = useState('');
+  const [dateFin, setDateFin] = useState('');
+  const [exerciceId, setExerciceId] = useState<number | undefined>(undefined);
+  const [classesSelectionnees, setClassesSelectionnees] = useState<string[]>([]);
+  const [compteDebut, setCompteDebut] = useState('');
+  const [compteFin, setCompteFin] = useState('');
 
   // Afficher loader pendant vérification auth
   if (authLoading) {
@@ -42,14 +52,6 @@ export default function GrandLivreComptablePage() {
   if (!user) {
     return null; // Redirection en cours
   }
-
-  // Filtres
-  const [dateDebut, setDateDebut] = useState('');
-  const [dateFin, setDateFin] = useState('');
-  const [exerciceId, setExerciceId] = useState<number | undefined>(undefined);
-  const [classesSelectionnees, setClassesSelectionnees] = useState<string[]>([]);
-  const [compteDebut, setCompteDebut] = useState('');
-  const [compteFin, setCompteFin] = useState('');
 
   useEffect(() => {
     if (entreprise) {
