@@ -123,32 +123,34 @@ export class FECService {
         ecrituresMap.get(key)!.push(line);
       }
 
-      // Détecter l'année depuis les données FEC
-      let yearFromFEC = new Date().getFullYear();
-      if (fecLines.length > 0 && fecLines[0].EcritureDate) {
-        try {
-          const firstDate = this.parseFECDate(fecLines[0].EcritureDate);
-          yearFromFEC = firstDate.getFullYear();
-        } catch (e) {
-          // Utiliser l'année actuelle en cas d'erreur
-        }
-      }
-
-      // Vérifier ou créer l'exercice
-      let exercice = await this.exerciceRepository.findOne({
+      // Vérifier l'exercice
+      const exercice = await this.exerciceRepository.findOne({
         where: { id: exerciceId },
       });
 
       if (!exercice) {
-        // Créer l'exercice automatiquement avec l'année détectée
-        exercice = this.exerciceRepository.create({
-          entreprise_id: entrepriseId,
-          annee: yearFromFEC,
-          date_debut: new Date(`${yearFromFEC}-01-01`),
-          date_fin: new Date(`${yearFromFEC}-12-31`),
-          cloture: false,
-        });
-        exercice = await this.exerciceRepository.save(exercice);
+        throw new Error(`Exercice ${exerciceId} introuvable`);
+      }
+
+      // Détecter l'année depuis les données FEC et valider
+      if (fecLines.length > 0 && fecLines[0].EcritureDate) {
+        try {
+          const firstDate = this.parseFECDate(fecLines[0].EcritureDate);
+          const yearFromFEC = firstDate.getFullYear();
+
+          // Vérifier que l'année du FEC correspond à l'exercice sélectionné
+          if (yearFromFEC !== exercice.annee) {
+            throw new Error(
+              `Les écritures du fichier FEC sont de l'année ${yearFromFEC} mais l'exercice sélectionné est ${exercice.annee}. ` +
+              `Veuillez sélectionner l'exercice ${yearFromFEC} ou créer un nouvel exercice pour cette année.`
+            );
+          }
+        } catch (e) {
+          if (e.message.includes('exercice sélectionné')) {
+            throw e; // Relancer l'erreur de validation
+          }
+          // Ignorer les erreurs de parsing de date
+        }
       }
 
       // Importer chaque écriture
