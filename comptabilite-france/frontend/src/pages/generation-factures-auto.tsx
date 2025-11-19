@@ -525,7 +525,18 @@ export default function GenerationFacturesAutoPage() {
                           <td className="px-4 py-2 text-sm">{facture.date}</td>
                           <td className="px-4 py-2 text-sm">{facture.journal}</td>
                           <td className="px-4 py-2 text-sm text-purple-600 font-semibold">{facture.numeroFacture}</td>
-                          <td className="px-4 py-2 text-sm font-mono text-blue-600">{facture.compteProduit}</td>
+                          <td className="px-4 py-2 text-sm">
+                            <input
+                              type="text"
+                              value={facture.compteProduit}
+                              onChange={(e) => {
+                                const newFactures = [...factures];
+                                newFactures[idx].compteProduit = e.target.value;
+                                setFactures(newFactures);
+                              }}
+                              className="w-24 px-2 py-1 border border-gray-300 rounded font-mono text-blue-600 focus:ring-2 focus:ring-blue-500"
+                            />
+                          </td>
                           <td className="px-4 py-2 text-sm text-right font-mono">-</td>
                           <td className="px-4 py-2 text-sm text-right font-mono">{facture.montantProduit.toFixed(2)}</td>
                           <td className="px-4 py-2 text-sm text-center">{facture.tauxTVA === 0 ? 'Non soumis' : ''}</td>
@@ -535,7 +546,18 @@ export default function GenerationFacturesAutoPage() {
                             <td className="px-4 py-2 text-sm">{facture.date}</td>
                             <td className="px-4 py-2 text-sm">{facture.journal}</td>
                             <td className="px-4 py-2 text-sm text-purple-600 font-semibold">{facture.numeroFacture}</td>
-                            <td className="px-4 py-2 text-sm font-mono text-blue-600">{facture.compteTVA}</td>
+                            <td className="px-4 py-2 text-sm">
+                              <input
+                                type="text"
+                                value={facture.compteTVA}
+                                onChange={(e) => {
+                                  const newFactures = [...factures];
+                                  newFactures[idx].compteTVA = e.target.value;
+                                  setFactures(newFactures);
+                                }}
+                                className="w-24 px-2 py-1 border border-gray-300 rounded font-mono text-blue-600 focus:ring-2 focus:ring-blue-500"
+                              />
+                            </td>
                             <td className="px-4 py-2 text-sm text-right font-mono">-</td>
                             <td className="px-4 py-2 text-sm text-right font-mono">{facture.montantTVA.toFixed(2)}</td>
                             <td className="px-4 py-2 text-sm text-center text-orange-600 font-semibold">{facture.tauxTVA}%</td>

@@ -78,17 +78,17 @@ export class FacturesAutoService {
       const credit = parseFloat(lignes?.total_credit) || 0;
       const solde = debit - credit;
 
-      // Ne garder que les clients avec un solde créditeur (négatif)
-      if (solde < 0) {
-        balances.push({
-          compteClient: compte.numero_compte,
-          nomClient: compte.libelle,
-          solde: Math.abs(solde),
-          tauxTVA: compte.taux_tva ?? 0,
-          compteProduit: compte.compte_charge || '7',
-          compteTVA: compte.compte_tva || '44571',
-        });
-      }
+      // Retourner tous les comptes, même ceux avec solde 0
+      // Pour VE: solde négatif = client créditeur (doit de l'argent)
+      // Pour HA: solde positif = fournisseur débiteur (on doit de l'argent)
+      balances.push({
+        compteClient: compte.numero_compte,
+        nomClient: compte.libelle,
+        solde: Math.abs(solde),
+        tauxTVA: compte.taux_tva ?? 0,
+        compteProduit: compte.compte_charge || (typeJournal === 'VE' ? '7' : '6'),
+        compteTVA: compte.compte_tva || (typeJournal === 'VE' ? '44571' : '44566'),
+      });
     }
 
     return balances;
