@@ -25,10 +25,12 @@ export const facturesApi = {
     entrepriseId: number,
     exerciceId: number,
     mois: number,
-    annee: number
+    annee: number,
+    typeJournal?: 'VE' | 'HA'
   ): Promise<{ balances: ClientBalance[] }> {
+    const typeParam = typeJournal ? `&typeJournal=${typeJournal}` : '';
     const response = await localApiCall(
-      `/factures/balance-clients?entrepriseId=${entrepriseId}&exerciceId=${exerciceId}&mois=${mois}&annee=${annee}`,
+      `/factures/balance-clients?entrepriseId=${entrepriseId}&exerciceId=${exerciceId}&mois=${mois}&annee=${annee}${typeParam}`,
       { method: 'GET' }
     );
     return response.json();

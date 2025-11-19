@@ -27,18 +27,31 @@ export class FacturesAutoService {
     exerciceId: number,
     mois: number,
     annee: number,
+    typeJournal: 'VE' | 'HA' = 'VE',
   ): Promise<ClientBalance[]> {
     // Calculer les dates de début et fin du mois
     const dateDebut = new Date(annee, mois - 1, 1);
     const dateFin = new Date(annee, mois, 0, 23, 59, 59, 999);
 
-    // Récupérer tous les comptes clients (411 et 412)
-    const comptesClients = await this.comptesRepository.find({
-      where: [
-        { entreprise_id: entrepriseId, numero_compte: Like('411%') },
-        { entreprise_id: entrepriseId, numero_compte: Like('412%') },
-      ],
-    });
+    // Récupérer les comptes selon le type de journal
+    let comptesClients: Compte[];
+    if (typeJournal === 'VE') {
+      // Comptes clients pour factures de ventes
+      comptesClients = await this.comptesRepository.find({
+        where: [
+          { entreprise_id: entrepriseId, numero_compte: Like('411%') },
+          { entreprise_id: entrepriseId, numero_compte: Like('412%') },
+        ],
+      });
+    } else {
+      // Comptes fournisseurs pour factures d'achats
+      comptesClients = await this.comptesRepository.find({
+        where: [
+          { entreprise_id: entrepriseId, numero_compte: Like('401%') },
+          { entreprise_id: entrepriseId, numero_compte: Like('402%') },
+        ],
+      });
+    }
 
     const balances: ClientBalance[] = [];
 

@@ -41,12 +41,14 @@ export class FacturesController {
     @Query('exerciceId') exerciceId: string,
     @Query('mois') mois: string,
     @Query('annee') annee: string,
+    @Query('typeJournal') typeJournal?: 'VE' | 'HA',
   ) {
     const balances = await this.facturesAutoService.getBalanceClients(
       parseInt(entrepriseId),
       parseInt(exerciceId),
       parseInt(mois),
       parseInt(annee),
+      typeJournal || 'VE',
     );
     return { balances };
   }

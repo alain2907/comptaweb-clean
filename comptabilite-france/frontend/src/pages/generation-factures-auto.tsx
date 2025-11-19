@@ -63,7 +63,8 @@ export default function GenerationFacturesAutoPage() {
         entreprise.id,
         exercice.id,
         mois,
-        annee
+        annee,
+        typeJournal
       );
       setBalancesClients(res.balances);
       setFactures([]);

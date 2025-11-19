@@ -518,12 +518,14 @@ export class WebSocketClientService implements OnModuleInit, OnModuleDestroy {
     exerciceId: number;
     mois: number;
     annee: number;
+    typeJournal?: 'VE' | 'HA';
   }) {
     const balances = await this.facturesAutoService.getBalanceClients(
       params.entrepriseId,
       params.exerciceId,
       params.mois,
       params.annee,
+      params.typeJournal || 'VE',
     );
     return { balances };
   }
