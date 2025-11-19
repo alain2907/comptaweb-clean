@@ -142,7 +142,7 @@ export default function ModalEcriture({ ecritureId, onClose, onUpdate }: ModalEc
   };
 
   const modalStyle = pleinEcran
-    ? { width: '100vw', height: '100vh', maxWidth: 'none', maxHeight: 'none', borderRadius: 0 }
+    ? { width: '100vw', height: 'calc(100vh - 64px)', maxWidth: 'none', maxHeight: 'none', borderRadius: 0 }
     : {
         transform: `translate(${position.x}px, ${position.y}px)`,
         cursor: isDragging ? 'grabbing' : 'auto',
@@ -150,8 +150,9 @@ export default function ModalEcriture({ ecritureId, onClose, onUpdate }: ModalEc
 
   return (
     <div
-      className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4"
+      className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-40 p-4 pt-20"
       onClick={onClose}
+      style={{ top: '64px' }}
     >
       <div
         ref={modalRef}
