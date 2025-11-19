@@ -1025,6 +1025,24 @@ export default function SaisiePage() {
                             }
                           }}
                           onKeyDown={(e) => {
+                            // Touche "=" : solder automatiquement l'écriture
+                            if (e.key === '=') {
+                              e.preventDefault();
+                              const totalD = lignes.reduce((s, l, i) => s + (i === index ? (parseFloat(e.currentTarget.value) || 0) : Number(l.debit || 0)), 0);
+                              const totalC = lignes.reduce((s, l) => s + Number(l.credit || 0), 0);
+                              const diff = totalC - totalD;
+
+                              if (diff > 0.01) {
+                                // Il manque du débit, on le complète
+                                updateLigne(index, 'debit', parseFloat(diff.toFixed(2)));
+                                setTimeout(() => {
+                                  const creditInput = document.querySelector(`input[data-credit-index="${index}"]`) as HTMLInputElement;
+                                  if (creditInput) creditInput.focus();
+                                }, 50);
+                              }
+                              return;
+                            }
+
                             if (e.key === 'Tab' || e.key === 'Enter') {
                               e.preventDefault();
                               const creditInput = document.querySelector(`input[data-credit-index="${index}"]`) as HTMLInputElement;
@@ -1064,6 +1082,25 @@ export default function SaisiePage() {
                             }
                           }}
                           onKeyDown={(e) => {
+                            // Touche "=" : solder automatiquement l'écriture
+                            if (e.key === '=') {
+                              e.preventDefault();
+                              const totalD = lignes.reduce((s, l) => s + Number(l.debit || 0), 0);
+                              const totalC = lignes.reduce((s, l, i) => s + (i === index ? (parseFloat(e.currentTarget.value) || 0) : Number(l.credit || 0)), 0);
+                              const diff = totalD - totalC;
+
+                              if (diff > 0.01) {
+                                // Il manque du crédit, on le complète
+                                updateLigne(index, 'credit', parseFloat(diff.toFixed(2)));
+                                setTimeout(() => {
+                                  if (index === lignes.length - 1) addLigne();
+                                  const next = document.querySelector(`input[data-compte-index="${index + 1}"]`) as HTMLInputElement;
+                                  if (next) next.focus();
+                                }, 50);
+                              }
+                              return;
+                            }
+
                             if (e.key === 'Tab' || e.key === 'Enter') {
                               e.preventDefault();
 
