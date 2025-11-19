@@ -533,6 +533,10 @@ export default function GrandLivreComptablePage() {
         <ModalEcriture
           ecritureId={ecritureSelectionnee}
           onClose={() => setEcritureSelectionnee(null)}
+          onUpdate={() => {
+            // Recharger le Grand Livre après modification
+            loadGrandLivre();
+          }}
         />
       )}
     </div>
