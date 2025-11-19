@@ -522,8 +522,12 @@ export default function GenerationFacturesAutoPage() {
                           <td className="px-4 py-2 text-sm">{facture.journal}</td>
                           <td className="px-4 py-2 text-sm text-purple-600 font-semibold">{facture.numeroFacture}</td>
                           <td className="px-4 py-2 text-sm font-mono text-purple-600 font-semibold">{facture.compteClient}</td>
-                          <td className="px-4 py-2 text-sm text-right font-mono">{facture.montantDebit.toFixed(2)}</td>
-                          <td className="px-4 py-2 text-sm text-right font-mono">-</td>
+                          <td className="px-4 py-2 text-sm text-right font-mono">
+                            {typeJournal === 'VE' ? facture.montantDebit.toFixed(2) : '-'}
+                          </td>
+                          <td className="px-4 py-2 text-sm text-right font-mono">
+                            {typeJournal === 'HA' ? facture.montantDebit.toFixed(2) : '-'}
+                          </td>
                           <td className="px-4 py-2 text-sm text-center"></td>
                         </tr>
                         <tr key={`${idx}-produit`} className="hover:bg-purple-50 transition-colors">
@@ -542,8 +546,12 @@ export default function GenerationFacturesAutoPage() {
                               className="w-24 px-2 py-1 border border-gray-300 rounded font-mono text-blue-600 focus:ring-2 focus:ring-blue-500"
                             />
                           </td>
-                          <td className="px-4 py-2 text-sm text-right font-mono">-</td>
-                          <td className="px-4 py-2 text-sm text-right font-mono">{facture.montantProduit.toFixed(2)}</td>
+                          <td className="px-4 py-2 text-sm text-right font-mono">
+                            {typeJournal === 'HA' ? facture.montantProduit.toFixed(2) : '-'}
+                          </td>
+                          <td className="px-4 py-2 text-sm text-right font-mono">
+                            {typeJournal === 'VE' ? facture.montantProduit.toFixed(2) : '-'}
+                          </td>
                           <td className="px-4 py-2 text-sm text-center">{facture.tauxTVA === 0 ? 'Non soumis' : ''}</td>
                         </tr>
                         {facture.tauxTVA > 0 && (
@@ -563,8 +571,12 @@ export default function GenerationFacturesAutoPage() {
                                 className="w-24 px-2 py-1 border border-gray-300 rounded font-mono text-blue-600 focus:ring-2 focus:ring-blue-500"
                               />
                             </td>
-                            <td className="px-4 py-2 text-sm text-right font-mono">-</td>
-                            <td className="px-4 py-2 text-sm text-right font-mono">{facture.montantTVA.toFixed(2)}</td>
+                            <td className="px-4 py-2 text-sm text-right font-mono">
+                              {typeJournal === 'HA' ? facture.montantTVA.toFixed(2) : '-'}
+                            </td>
+                            <td className="px-4 py-2 text-sm text-right font-mono">
+                              {typeJournal === 'VE' ? facture.montantTVA.toFixed(2) : '-'}
+                            </td>
                             <td className="px-4 py-2 text-sm text-center text-orange-600 font-semibold">{facture.tauxTVA}%</td>
                           </tr>
                         )}
