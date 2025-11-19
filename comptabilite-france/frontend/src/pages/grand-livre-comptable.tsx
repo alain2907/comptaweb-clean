@@ -5,6 +5,7 @@ import ModalEcriture from '../components/ModalEcriture';
 import { grandLivreApi, type LigneGrandLivre } from '../api/grand-livre';
 import { exercicesApi, type Exercice } from '../api/exercices';
 import { useEntreprise } from '../contexts/EntrepriseContext';
+import { useAuth } from '../hooks/useAuth';
 
 interface CompteGrandLivre {
   numero_compte: string;
@@ -18,6 +19,7 @@ interface CompteGrandLivre {
 
 export default function GrandLivreComptablePage() {
   const router = useRouter();
+  const { user, loading: authLoading } = useAuth();
   const { entreprise } = useEntreprise();
   const [lignesGrandLivre, setLignesGrandLivre] = useState<LigneGrandLivre[]>([]);
   const [comptesGroupes, setComptesGroupes] = useState<CompteGrandLivre[]>([]);
@@ -25,6 +27,21 @@ export default function GrandLivreComptablePage() {
   const [loading, setLoading] = useState(false);
   const [exercices, setExercices] = useState<Exercice[]>([]);
   const [ecritureSelectionnee, setEcritureSelectionnee] = useState<number | null>(null);
+
+  // Afficher loader pendant vérification auth
+  if (authLoading) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-blue-50 flex items-center justify-center">
+        <div className="text-center">
+          <p className="text-gray-500 text-lg">⏳ Vérification de l'authentification...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (!user) {
+    return null; // Redirection en cours
+  }
 
   // Filtres
   const [dateDebut, setDateDebut] = useState('');

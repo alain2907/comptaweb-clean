@@ -1,47 +1,28 @@
-import { useState, useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/router';
+import { onAuthStateChanged, User } from 'firebase/auth';
+import { auth } from '../lib/firebase';
 
-interface User {
-  id: string;
-  email: string;
-  name?: string;
-}
-
-export function useAuth() {
+export function useAuth(redirectTo: string = '/login-firebase') {
   const router = useRouter();
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    checkAuth();
-  }, []);
-
-  const checkAuth = () => {
-    const token = localStorage.getItem('auth_token');
-    const userData = localStorage.getItem('user');
-
-    if (token && userData) {
-      try {
-        setUser(JSON.parse(userData));
-      } catch (e) {
-        logout();
+    const unsubscribe = onAuthStateChanged(auth, (firebaseUser) => {
+      if (firebaseUser) {
+        // Utilisateur connecté
+        setUser(firebaseUser);
+        setLoading(false);
+      } else {
+        // Utilisateur non connecté → redirection
+        console.log('[useAuth] Utilisateur non connecté, redirection vers', redirectTo);
+        router.push(redirectTo);
       }
-    }
-    setLoading(false);
-  };
+    });
 
-  const logout = () => {
-    localStorage.removeItem('auth_token');
-    localStorage.removeItem('user');
-    document.cookie = 'auth_token=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;';
-    setUser(null);
-    router.push('/login');
-  };
+    return () => unsubscribe();
+  }, [router, redirectTo]);
 
-  return {
-    user,
-    loading,
-    isAuthenticated: !!user,
-    logout,
-  };
+  return { user, loading };
 }
