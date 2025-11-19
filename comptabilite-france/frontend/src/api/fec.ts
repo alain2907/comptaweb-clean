@@ -12,15 +12,19 @@ export const fecApi = {
     entrepriseId: number,
     exerciceId: number
   ): Promise<ImportFECResult> {
-    const formData = new FormData();
-    formData.append('file', file);
-    formData.append('entreprise_id', entrepriseId.toString());
-    formData.append('exercice_id', exerciceId.toString());
+    // Lire le contenu du fichier
+    const content = await file.text();
 
     const response = await localApiCall('/fec/import', {
       method: 'POST',
-      body: formData,
-      headers: {}, // Ne pas définir Content-Type, le navigateur le fera automatiquement pour FormData
+      body: JSON.stringify({
+        content,
+        exerciceId,
+        entreprise_id: entrepriseId,
+      }),
+      headers: {
+        'Content-Type': 'application/json',
+      },
     });
 
     return response.json();
