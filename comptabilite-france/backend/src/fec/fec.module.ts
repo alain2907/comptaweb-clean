@@ -15,5 +15,6 @@ import { ComptesModule } from '../comptes/comptes.module';
   ],
   controllers: [FECController],
   providers: [FECService],
+  exports: [FECService],
 })
 export class FECModule {}
