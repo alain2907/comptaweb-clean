@@ -91,6 +91,11 @@ export default function GenerationFacturesAutoPage() {
     let numeroFacture = numeroFactureDebut || 1;
 
     balancesClients.forEach((client) => {
+      // Ne générer une facture que si le solde est non nul
+      if (client.solde === 0) {
+        return;
+      }
+
       const montantTTC = client.solde;
       const montantHT = client.tauxTVA > 0 ? montantTTC / (1 + client.tauxTVA / 100) : montantTTC;
       const montantTVACalc = montantTTC - montantHT;
