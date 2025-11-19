@@ -8,6 +8,7 @@ import { EntreprisesModule } from './entreprises/entreprises.module';
 import { EcrituresModule } from './ecritures/ecritures.module';
 import { ComptesModule } from './comptes/comptes.module';
 import { BalanceModule } from './balance/balance.module';
+import { BalanceProgressiveModule } from './balance-progressive/balance-progressive.module';
 import { GrandLivreModule } from './grand-livre/grand-livre.module';
 import { JournauxModule } from './journaux/journaux.module';
 import { FECModule } from './fec/fec.module';
@@ -46,6 +47,7 @@ import { Exercice } from './exercices/exercice.entity';
     EcrituresModule,
     ComptesModule,
     BalanceModule,
+    BalanceProgressiveModule,
     GrandLivreModule,
     JournauxModule,
     FECModule,

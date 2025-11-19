@@ -1,12 +1,21 @@
 import { localApiGet } from '../lib/dualApiClient';
 
+export interface Periode {
+  label: string; // "Jan 2025", "Fév 2025", etc.
+  start: string; // "2025-01-01"
+  end: string;   // "2025-01-31"
+}
+
 export interface LigneBalanceProgressive {
   numero_compte: string;
   libelle: string;
-  solde_debut: number;
-  total_debit: number;
-  total_credit: number;
-  solde_fin: number;
+  soldes_par_periode: number[]; // Un solde cumulé par période
+  solde_total: number; // Solde à la fin de la dernière période
+}
+
+export interface BalanceProgressiveResult {
+  periodes: Periode[];
+  lignes: LigneBalanceProgressive[];
 }
 
 export const balanceProgressiveApi = {
@@ -19,7 +28,7 @@ export const balanceProgressiveApi = {
     compte_debut?: string;
     compte_fin?: string;
     inclure_comptes_vides?: boolean;
-  }): Promise<LigneBalanceProgressive[]> {
+  }): Promise<BalanceProgressiveResult> {
     const queryParams = new URLSearchParams({
       entreprise_id: params.entreprise_id.toString(),
     });
@@ -46,6 +55,6 @@ export const balanceProgressiveApi = {
       queryParams.append('inclure_comptes_vides', params.inclure_comptes_vides.toString());
     }
 
-    return localApiGet<LigneBalanceProgressive[]>(`/balance-progressive?${queryParams}`);
+    return localApiGet<BalanceProgressiveResult>(`/balance-progressive?${queryParams}`);
   },
 };

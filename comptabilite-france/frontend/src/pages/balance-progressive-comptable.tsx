@@ -2,14 +2,14 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/router';
 import TopMenu from '../components/TopMenu';
 import ModalGrandLivreCompte from '../components/ModalGrandLivreCompte';
-import { balanceProgressiveApi, type LigneBalanceProgressive } from '../api/balance-progressive';
+import { balanceProgressiveApi, type BalanceProgressiveResult } from '../api/balance-progressive';
 import { exercicesApi, type Exercice } from '../api/exercices';
 import { useEntreprise } from '../contexts/EntrepriseContext';
 
 export default function BalanceProgressiveComptablePage() {
   const router = useRouter();
   const { entreprise } = useEntreprise();
-  const [lignesBalance, setLignesBalance] = useState<LigneBalanceProgressive[]>([]);
+  const [balanceData, setBalanceData] = useState<BalanceProgressiveResult | null>(null);
   const [loading, setLoading] = useState(false);
   const [exercices, setExercices] = useState<Exercice[]>([]);
   const [compteSelectionne, setCompteSelectionne] = useState<{ numero: string; libelle: string } | null>(null);
@@ -53,10 +53,10 @@ export default function BalanceProgressiveComptablePage() {
         compte_fin: compteFin || undefined,
         inclure_comptes_vides: inclureComptesVides,
       });
-      setLignesBalance(data);
+      setBalanceData(data);
     } catch (err) {
-      console.error('Erreur chargement balance:', err);
-      alert('Erreur lors du chargement de la balance');
+      console.error('Erreur chargement balance progressive:', err);
+      alert('Erreur lors du chargement de la balance progressive');
     } finally {
       setLoading(false);
     }
@@ -71,12 +71,15 @@ export default function BalanceProgressiveComptablePage() {
   };
 
   const calculerTotaux = () => {
-    const totalSoldeDebut = lignesBalance.reduce((sum, ligne) => sum + ligne.solde_debut, 0);
-    const totalDebit = lignesBalance.reduce((sum, ligne) => sum + ligne.total_debit, 0);
-    const totalCredit = lignesBalance.reduce((sum, ligne) => sum + ligne.total_credit, 0);
-    const totalSoldeFin = lignesBalance.reduce((sum, ligne) => sum + ligne.solde_fin, 0);
+    if (!balanceData) return { totauxParPeriode: [], total: 0 };
 
-    return { totalSoldeDebut, totalDebit, totalCredit, totalSoldeFin };
+    const totauxParPeriode = balanceData.periodes.map((_, periodeIndex) => {
+      return balanceData.lignes.reduce((sum, ligne) => sum + ligne.soldes_par_periode[periodeIndex], 0);
+    });
+
+    const total = balanceData.lignes.reduce((sum, ligne) => sum + ligne.solde_total, 0);
+
+    return { totauxParPeriode, total };
   };
 
   const formatMontant = (montant: number) => {
@@ -131,6 +134,9 @@ export default function BalanceProgressiveComptablePage() {
                 Entreprise : <span className="font-semibold">{entreprise.raison_sociale}</span>
               </p>
             )}
+            <p className="text-sm text-gray-500 mt-1">
+              Affiche le solde cumulé de chaque compte à la fin de chaque période (mensuelle)
+            </p>
           </div>
 
           {/* Filtres */}
@@ -247,97 +253,94 @@ export default function BalanceProgressiveComptablePage() {
               disabled={loading}
               className="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:bg-gray-400 font-semibold"
             >
-              {loading ? 'Calcul en cours...' : 'Calculer la balance'}
+              {loading ? 'Calcul en cours...' : 'Calculer la balance progressive'}
             </button>
           </div>
 
           {/* Stats */}
-          {lignesBalance.length > 0 && (
-            <div className="mb-6 grid grid-cols-2 md:grid-cols-4 gap-4">
+          {balanceData && balanceData.lignes.length > 0 && (
+            <div className="mb-6 grid grid-cols-2 md:grid-cols-3 gap-4">
               <div className="bg-blue-50 border border-blue-200 rounded-lg px-4 py-3">
-                <p className="text-xs text-blue-600 mb-1">Solde Début</p>
-                <p className="text-xl font-bold text-blue-900">{formatMontant(totaux.totalSoldeDebut)} €</p>
+                <p className="text-xs text-blue-600 mb-1">Comptes</p>
+                <p className="text-xl font-bold text-blue-900">{balanceData.lignes.length}</p>
               </div>
               <div className="bg-green-50 border border-green-200 rounded-lg px-4 py-3">
-                <p className="text-xs text-green-600 mb-1">Total Débit</p>
-                <p className="text-xl font-bold text-green-900">{formatMontant(totaux.totalDebit)} €</p>
-              </div>
-              <div className="bg-orange-50 border border-orange-200 rounded-lg px-4 py-3">
-                <p className="text-xs text-orange-600 mb-1">Total Crédit</p>
-                <p className="text-xl font-bold text-orange-900">{formatMontant(totaux.totalCredit)} €</p>
+                <p className="text-xs text-green-600 mb-1">Périodes</p>
+                <p className="text-xl font-bold text-green-900">{balanceData.periodes.length} mois</p>
               </div>
               <div className="bg-purple-50 border border-purple-200 rounded-lg px-4 py-3">
-                <p className="text-xs text-purple-600 mb-1">Solde Fin</p>
-                <p className="text-xl font-bold text-purple-900">
-                  {formatMontant(totaux.totalSoldeFin)} €
+                <p className="text-xs text-purple-600 mb-1">Solde Final</p>
+                <p className={`text-xl font-bold ${totaux.total >= 0 ? 'text-green-700' : 'text-red-700'}`}>
+                  {formatMontant(totaux.total)} €
                 </p>
               </div>
             </div>
           )}
 
-          {/* Table de la balance */}
-          {lignesBalance.length > 0 && (
+          {/* Table de la balance progressive */}
+          {balanceData && balanceData.lignes.length > 0 && (
             <div className="overflow-x-auto">
               <table className="w-full">
                 <thead>
                   <tr className="bg-gradient-to-r from-blue-600 to-blue-700 text-white">
-                    <th className="px-4 py-3 text-left text-sm font-semibold">Numéro</th>
-                    <th className="px-4 py-3 text-left text-sm font-semibold">Libellé</th>
-                    <th className="px-4 py-3 text-right text-sm font-semibold">Solde Début</th>
-                    <th className="px-4 py-3 text-right text-sm font-semibold">Total Débit</th>
-                    <th className="px-4 py-3 text-right text-sm font-semibold">Total Crédit</th>
-                    <th className="px-4 py-3 text-right text-sm font-semibold">Solde Fin</th>
+                    <th className="px-4 py-3 text-left text-sm font-semibold sticky left-0 bg-blue-600 z-10">Numéro</th>
+                    <th className="px-4 py-3 text-left text-sm font-semibold sticky left-20 bg-blue-600 z-10">Libellé</th>
+                    {balanceData.periodes.map((periode, index) => (
+                      <th key={index} className="px-4 py-3 text-right text-sm font-semibold whitespace-nowrap">
+                        {periode.label}
+                      </th>
+                    ))}
+                    <th className="px-4 py-3 text-right text-sm font-semibold bg-blue-700">Total</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-200">
-                  {lignesBalance.map((ligne) => (
+                  {balanceData.lignes.map((ligne) => (
                     <tr
                       key={ligne.numero_compte}
                       className="hover:bg-blue-50 transition-colors cursor-pointer"
                       onClick={() => setCompteSelectionne({ numero: ligne.numero_compte, libelle: ligne.libelle })}
                       title="Cliquer pour voir le grand livre du compte"
                     >
-                      <td className="px-4 py-3 text-sm font-mono font-semibold text-blue-600">
+                      <td className="px-4 py-3 text-sm font-mono font-semibold text-blue-600 sticky left-0 bg-white">
                         {ligne.numero_compte}
                       </td>
-                      <td className="px-4 py-3 text-sm">
+                      <td className="px-4 py-3 text-sm sticky left-20 bg-white">
                         {ligne.libelle}
                       </td>
-                      <td className={`px-4 py-3 text-sm text-right font-mono ${
-                        ligne.solde_debut >= 0 ? 'text-green-700' : 'text-red-700'
+                      {ligne.soldes_par_periode.map((solde, index) => (
+                        <td
+                          key={index}
+                          className={`px-4 py-3 text-sm text-right font-mono whitespace-nowrap ${
+                            solde >= 0 ? 'text-green-700' : 'text-red-700'
+                          }`}
+                        >
+                          {formatMontant(solde)}
+                        </td>
+                      ))}
+                      <td className={`px-4 py-3 text-sm text-right font-mono font-bold whitespace-nowrap ${
+                        ligne.solde_total >= 0 ? 'text-green-700' : 'text-red-700'
                       }`}>
-                        {formatMontant(ligne.solde_debut)}
-                      </td>
-                      <td className="px-4 py-3 text-sm text-right font-mono">
-                        {ligne.total_debit > 0 ? formatMontant(ligne.total_debit) : '-'}
-                      </td>
-                      <td className="px-4 py-3 text-sm text-right font-mono">
-                        {ligne.total_credit > 0 ? formatMontant(ligne.total_credit) : '-'}
-                      </td>
-                      <td className={`px-4 py-3 text-sm text-right font-mono ${
-                        ligne.solde_fin >= 0 ? 'text-green-700' : 'text-red-700'
-                      }`}>
-                        {formatMontant(ligne.solde_fin)}
+                        {formatMontant(ligne.solde_total)}
                       </td>
                     </tr>
                   ))}
 
                   {/* Ligne de totaux */}
                   <tr className="bg-gray-100 font-bold">
-                    <td className="px-4 py-3 text-sm" colSpan={2}>
+                    <td className="px-4 py-3 text-sm sticky left-0 bg-gray-100" colSpan={2}>
                       TOTAUX
                     </td>
-                    <td className="px-4 py-3 text-sm text-right font-mono">
-                      {formatMontant(totaux.totalSoldeDebut)}
-                    </td>
-                    <td className="px-4 py-3 text-sm text-right font-mono">
-                      {formatMontant(totaux.totalDebit)}
-                    </td>
-                    <td className="px-4 py-3 text-sm text-right font-mono">
-                      {formatMontant(totaux.totalCredit)}
-                    </td>
-                    <td className="px-4 py-3 text-sm text-right font-mono">
-                      {formatMontant(totaux.totalSoldeFin)}
+                    {totaux.totauxParPeriode.map((total, index) => (
+                      <td key={index} className={`px-4 py-3 text-sm text-right font-mono whitespace-nowrap ${
+                        total >= 0 ? 'text-green-700' : 'text-red-700'
+                      }`}>
+                        {formatMontant(total)}
+                      </td>
+                    ))}
+                    <td className={`px-4 py-3 text-sm text-right font-mono whitespace-nowrap ${
+                      totaux.total >= 0 ? 'text-green-700' : 'text-red-700'
+                    }`}>
+                      {formatMontant(totaux.total)}
                     </td>
                   </tr>
                 </tbody>
@@ -345,10 +348,10 @@ export default function BalanceProgressiveComptablePage() {
             </div>
           )}
 
-          {!loading && lignesBalance.length === 0 && (
+          {!loading && (!balanceData || balanceData.lignes.length === 0) && (
             <div className="text-center py-12">
               <p className="text-gray-500">
-                Cliquez sur "Calculer la balance" pour afficher les résultats
+                Cliquez sur "Calculer la balance progressive" pour afficher les résultats
               </p>
             </div>
           )}

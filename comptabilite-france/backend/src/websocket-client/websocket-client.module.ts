@@ -6,6 +6,7 @@ import { ExercicesModule } from '../exercices/exercices.module';
 import { EcrituresModule } from '../ecritures/ecritures.module';
 import { ComptesModule } from '../comptes/comptes.module';
 import { BalanceModule } from '../balance/balance.module';
+import { BalanceProgressiveModule } from '../balance-progressive/balance-progressive.module';
 import { GrandLivreModule } from '../grand-livre/grand-livre.module';
 import { EtatsModule } from '../etats/etats.module';
 import { JournauxModule } from '../journaux/journaux.module';
@@ -19,6 +20,7 @@ import { TauxTVAModule } from '../taux-tva/taux-tva.module';
     EcrituresModule,
     ComptesModule,
     BalanceModule,
+    BalanceProgressiveModule,
     GrandLivreModule,
     EtatsModule,
     JournauxModule,

@@ -6,6 +6,7 @@ import { ExercicesService } from '../exercices/exercices.service';
 import { EcrituresService } from '../ecritures/ecritures.service';
 import { ComptesService } from '../comptes/comptes.service';
 import { BalanceService } from '../balance/balance.service';
+import { BalanceProgressiveService } from '../balance-progressive/balance-progressive.service';
 import { GrandLivreService } from '../grand-livre/grand-livre.service';
 import { EtatsService } from '../etats/etats.service';
 import { JournauxService } from '../journaux/journaux.service';
@@ -31,6 +32,7 @@ export class WebSocketClientService implements OnModuleInit, OnModuleDestroy {
     private ecrituresService: EcrituresService,
     private comptesService: ComptesService,
     private balanceService: BalanceService,
+    private balanceProgressiveService: BalanceProgressiveService,
     private grandLivreService: GrandLivreService,
     private etatsService: EtatsService,
     private journauxService: JournauxService,
@@ -204,6 +206,10 @@ export class WebSocketClientService implements OnModuleInit, OnModuleDestroy {
       // Balance Comptable
       case 'balance:get':
         return this.executeBalanceGet(params);
+
+      // Balance Progressive
+      case 'balance-progressive:get':
+        return this.executeBalanceProgressiveGet(params);
 
       // Grand Livre Comptable
       case 'grand-livre:get':
@@ -403,6 +409,19 @@ export class WebSocketClientService implements OnModuleInit, OnModuleDestroy {
     inclure_comptes_vides?: boolean;
   }) {
     return await this.balanceService.calculerBalance(params);
+  }
+
+  private async executeBalanceProgressiveGet(params: {
+    entreprise_id: number;
+    date_debut?: string;
+    date_fin?: string;
+    exercice_id?: number;
+    classes?: string[];
+    compte_debut?: string;
+    compte_fin?: string;
+    inclure_comptes_vides?: boolean;
+  }) {
+    return await this.balanceProgressiveService.calculerBalanceProgressive(params);
   }
 
   private async executeGrandLivreGet(params: {
