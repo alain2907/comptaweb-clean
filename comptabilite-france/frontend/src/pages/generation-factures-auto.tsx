@@ -27,6 +27,7 @@ export default function GenerationFacturesAutoPage() {
   const [loading, setLoading] = useState(false);
   const [showValidation, setShowValidation] = useState(false);
 
+  const [typeJournal, setTypeJournal] = useState<'VE' | 'HA'>('VE');
   const [journal, setJournal] = useState('VE');
   const [mois, setMois] = useState(new Date().getMonth() + 1);
   const [annee, setAnnee] = useState(new Date().getFullYear());
@@ -76,7 +77,7 @@ export default function GenerationFacturesAutoPage() {
 
   const genererFactures = () => {
     if (balancesClients.length === 0) {
-      alert('Aucun client à facturer ce mois-ci');
+      alert(typeJournal === 'VE' ? 'Aucun client à facturer ce mois-ci' : 'Aucun fournisseur à facturer ce mois-ci');
       return;
     }
 
@@ -95,12 +96,15 @@ export default function GenerationFacturesAutoPage() {
 
       const dateEcriture = `${annee}-${String(mois).padStart(2, '0')}-01`;
       const numFacture = `F-${String(numeroFacture).padStart(3, '0')}`;
+      const label = typeJournal === 'VE'
+        ? `Facture ${numFacture} ${mois}/${annee} ${client.nomClient}`
+        : `Facture Fournisseur ${numFacture} ${mois}/${annee} ${client.nomClient}`;
 
       nouvellesFactures.push({
         date: dateEcriture,
         journal: journal,
         numeroFacture: numFacture,
-        libelle: `Facture ${numFacture} ${mois}/${annee} ${client.nomClient}`,
+        libelle: label,
         compteClient: client.compteClient,
         nomClient: client.nomClient,
         montantDebit: montantTTC,
@@ -149,27 +153,58 @@ export default function GenerationFacturesAutoPage() {
       let nbCreees = 0;
 
       for (const facture of factures) {
-        const lignes = [
-          {
+        let lignes;
+
+        if (typeJournal === 'VE') {
+          // Journal VE (Ventes) : Débit client / Crédit produit + TVA collectée
+          lignes = [
+            {
+              numero_compte: facture.compteClient,
+              libelle_compte: facture.libelle,
+              debit: facture.montantDebit,
+              credit: 0,
+            },
+            {
+              numero_compte: facture.compteProduit,
+              libelle_compte: facture.libelle,
+              debit: 0,
+              credit: facture.montantProduit,
+            },
+          ];
+
+          if (facture.tauxTVA > 0) {
+            lignes.push({
+              numero_compte: facture.compteTVA,
+              libelle_compte: facture.libelle,
+              debit: 0,
+              credit: facture.montantTVA,
+            });
+          }
+        } else {
+          // Journal HA (Achats) : Débit charge + TVA déductible / Crédit fournisseur
+          lignes = [
+            {
+              numero_compte: facture.compteProduit,
+              libelle_compte: facture.libelle,
+              debit: facture.montantProduit,
+              credit: 0,
+            },
+          ];
+
+          if (facture.tauxTVA > 0) {
+            lignes.push({
+              numero_compte: facture.compteTVA,
+              libelle_compte: facture.libelle,
+              debit: facture.montantTVA,
+              credit: 0,
+            });
+          }
+
+          lignes.push({
             numero_compte: facture.compteClient,
             libelle_compte: facture.libelle,
-            debit: facture.montantDebit,
-            credit: 0,
-          },
-          {
-            numero_compte: facture.compteProduit,
-            libelle_compte: facture.libelle,
             debit: 0,
-            credit: facture.montantProduit,
-          },
-        ];
-
-        if (facture.tauxTVA > 0) {
-          lignes.push({
-            numero_compte: facture.compteTVA,
-            libelle_compte: facture.libelle,
-            debit: 0,
-            credit: facture.montantTVA,
+            credit: facture.montantDebit,
           });
         }
 
@@ -235,17 +270,36 @@ export default function GenerationFacturesAutoPage() {
         <div className="bg-white rounded-lg shadow-lg p-8">
           <div className="mb-6">
             <h2 className="text-2xl font-bold text-gray-900 mb-2">
-              Génération automatique de factures clients
+              Génération automatique de factures
             </h2>
             <p className="text-gray-600">
-              Génère automatiquement les factures depuis la balance progressive mois par mois (comptes 411/412)
+              {typeJournal === 'VE'
+                ? 'Génère automatiquement les factures clients depuis la balance progressive (comptes 411/412)'
+                : 'Génère automatiquement les factures fournisseurs depuis la balance progressive (comptes 401/402)'}
             </p>
           </div>
 
           {/* Configuration */}
           <div className="mb-6 bg-purple-50 border border-purple-200 rounded-lg p-4">
             <h3 className="font-semibold text-gray-900 mb-3">Période et configuration</h3>
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  Type
+                </label>
+                <select
+                  value={typeJournal}
+                  onChange={(e) => {
+                    const newType = e.target.value as 'VE' | 'HA';
+                    setTypeJournal(newType);
+                    setJournal(newType);
+                  }}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500"
+                >
+                  <option value="VE">VE - Ventes (Clients)</option>
+                  <option value="HA">HA - Achats (Fournisseurs)</option>
+                </select>
+              </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
                   Journal
@@ -346,7 +400,7 @@ export default function GenerationFacturesAutoPage() {
           {balancesClients.length > 0 && factures.length === 0 && (
             <div className="mb-6">
               <h3 className="text-lg font-semibold text-gray-900 mb-4">
-                Clients à facturer ({balancesClients.length})
+                {typeJournal === 'VE' ? 'Clients' : 'Fournisseurs'} à facturer ({balancesClients.length})
               </h3>
               <div className="overflow-x-auto">
                 <table className="w-full border-collapse">
