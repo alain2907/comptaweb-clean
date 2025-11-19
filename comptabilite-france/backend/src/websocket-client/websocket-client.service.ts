@@ -1,4 +1,4 @@
-import { Injectable, Logger, OnModuleInit, OnModuleDestroy, Inject } from '@nestjs/common';
+import { Injectable, Logger, OnModuleInit, OnModuleDestroy } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { io, Socket } from 'socket.io-client';
 import { EntreprisesService } from '../entreprises/entreprises.service';
@@ -12,6 +12,8 @@ import { EtatsService } from '../etats/etats.service';
 import { JournauxService } from '../journaux/journaux.service';
 import { TauxTVAService } from '../taux-tva/taux-tva.service';
 import { FECService } from '../fec/fec.service';
+import { FacturesService } from '../factures/factures.service';
+import { FacturesAutoService } from '../factures/factures-auto.service';
 
 /**
  * Client WebSocket pour se connecter au serveur Koyeb
@@ -39,6 +41,8 @@ export class WebSocketClientService implements OnModuleInit, OnModuleDestroy {
     private journauxService: JournauxService,
     private tauxTvaService: TauxTVAService,
     private fecService: FECService,
+    private facturesService: FacturesService,
+    private facturesAutoService: FacturesAutoService,
   ) {}
 
   onModuleInit() {
@@ -226,6 +230,14 @@ export class WebSocketClientService implements OnModuleInit, OnModuleDestroy {
       // FEC
       case 'fec:import':
         return this.executeFecImport(params);
+
+      // Factures
+      case 'factures:prochain-numero':
+        return this.executeFacturesProchainNumero(params);
+      case 'factures:balance-clients':
+        return this.executeFacturesBalanceClients(params);
+      case 'factures:incrementer':
+        return this.executeFacturesIncrementer(params);
 
       default:
         throw new Error(`Commande inconnue: ${command}`);
@@ -484,6 +496,39 @@ export class WebSocketClientService implements OnModuleInit, OnModuleDestroy {
     }
 
     return await this.fecService.importFEC(entrepriseId, params.exerciceId, params.content);
+  }
+
+  private async executeFacturesProchainNumero(params: { entrepriseId: number; exerciceId: number }) {
+    const numero = await this.facturesService.getProchainNumero(params.entrepriseId, params.exerciceId);
+    return { numero };
+  }
+
+  private async executeFacturesBalanceClients(params: {
+    entrepriseId: number;
+    exerciceId: number;
+    mois: number;
+    annee: number;
+  }) {
+    const balances = await this.facturesAutoService.getBalanceClients(
+      params.entrepriseId,
+      params.exerciceId,
+      params.mois,
+      params.annee,
+    );
+    return { balances };
+  }
+
+  private async executeFacturesIncrementer(params: {
+    entrepriseId: number;
+    exerciceId: number;
+    nbFactures: number;
+  }) {
+    await this.facturesService.incrementerNumero(
+      params.entrepriseId,
+      params.exerciceId,
+      params.nbFactures,
+    );
+    return { success: true };
   }
 
   /**

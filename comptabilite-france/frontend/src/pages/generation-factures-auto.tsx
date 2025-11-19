@@ -4,16 +4,7 @@ import TopMenu from '../components/TopMenu';
 import { useEntreprise } from '../contexts/EntrepriseContext';
 import { ecrituresApi } from '../api/ecritures';
 import { journauxApi, type Journal } from '../api/journaux';
-import axios from 'axios';
-
-interface ClientBalance {
-  compteClient: string;
-  nomClient: string;
-  solde: number;
-  tauxTVA: number;
-  compteProduit: string;
-  compteTVA: string;
-}
+import { facturesApi, type ClientBalance } from '../api/factures';
 
 interface FactureGeneree {
   date: string;
@@ -46,11 +37,11 @@ export default function GenerationFacturesAutoPage() {
 
   // Charger le prochain numéro de facture
   useEffect(() => {
-    if (entreprise && exercice) {
-      axios
-        .get(`http://localhost:3001/api/factures/prochain-numero?entrepriseId=${entreprise.id}&exerciceId=${exercice.id}`)
+    if (entreprise?.id && exercice?.id) {
+      facturesApi
+        .getProchainNumero(entreprise.id, exercice.id)
         .then((res) => {
-          setNumeroFactureDebut(res.data.numero);
+          setNumeroFactureDebut(res.numero);
         })
         .catch((err) => {
           console.error('Erreur chargement numéro facture:', err);
@@ -60,17 +51,20 @@ export default function GenerationFacturesAutoPage() {
   }, [entreprise, exercice]);
 
   const chargerBalanceClients = async () => {
-    if (!entreprise || !exercice) {
+    if (!entreprise?.id || !exercice?.id) {
       alert('Entreprise ou exercice non sélectionné');
       return;
     }
 
     setLoading(true);
     try {
-      const res = await axios.get(
-        `http://localhost:3001/api/factures/balance-clients?entrepriseId=${entreprise.id}&exerciceId=${exercice.id}&mois=${mois}&annee=${annee}`
+      const res = await facturesApi.getBalanceClients(
+        entreprise.id,
+        exercice.id,
+        mois,
+        annee
       );
-      setBalancesClients(res.data.balances);
+      setBalancesClients(res.balances);
       setFactures([]);
     } catch (err) {
       console.error('Erreur chargement balance:', err);
@@ -133,7 +127,7 @@ export default function GenerationFacturesAutoPage() {
       return;
     }
 
-    if (!entreprise || !exercice) {
+    if (!entreprise?.id || !exercice?.id) {
       alert('Entreprise ou exercice non sélectionné');
       return;
     }
@@ -189,19 +183,15 @@ export default function GenerationFacturesAutoPage() {
         nbCreees++;
       }
 
-      await axios.post('http://localhost:3001/api/factures/incrementer', {
-        entrepriseId: entreprise.id,
-        exerciceId: exercice.id,
-        nbFactures: nbCreees,
-      });
+      await facturesApi.incrementerNumero(entreprise.id, exercice.id, nbCreees);
 
       alert(`✓ ${nbCreees} facture(s) enregistrée(s) avec succès dans le journal ${journal}`);
 
       setFactures([]);
       setBalancesClients([]);
 
-      const res = await axios.get(`http://localhost:3001/api/factures/prochain-numero?entrepriseId=${entreprise.id}&exerciceId=${exercice.id}`);
-      setNumeroFactureDebut(res.data.numero);
+      const res = await facturesApi.getProchainNumero(entreprise.id, exercice.id);
+      setNumeroFactureDebut(res.numero);
 
     } catch (err: any) {
       console.error('Erreur lors de l\'enregistrement:', err);

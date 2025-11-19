@@ -12,6 +12,7 @@ import { EtatsModule } from '../etats/etats.module';
 import { JournauxModule } from '../journaux/journaux.module';
 import { TauxTVAModule } from '../taux-tva/taux-tva.module';
 import { FECModule } from '../fec/fec.module';
+import { FacturesModule } from '../factures/factures.module';
 
 @Module({
   imports: [
@@ -27,6 +28,7 @@ import { FECModule } from '../fec/fec.module';
     JournauxModule,
     TauxTVAModule,
     FECModule,
+    FacturesModule,
   ],
   providers: [WebSocketClientService],
   exports: [WebSocketClientService],
