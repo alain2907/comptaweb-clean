@@ -35,6 +35,14 @@ export default function SelectionEntreprise() {
   return (
     <div className="min-h-screen flex items-center justify-center bg-gray-100 p-4">
       <div className="max-w-2xl w-full bg-white rounded-lg shadow-lg p-8">
+        {entreprise && exercice && (
+          <button
+            onClick={() => router.push(`/dashboard/${entreprise.id}`)}
+            className="mb-4 text-blue-600 hover:text-blue-800 flex items-center gap-2"
+          >
+            ← Retour au dashboard
+          </button>
+        )}
         <h1 className="text-3xl font-bold text-gray-800 mb-2">Comptabilité France</h1>
         <p className="text-gray-600 mb-8">Sélectionnez une entreprise et un exercice comptable</p>
 
