@@ -132,9 +132,12 @@ export default function GenerationFacturesAutoPage() {
       return;
     }
 
+    const entrepriseId = entreprise.id;
+    const exerciceId = exercice.id;
+
     setLoading(true);
     try {
-      const journaux = await journauxApi.findByEntreprise(entreprise.id);
+      const journaux = await journauxApi.findByEntreprise(entrepriseId);
       const journalObj = journaux.find((j: Journal) => j.code === journal);
 
       if (!journalObj) {
@@ -171,8 +174,8 @@ export default function GenerationFacturesAutoPage() {
         }
 
         await ecrituresApi.create({
-          entreprise_id: entreprise.id,
-          exercice_id: exercice.id,
+          entreprise_id: entrepriseId,
+          exercice_id: exerciceId,
           journal_id: journalObj.id,
           date_ecriture: facture.date,
           numero_piece: facture.numeroFacture,
@@ -183,14 +186,14 @@ export default function GenerationFacturesAutoPage() {
         nbCreees++;
       }
 
-      await facturesApi.incrementerNumero(entreprise.id, exercice.id, nbCreees);
+      await facturesApi.incrementerNumero(entrepriseId, exerciceId, nbCreees);
 
       alert(`✓ ${nbCreees} facture(s) enregistrée(s) avec succès dans le journal ${journal}`);
 
       setFactures([]);
       setBalancesClients([]);
 
-      const res = await facturesApi.getProchainNumero(entreprise.id, exercice.id);
+      const res = await facturesApi.getProchainNumero(entrepriseId, exerciceId);
       setNumeroFactureDebut(res.numero);
 
     } catch (err: any) {
@@ -285,13 +288,26 @@ export default function GenerationFacturesAutoPage() {
                 <label className="block text-sm font-medium text-gray-700 mb-1">
                   N° facture début
                 </label>
-                <input
-                  type="number"
-                  value={numeroFactureDebut ?? ''}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg bg-gray-100"
-                  disabled={true}
-                  title="Numéro automatique géré par l'exercice"
-                />
+                <div className="flex gap-2">
+                  <input
+                    type="number"
+                    value={numeroFactureDebut ?? ''}
+                    onChange={(e) => setNumeroFactureDebut(Number(e.target.value))}
+                    className="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500"
+                    min="1"
+                  />
+                  <button
+                    onClick={async () => {
+                      if (!entreprise?.id || !exercice?.id) return;
+                      const res = await facturesApi.getProchainNumero(entreprise.id, exercice.id);
+                      setNumeroFactureDebut(res.numero);
+                    }}
+                    className="px-3 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 text-sm"
+                    title="Recharger le numéro depuis la base"
+                  >
+                    🔄
+                  </button>
+                </div>
               </div>
             </div>
             <div className="mt-3 text-sm text-purple-700 bg-purple-100 rounded p-3">
