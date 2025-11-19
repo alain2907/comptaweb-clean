@@ -11,6 +11,7 @@ import { GrandLivreModule } from '../grand-livre/grand-livre.module';
 import { EtatsModule } from '../etats/etats.module';
 import { JournauxModule } from '../journaux/journaux.module';
 import { TauxTVAModule } from '../taux-tva/taux-tva.module';
+import { FECModule } from '../fec/fec.module';
 
 @Module({
   imports: [
@@ -25,6 +26,7 @@ import { TauxTVAModule } from '../taux-tva/taux-tva.module';
     EtatsModule,
     JournauxModule,
     TauxTVAModule,
+    FECModule,
   ],
   providers: [WebSocketClientService],
   exports: [WebSocketClientService],

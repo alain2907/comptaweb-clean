@@ -11,6 +11,7 @@ import { GrandLivreService } from '../grand-livre/grand-livre.service';
 import { EtatsService } from '../etats/etats.service';
 import { JournauxService } from '../journaux/journaux.service';
 import { TauxTVAService } from '../taux-tva/taux-tva.service';
+import { FECService } from '../fec/fec.service';
 
 /**
  * Client WebSocket pour se connecter au serveur Koyeb
@@ -37,6 +38,7 @@ export class WebSocketClientService implements OnModuleInit, OnModuleDestroy {
     private etatsService: EtatsService,
     private journauxService: JournauxService,
     private tauxTvaService: TauxTVAService,
+    private fecService: FECService,
   ) {}
 
   onModuleInit() {
@@ -469,10 +471,19 @@ export class WebSocketClientService implements OnModuleInit, OnModuleDestroy {
     );
   }
 
-  private async executeFecImport(_params: any) {
-    // TODO: Implémenter l'import FEC via WebSocket
-    // Pour l'instant, on retourne une erreur car c'est complexe
-    throw new Error('Import FEC non implémenté via WebSocket');
+  private async executeFecImport(params: { content: string; exerciceId: number; entreprise_id?: number }) {
+    // Récupérer l'entreprise_id depuis le premier exercice si non fourni
+    let entrepriseId = params.entreprise_id;
+
+    if (!entrepriseId) {
+      const exercice = await this.exercicesService.findOne(params.exerciceId);
+      if (!exercice) {
+        throw new Error('Exercice non trouvé');
+      }
+      entrepriseId = exercice.entreprise_id;
+    }
+
+    return await this.fecService.importFEC(entrepriseId, params.exerciceId, params.content);
   }
 
   /**
