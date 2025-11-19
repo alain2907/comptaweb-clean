@@ -193,6 +193,7 @@ export default function TopMenu() {
       label: 'Modules',
       items: [
         { label: 'Balance Comptable', action: () => router.push('/balance-comptable') },
+        { label: 'Balance Progressive Comptable', action: () => router.push('/balance-progressive-comptable') },
         { label: 'Grand Livre Comptable', action: () => router.push('/grand-livre-comptable') },
       ]
     },
