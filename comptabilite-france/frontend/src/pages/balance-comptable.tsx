@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/router';
 import TopMenu from '../components/TopMenu';
+import ModalGrandLivreCompte from '../components/ModalGrandLivreCompte';
 import { balanceApi, type LigneBalance } from '../api/balance';
 import { exercicesApi, type Exercice } from '../api/exercices';
 import { useEntreprise } from '../contexts/EntrepriseContext';
@@ -11,6 +12,7 @@ export default function BalanceComptablePage() {
   const [lignesBalance, setLignesBalance] = useState<LigneBalance[]>([]);
   const [loading, setLoading] = useState(false);
   const [exercices, setExercices] = useState<Exercice[]>([]);
+  const [compteSelectionne, setCompteSelectionne] = useState<{ numero: string; libelle: string } | null>(null);
 
   // Filtres
   const [dateDebut, setDateDebut] = useState('');
@@ -292,7 +294,8 @@ export default function BalanceComptablePage() {
                     <tr
                       key={ligne.numero_compte}
                       className="hover:bg-blue-50 transition-colors cursor-pointer"
-                      onClick={() => router.push(`/comptes/${ligne.numero_compte}`)}
+                      onClick={() => setCompteSelectionne({ numero: ligne.numero_compte, libelle: ligne.libelle })}
+                      title="Cliquer pour voir le grand livre du compte"
                     >
                       <td className="px-4 py-3 text-sm font-mono font-semibold text-blue-600">
                         {ligne.numero_compte}
@@ -347,6 +350,15 @@ export default function BalanceComptablePage() {
           )}
         </div>
       </div>
+
+      {/* Modal Grand Livre Compte */}
+      {compteSelectionne && (
+        <ModalGrandLivreCompte
+          numeroCompte={compteSelectionne.numero}
+          libelleCompte={compteSelectionne.libelle}
+          onClose={() => setCompteSelectionne(null)}
+        />
+      )}
     </div>
   );
 }
