@@ -81,13 +81,13 @@ export default function GenerationFacturesAutoPage() {
       return;
     }
 
-    if (numeroFactureDebut === null) {
+    if (typeJournal === 'VE' && numeroFactureDebut === null) {
       alert('Numéro de facture non disponible');
       return;
     }
 
     const nouvellesFactures: FactureGeneree[] = [];
-    let numeroFacture = numeroFactureDebut;
+    let numeroFacture = numeroFactureDebut || 1;
 
     balancesClients.forEach((client) => {
       const montantTTC = client.solde;
@@ -95,10 +95,20 @@ export default function GenerationFacturesAutoPage() {
       const montantTVACalc = montantTTC - montantHT;
 
       const dateEcriture = `${annee}-${String(mois).padStart(2, '0')}-01`;
-      const numFacture = `F-${String(numeroFacture).padStart(3, '0')}`;
-      const label = typeJournal === 'VE'
-        ? `Facture ${numFacture} ${mois}/${annee} ${client.nomClient}`
-        : `Facture Fournisseur ${numFacture} ${mois}/${annee} ${client.nomClient}`;
+
+      let numFacture: string;
+      let label: string;
+
+      if (typeJournal === 'VE') {
+        // Pour VE: numérotation F-001, F-002...
+        numFacture = `F-${String(numeroFacture).padStart(3, '0')}`;
+        label = `Facture ${numFacture} ${mois}/${annee} ${client.nomClient}`;
+        numeroFacture++;
+      } else {
+        // Pour HA: numéro de pièce = nom du fournisseur
+        numFacture = client.nomClient;
+        label = `Facture Fournisseur ${mois}/${annee} ${client.nomClient}`;
+      }
 
       nouvellesFactures.push({
         date: dateEcriture,
@@ -114,8 +124,6 @@ export default function GenerationFacturesAutoPage() {
         montantTVA: montantTVACalc,
         tauxTVA: client.tauxTVA,
       });
-
-      numeroFacture++;
     });
 
     setFactures(nouvellesFactures);
@@ -221,15 +229,17 @@ export default function GenerationFacturesAutoPage() {
         nbCreees++;
       }
 
-      await facturesApi.incrementerNumero(entrepriseId, exerciceId, nbCreees);
+      // Incrémenter le compteur uniquement pour les factures VE (clients)
+      if (typeJournal === 'VE') {
+        await facturesApi.incrementerNumero(entrepriseId, exerciceId, nbCreees);
+        const res = await facturesApi.getProchainNumero(entrepriseId, exerciceId);
+        setNumeroFactureDebut(res.numero);
+      }
 
       alert(`✓ ${nbCreees} facture(s) enregistrée(s) avec succès dans le journal ${journal}`);
 
       setFactures([]);
       setBalancesClients([]);
-
-      const res = await facturesApi.getProchainNumero(entrepriseId, exerciceId);
-      setNumeroFactureDebut(res.numero);
 
     } catch (err: any) {
       console.error('Erreur lors de l\'enregistrement:', err);
@@ -340,32 +350,38 @@ export default function GenerationFacturesAutoPage() {
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
-                  N° facture début
+                  {typeJournal === 'VE' ? 'N° facture début' : 'N° pièce'}
                 </label>
                 <div className="flex gap-2">
                   <input
-                    type="number"
-                    value={numeroFactureDebut ?? ''}
-                    onChange={(e) => setNumeroFactureDebut(Number(e.target.value))}
-                    className="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500"
-                    min="1"
+                    type={typeJournal === 'VE' ? 'number' : 'text'}
+                    value={typeJournal === 'VE' ? (numeroFactureDebut ?? '') : 'Nom fournisseur'}
+                    onChange={(e) => typeJournal === 'VE' && setNumeroFactureDebut(Number(e.target.value))}
+                    className={`flex-1 px-3 py-2 border border-gray-300 rounded-lg ${typeJournal === 'VE' ? 'focus:ring-2 focus:ring-purple-500' : 'bg-gray-100'}`}
+                    min={typeJournal === 'VE' ? '1' : undefined}
+                    disabled={typeJournal === 'HA'}
+                    title={typeJournal === 'HA' ? 'Le numéro de pièce est le nom du fournisseur' : undefined}
                   />
-                  <button
-                    onClick={async () => {
-                      if (!entreprise?.id || !exercice?.id) return;
-                      const res = await facturesApi.getProchainNumero(entreprise.id, exercice.id);
-                      setNumeroFactureDebut(res.numero);
-                    }}
-                    className="px-3 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 text-sm"
-                    title="Recharger le numéro depuis la base"
-                  >
-                    🔄
-                  </button>
+                  {typeJournal === 'VE' && (
+                    <button
+                      onClick={async () => {
+                        if (!entreprise?.id || !exercice?.id) return;
+                        const res = await facturesApi.getProchainNumero(entreprise.id, exercice.id);
+                        setNumeroFactureDebut(res.numero);
+                      }}
+                      className="px-3 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 text-sm"
+                      title="Recharger le numéro depuis la base"
+                    >
+                      🔄
+                    </button>
+                  )}
                 </div>
               </div>
             </div>
             <div className="mt-3 text-sm text-purple-700 bg-purple-100 rounded p-3">
-              ℹ️ Génération automatique depuis la balance progressive • Numérotation F-001, F-002... conservée sur l'exercice
+              {typeJournal === 'VE'
+                ? 'ℹ️ Génération automatique depuis la balance progressive • Numérotation F-001, F-002... conservée sur l\'exercice'
+                : 'ℹ️ Génération automatique depuis la balance progressive • Numéro de pièce = nom du fournisseur'}
             </div>
           </div>
 
