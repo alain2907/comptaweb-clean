@@ -70,7 +70,7 @@ export default function ImportFECPage() {
       setImportResult(result);
       if (result.imported > 0) {
         setTimeout(() => {
-          router.push(`/dashboard/${entreprise.id}`);
+          router.push('/dashboard-firebase');
         }, 2000);
       }
     } catch (err: any) {
@@ -117,7 +117,7 @@ export default function ImportFECPage() {
       <TopMenu />
       <div className="max-w-4xl mx-auto p-8">
         <button
-          onClick={() => router.push(`/dashboard/${entrepriseId}`)}
+          onClick={() => router.push('/dashboard-firebase')}
           className="mb-4 text-blue-600 hover:text-blue-800 flex items-center gap-2"
         >
           ← Retour au dashboard
