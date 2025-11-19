@@ -5,13 +5,18 @@ import { AppModule } from './app.module';
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
 
-  // Enable CORS (uniquement pour dev local)
+  // Enable CORS
   app.enableCors({
     origin: [
       'http://localhost:3000',
       'http://localhost:5173',
+      'https://compta-france.vercel.app',
+      'https://gestion.vercel.app',
+      /\.vercel\.app$/, // Autoriser tous les sous-domaines Vercel
     ],
     credentials: true,
+    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization'],
   });
 
   // Global validation pipe
