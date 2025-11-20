@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/router';
+import TopMenu from '../components/TopMenu';
 import { bilanApi, ResultatBilan, LigneBilan, DetailLigneBilan } from '../api/bilan';
 
 export default function BilanPassif() {
@@ -77,24 +78,32 @@ export default function BilanPassif() {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center h-screen">
-        <div className="text-xl">Chargement du bilan passif...</div>
-      </div>
+      <>
+        <TopMenu />
+        <div className="flex items-center justify-center h-screen">
+          <div className="text-xl">Chargement du bilan passif...</div>
+        </div>
+      </>
     );
   }
 
   if (error) {
     return (
-      <div className="container mx-auto p-4">
-        <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded">
-          {error}
+      <>
+        <TopMenu />
+        <div className="container mx-auto p-4">
+          <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded">
+            {error}
+          </div>
         </div>
-      </div>
+      </>
     );
   }
 
   return (
-    <div className="container mx-auto p-4">
+    <>
+      <TopMenu />
+      <div className="container mx-auto p-4">
       <div className="mb-6 flex justify-between items-center">
         <h1 className="text-3xl font-bold">Bilan Passif</h1>
         <button
@@ -222,6 +231,7 @@ export default function BilanPassif() {
           </div>
         </div>
       )}
-    </div>
+      </div>
+    </>
   );
 }
