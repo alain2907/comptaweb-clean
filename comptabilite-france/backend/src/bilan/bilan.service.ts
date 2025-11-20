@@ -172,11 +172,19 @@ export class BilanService {
 
       // Vérifier la plage de comptes
       if (mapping.compte_debut && mapping.compte_fin) {
-        if (
-          compte >= mapping.compte_debut &&
-          compte <= mapping.compte_fin
-        ) {
-          correspondance = true;
+        // Si compte_debut == compte_fin, chercher par préfixe
+        if (mapping.compte_debut === mapping.compte_fin) {
+          if (compte.startsWith(mapping.compte_debut)) {
+            correspondance = true;
+          }
+        } else {
+          // Sinon, utiliser la plage >= et <=
+          if (
+            compte >= mapping.compte_debut &&
+            compte <= mapping.compte_fin
+          ) {
+            correspondance = true;
+          }
         }
       }
 
