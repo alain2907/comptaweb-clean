@@ -1,6 +1,4 @@
-import axios from 'axios';
-
-const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001';
+import { localApiGet } from '../lib/dualApiClient';
 
 export interface LigneBilan {
   section: string;
@@ -30,8 +28,23 @@ export interface GetBilanParams {
 }
 
 export const bilanApi = {
-  getBilan: async (params: GetBilanParams): Promise<ResultatBilan> => {
-    const response = await axios.get(`${API_URL}/bilan`, { params });
-    return response.data;
+  async getBilan(params: GetBilanParams): Promise<ResultatBilan> {
+    const queryParams = new URLSearchParams({
+      entreprise_id: params.entreprise_id.toString(),
+      exercice_id: params.exercice_id.toString(),
+      date_cloture: params.date_cloture,
+    });
+
+    if (params.comparatif !== undefined) {
+      queryParams.append('comparatif', params.comparatif.toString());
+    }
+    if (params.exercice_id_n_1) {
+      queryParams.append('exercice_id_n_1', params.exercice_id_n_1.toString());
+    }
+    if (params.date_cloture_n_1) {
+      queryParams.append('date_cloture_n_1', params.date_cloture_n_1);
+    }
+
+    return localApiGet<ResultatBilan>(`/bilan?${queryParams}`);
   },
 };
