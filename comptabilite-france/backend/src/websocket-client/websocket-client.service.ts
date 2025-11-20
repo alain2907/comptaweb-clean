@@ -206,6 +206,8 @@ export class WebSocketClientService implements OnModuleInit, OnModuleDestroy {
         return this.executeComptesCreate(params);
       case 'comptes:update':
         return this.executeComptesUpdate(params);
+      case 'comptes:fusionner':
+        return this.executeComptesFusionner(params);
 
       // Taux TVA
       case 'taux-tva:list':
@@ -416,6 +418,18 @@ export class WebSocketClientService implements OnModuleInit, OnModuleDestroy {
 
   private async executeComptesUpdate(params: { id: number; data: any }) {
     return await this.comptesService.update(params.id, params.data);
+  }
+
+  private async executeComptesFusionner(params: {
+    entreprise_id: number;
+    comptes_source: string[];
+    compte_destination: string;
+  }) {
+    return await this.comptesService.fusionner(
+      params.entreprise_id,
+      params.comptes_source,
+      params.compte_destination,
+    );
   }
 
   private async executeTauxTvaList(params: { entrepriseId: number }) {

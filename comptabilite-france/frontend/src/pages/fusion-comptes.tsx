@@ -68,22 +68,7 @@ export default function FusionComptesPage() {
     setSuccess(null);
 
     try {
-      const response = await fetch('http://localhost:3001/api/comptes/fusionner', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          entreprise_id: entreprise.id,
-          comptes_source: comptesSource,
-          compte_destination: compteDestination,
-        }),
-      });
-
-      if (!response.ok) {
-        const data = await response.json();
-        throw new Error(data.message || 'Erreur lors de la fusion');
-      }
-
-      const result = await response.json();
+      const result = await comptesApi.fusionner(entreprise.id, comptesSource, compteDestination);
       setSuccess(`Fusion réussie : ${result.nb_lignes_transferees} ligne(s) transférée(s), ${result.nb_comptes_supprimes} compte(s) supprimé(s)`);
 
       // Réinitialiser

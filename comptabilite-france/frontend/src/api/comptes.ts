@@ -38,4 +38,12 @@ export const comptesApi = {
   async delete(id: number): Promise<void> {
     return localApiDelete<void>(`/comptes/${id}`);
   },
+
+  async fusionner(entrepriseId: number, comptesSource: string[], compteDestination: string): Promise<{ nb_lignes_transferees: number; nb_comptes_supprimes: number }> {
+    return localApiPost<{ nb_lignes_transferees: number; nb_comptes_supprimes: number }>('/comptes/fusionner', {
+      entreprise_id: entrepriseId,
+      comptes_source: comptesSource,
+      compte_destination: compteDestination,
+    });
+  },
 };
