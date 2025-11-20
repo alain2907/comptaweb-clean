@@ -275,7 +275,7 @@ export class BilanService {
         if (montant !== 0) {
           // Récupérer le libellé du compte
           const compte = await comptesRepository.findOne({
-            where: { numero: numeroCompte },
+            where: { numero_compte: numeroCompte },
           });
 
           comptes.push({
