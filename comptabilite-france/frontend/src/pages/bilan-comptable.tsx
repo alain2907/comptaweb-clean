@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/router';
 import TopMenu from '../components/TopMenu';
-import { bilanApi, type LigneBilan, type ResultatBilan } from '../api/bilan';
+import { bilanApi, type LigneBilan, type ResultatBilan, type DetailLigneBilan } from '../api/bilan';
 import { exercicesApi, type Exercice } from '../api/exercices';
 import { useEntreprise } from '../contexts/EntrepriseContext';
 
@@ -11,6 +11,8 @@ export default function BilanComptablePage() {
   const [resultatBilan, setResultatBilan] = useState<ResultatBilan | null>(null);
   const [loading, setLoading] = useState(false);
   const [exercices, setExercices] = useState<Exercice[]>([]);
+  const [detailLigne, setDetailLigne] = useState<DetailLigneBilan | null>(null);
+  const [selectedLigne, setSelectedLigne] = useState<string | null>(null);
 
   // Filtres
   const [exerciceId, setExerciceId] = useState<number | undefined>(undefined);
@@ -80,18 +82,53 @@ export default function BilanComptablePage() {
     }).format(montant);
   };
 
+  const formatMontantEuro = (montant: number) => {
+    return new Intl.NumberFormat('fr-FR', {
+      style: 'currency',
+      currency: 'EUR',
+    }).format(montant);
+  };
+
+  const handleLigneClick = async (ligne: LigneBilan) => {
+    // Ne pas ouvrir pour les lignes de titre (niveau 1 et 2)
+    if (ligne.niveau < 3 || !entreprise || !exerciceId || !dateCloture) return;
+
+    try {
+      setSelectedLigne(ligne.code_poste);
+      const detail = await bilanApi.getDetailLigne({
+        code_poste: ligne.code_poste,
+        entreprise_id: entreprise.id,
+        exercice_id: exerciceId,
+        date_cloture: dateCloture,
+      });
+      setDetailLigne(detail);
+    } catch (err: any) {
+      console.error('Erreur chargement détail:', err);
+      alert('Erreur lors du chargement du détail');
+    }
+  };
+
+  const fermerDetail = () => {
+    setSelectedLigne(null);
+    setDetailLigne(null);
+  };
+
   const renderLigneBilan = (ligne: LigneBilan) => {
     // Styles selon le niveau
     const niveauStyles = {
       1: 'font-bold text-sm bg-blue-700 text-white uppercase',
       2: 'font-semibold text-sm bg-blue-100 text-blue-900 pl-4',
-      3: 'text-sm pl-8',
+      3: 'text-sm pl-8 hover:bg-blue-50 cursor-pointer',
     };
 
     const style = niveauStyles[ligne.niveau as keyof typeof niveauStyles] || '';
 
     return (
-      <tr key={`${ligne.section}-${ligne.ordre_affichage}`} className={style}>
+      <tr
+        key={`${ligne.section}-${ligne.ordre_affichage}`}
+        className={style}
+        onClick={() => handleLigneClick(ligne)}
+      >
         <td className="px-3 py-2 text-xs text-gray-500">{ligne.code_poste}</td>
         <td className="px-3 py-2">{ligne.ligne_libelle}</td>
         <td className="px-3 py-2 text-right font-mono">
@@ -393,6 +430,59 @@ export default function BilanComptablePage() {
           )}
         </div>
       </div>
+
+      {/* Modal détail comptes */}
+      {detailLigne && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
+          <div className="bg-white rounded-lg shadow-xl max-w-4xl w-full max-h-[90vh] overflow-hidden">
+            <div className="bg-indigo-600 text-white p-4 flex justify-between items-center">
+              <div>
+                <h3 className="text-xl font-bold">{detailLigne.ligne_libelle}</h3>
+                <p className="text-sm opacity-90">Code: {detailLigne.code_poste}</p>
+              </div>
+              <button
+                onClick={fermerDetail}
+                className="text-white hover:text-gray-200 text-2xl font-bold"
+              >
+                ×
+              </button>
+            </div>
+
+            <div className="p-6 overflow-y-auto max-h-[calc(90vh-8rem)]">
+              <table className="w-full">
+                <thead className="bg-gray-100 sticky top-0">
+                  <tr>
+                    <th className="text-left p-3 font-semibold">N° Compte</th>
+                    <th className="text-left p-3 font-semibold">Libellé</th>
+                    <th className="text-right p-3 font-semibold">Solde</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {detailLigne.comptes.map((compte) => (
+                    <tr key={compte.numero_compte} className="border-b hover:bg-gray-50">
+                      <td className="p-3 font-mono">{compte.numero_compte}</td>
+                      <td className="p-3">{compte.libelle}</td>
+                      <td className="p-3 text-right font-mono">{formatMontantEuro(compte.solde)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+                <tfoot className="bg-gray-100 font-bold">
+                  <tr>
+                    <td colSpan={2} className="p-3 text-right">Total:</td>
+                    <td className="p-3 text-right font-mono">{formatMontantEuro(detailLigne.total)}</td>
+                  </tr>
+                </tfoot>
+              </table>
+
+              {detailLigne.comptes.length === 0 && (
+                <div className="text-center py-8 text-gray-500">
+                  Aucun compte avec solde non nul
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

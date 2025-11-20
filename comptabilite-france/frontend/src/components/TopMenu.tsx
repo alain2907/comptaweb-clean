@@ -194,8 +194,8 @@ export default function TopMenu() {
       items: [
         { label: 'Balance Comptable', action: () => router.push('/balance-comptable') },
         { label: 'Balance Progressive Comptable', action: () => router.push('/balance-progressive-comptable') },
-        { label: 'Bilan Actif (PCG complet)', action: () => router.push('/bilan-actif') },
-        { label: 'Bilan Passif (PCG complet)', action: () => router.push('/bilan-passif') },
+        { label: 'Bilan Actif', action: () => router.push('/bilan-actif') },
+        { label: 'Bilan Passif', action: () => router.push('/bilan-passif') },
         { label: 'Grand Livre Comptable', action: () => router.push('/grand-livre-comptable') },
       ]
     },

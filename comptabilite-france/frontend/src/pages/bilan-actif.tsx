@@ -8,7 +8,6 @@ export default function BilanActif() {
   const [detailLigne, setDetailLigne] = useState<DetailLigneBilan | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-  const [selectedLigne, setSelectedLigne] = useState<string | null>(null);
 
   // Filtres
   const [entrepriseId, setEntrepriseId] = useState(4);
@@ -38,11 +37,9 @@ export default function BilanActif() {
   };
 
   const handleLigneClick = async (ligne: LigneBilan) => {
-    // Ne pas ouvrir pour les lignes de titre (niveau 1 et 2)
     if (ligne.niveau < 3) return;
 
     try {
-      setSelectedLigne(ligne.code_poste);
       const detail = await bilanApi.getDetailLigne({
         code_poste: ligne.code_poste,
         entreprise_id: entrepriseId,
@@ -56,7 +53,6 @@ export default function BilanActif() {
   };
 
   const fermerDetail = () => {
-    setSelectedLigne(null);
     setDetailLigne(null);
   };
 
@@ -76,7 +72,6 @@ export default function BilanActif() {
     if (niveau === 2) {
       return `${baseStyle} bg-gray-50 font-semibold pl-4`;
     }
-    // Niveau 3 - ligne cliquable
     return `${baseStyle} pl-8 hover:bg-blue-50 cursor-pointer ${montant === 0 ? 'text-gray-400' : ''}`;
   };
 
@@ -101,7 +96,7 @@ export default function BilanActif() {
   return (
     <div className="container mx-auto p-4">
       <div className="mb-6 flex justify-between items-center">
-        <h1 className="text-3xl font-bold">Bilan Actif (PCG Complet)</h1>
+        <h1 className="text-3xl font-bold">Bilan Actif</h1>
         <button
           onClick={() => router.push('/bilan-passif')}
           className="px-4 py-2 bg-green-600 text-white rounded hover:bg-green-700"
