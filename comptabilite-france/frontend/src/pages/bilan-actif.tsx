@@ -2,30 +2,40 @@ import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/router';
 import TopMenu from '../components/TopMenu';
 import { bilanApi, ResultatBilan, LigneBilan, DetailLigneBilan } from '../api/bilan';
+import { useEntreprise } from '../contexts/EntrepriseContext';
 
 export default function BilanActif() {
   const router = useRouter();
+  const { entreprise, exercice } = useEntreprise();
   const [bilan, setBilan] = useState<ResultatBilan | null>(null);
   const [detailLigne, setDetailLigne] = useState<DetailLigneBilan | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
   // Filtres
-  const [entrepriseId, setEntrepriseId] = useState(4);
-  const [exerciceId, setExerciceId] = useState(4);
-  const [dateCloture, setDateCloture] = useState('2025-12-31');
+  const [dateCloture, setDateCloture] = useState('');
 
   useEffect(() => {
-    chargerBilan();
-  }, [entrepriseId, exerciceId, dateCloture]);
+    if (exercice) {
+      setDateCloture(exercice.date_fin);
+    }
+  }, [exercice]);
+
+  useEffect(() => {
+    if (entreprise && exercice && dateCloture) {
+      chargerBilan();
+    }
+  }, [entreprise, exercice, dateCloture]);
 
   const chargerBilan = async () => {
+    if (!entreprise || !exercice || !dateCloture) return;
+
     try {
       setLoading(true);
       setError('');
       const data = await bilanApi.getBilan({
-        entreprise_id: entrepriseId,
-        exercice_id: exerciceId,
+        entreprise_id: entreprise.id,
+        exercice_id: exercice.id,
         date_cloture: dateCloture,
         comparatif: false,
       });
@@ -38,13 +48,13 @@ export default function BilanActif() {
   };
 
   const handleLigneClick = async (ligne: LigneBilan) => {
-    if (ligne.niveau < 3) return;
+    if (ligne.niveau < 3 || !entreprise || !exercice || !dateCloture) return;
 
     try {
       const detail = await bilanApi.getDetailLigne({
         code_poste: ligne.code_poste,
-        entreprise_id: entrepriseId,
-        exercice_id: exerciceId,
+        entreprise_id: entreprise.id,
+        exercice_id: exercice.id,
         date_cloture: dateCloture,
       });
       setDetailLigne(detail);
@@ -114,17 +124,14 @@ export default function BilanActif() {
         </button>
       </div>
 
+      {entreprise && (
+        <div className="mb-4 text-gray-700">
+          <strong>{entreprise.raison_sociale}</strong> - Exercice {exercice?.annee}
+        </div>
+      )}
+
       {/* Filtres */}
       <div className="bg-white p-4 rounded shadow mb-6 flex gap-4">
-        <div>
-          <label className="block text-sm font-medium mb-1">Exercice</label>
-          <input
-            type="number"
-            value={exerciceId}
-            onChange={(e) => setExerciceId(parseInt(e.target.value))}
-            className="border rounded px-3 py-2 w-32"
-          />
-        </div>
         <div>
           <label className="block text-sm font-medium mb-1">Date clôture</label>
           <input
