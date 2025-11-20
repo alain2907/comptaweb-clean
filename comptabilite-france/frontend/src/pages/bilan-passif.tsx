@@ -224,7 +224,7 @@ export default function BilanPassif() {
 
               {detailLigne.comptes.length === 0 && (
                 <div className="text-center py-8 text-gray-500">
-                  Aucun compte avec solde non nul
+                  Aucun compte dans le plan comptable pour cette ligne
                 </div>
               )}
             </div>

@@ -224,6 +224,36 @@ export class BilanService {
       throw new Error(`Ligne bilan non trouvée: ${params.code_poste}`);
     }
 
+    // Récupérer les comptes du plan comptable
+    const comptesRepository = this.ligneEcritureRepository.manager.getRepository('comptes');
+
+    let comptesFromPlan: any[] = [];
+
+    // Récupérer les comptes selon la plage ou les comptes spécifiques
+    if (mapping.comptes_specifiques) {
+      try {
+        const comptesSpec = JSON.parse(mapping.comptes_specifiques);
+        if (Array.isArray(comptesSpec)) {
+          comptesFromPlan = await comptesRepository
+            .createQueryBuilder('compte')
+            .where('compte.numero_compte IN (:...nums)', { nums: comptesSpec })
+            .andWhere('compte.entreprise_id = :entrepriseId', { entrepriseId: params.entreprise_id })
+            .orderBy('compte.numero_compte', 'ASC')
+            .getMany();
+        }
+      } catch (e) {
+        // Ignore parsing errors
+      }
+    } else if (mapping.compte_debut && mapping.compte_fin) {
+      comptesFromPlan = await comptesRepository
+        .createQueryBuilder('compte')
+        .where('compte.numero_compte >= :debut', { debut: mapping.compte_debut })
+        .andWhere('compte.numero_compte <= :fin', { fin: mapping.compte_fin })
+        .andWhere('compte.entreprise_id = :entrepriseId', { entrepriseId: params.entreprise_id })
+        .orderBy('compte.numero_compte', 'ASC')
+        .getMany();
+    }
+
     // Calculer la balance par compte
     const balance = await this.calculerBalanceParCompte(
       params.entreprise_id,
@@ -231,66 +261,31 @@ export class BilanService {
       params.date_cloture,
     );
 
-    // Récupérer les comptes concernés par cette ligne
+    // Construire la liste des comptes avec leurs soldes
     const comptes: DetailCompte[] = [];
     let total = 0;
 
-    // Récupérer les libellés des comptes depuis la table comptes
-    const comptesRepository = this.ligneEcritureRepository.manager.getRepository('comptes');
+    for (const comptePlan of comptesFromPlan) {
+      const numeroCompte = comptePlan.numero_compte;
+      const solde = balance.get(numeroCompte) || 0;
 
-    for (const [numeroCompte, solde] of balance.entries()) {
-      let correspondance = false;
-
-      // Vérifier la plage de comptes
-      if (mapping.compte_debut && mapping.compte_fin) {
-        if (
-          numeroCompte >= mapping.compte_debut &&
-          numeroCompte <= mapping.compte_fin
-        ) {
-          correspondance = true;
-        }
+      // Calculer le montant selon la section
+      let montant = 0;
+      if (mapping.section === 'ACTIF') {
+        montant = solde > 0 ? solde : 0;
+      } else if (mapping.section === 'PASSIF') {
+        montant = solde < 0 ? Math.abs(solde) : 0;
       }
 
-      // Vérifier les comptes spécifiques
-      if (mapping.comptes_specifiques) {
-        try {
-          const comptesSpec = JSON.parse(mapping.comptes_specifiques);
-          if (Array.isArray(comptesSpec) && comptesSpec.includes(numeroCompte)) {
-            correspondance = true;
-          }
-        } catch (e) {
-          // Ignore parsing errors
-        }
-      }
+      // Toujours ajouter le compte, même avec montant = 0
+      comptes.push({
+        numero_compte: numeroCompte,
+        libelle: comptePlan.libelle || '',
+        solde: montant,
+      });
 
-      if (correspondance) {
-        // Calculer le montant selon la section
-        let montant = 0;
-        if (mapping.section === 'ACTIF') {
-          montant = solde > 0 ? solde : 0;
-        } else if (mapping.section === 'PASSIF') {
-          montant = solde < 0 ? Math.abs(solde) : 0;
-        }
-
-        if (montant !== 0) {
-          // Récupérer le libellé du compte
-          const compte = await comptesRepository.findOne({
-            where: { numero_compte: numeroCompte },
-          });
-
-          comptes.push({
-            numero_compte: numeroCompte,
-            libelle: compte?.libelle || '',
-            solde: montant,
-          });
-
-          total += montant;
-        }
-      }
+      total += montant;
     }
-
-    // Trier les comptes par numéro
-    comptes.sort((a, b) => a.numero_compte.localeCompare(b.numero_compte));
 
     return {
       ligne_libelle: mapping.ligne_libelle,
