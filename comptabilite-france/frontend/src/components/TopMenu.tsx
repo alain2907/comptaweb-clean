@@ -194,6 +194,7 @@ export default function TopMenu() {
       items: [
         { label: 'Balance Comptable', action: () => router.push('/balance-comptable') },
         { label: 'Balance Progressive Comptable', action: () => router.push('/balance-progressive-comptable') },
+        { label: 'Bilan Comptable (PCG complet)', action: () => router.push('/bilan-comptable') },
         { label: 'Grand Livre Comptable', action: () => router.push('/grand-livre-comptable') },
       ]
     },
