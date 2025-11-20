@@ -1,0 +1,59 @@
+JournalCode	JournalLib	EcritureNum	EcritureDate	CompteNum	CompteLib	CompAuxNum	CompAuxLib	PieceRef	PieceDate	EcritureLib	Debit	Credit	EcritureLet	DateLet	ValidDate	Montantdevise	Idevise	DateEcheance	SectionCode	SectionNom	Reference	FEC SIMPLIFIE
+AN	À-Nouveaux	0	20250101	101000	Capital social			Report	20250101	Report exercice précédent	0,00	10000,00									
+AN	À-Nouveaux	0	20250101	106100	Réserve légale			Report	20250101	Report exercice précédent	0,00	1000,00									
+AN	À-Nouveaux	0	20250101	106800	Autres réserves			Report	20250101	Report exercice précédent	0,00	119731,51									
+AN	À-Nouveaux	0	20250101	120000	Résultat de l'exercice (bénéfice)			Report	20250101	Report exercice précédent	0,00	422,76									
+AN	À-Nouveaux	0	20250101	201100	Frais d'établissement			Report	20250101	Report exercice précédent	300,00	0,00									
+AN	À-Nouveaux	0	20250101	280100	Am. Frais d'établissement			Report	20250101	Report exercice précédent	0,00	300,00									
+AN	À-Nouveaux	0	20250101	401000	Fournisseurs			Report	20250101	Report exercice précédent	0,00	2280,00									
+AN	À-Nouveaux	0	20250101	411000	Clients			Report	20250101	Report exercice précédent	25200,00	0,00									
+AN	À-Nouveaux	0	20250101	418100	FAE			Report	20250101	Report exercice précédent	25200,00	0,00									
+AN	À-Nouveaux	0	20250101	437300	Caisse de retraite			Report	20250101	Report exercice précédent	0,00	331,54									
+AN	À-Nouveaux	0	20250101	444000	Etat - Impôts sur les bénéfices			Report	20250101	Report exercice précédent	214,13	0,00									
+AN	À-Nouveaux	0	20250101	4456651	TVA 20%			Report	20250101	Report exercice précédent	0,40	0,00									
+AN	À-Nouveaux	0	20250101	4456655	sur factures non réglées			Report	20250101	Report exercice précédent	384,78	0,00									
+AN	À-Nouveaux	0	20250101	44567	Crédit de TVA à reporter			Report	20250101	Report exercice précédent	2956,00	0,00									
+AN	À-Nouveaux	0	20250101	445711	TVA collectée 20 %			Report	20250101	Report exercice précédent	0,00	4199,25									
+AN	À-Nouveaux	0	20250101	4457161	TVA COLLECTEE 20			Report	20250101	Report exercice précédent	0,35	0,00									
+AN	À-Nouveaux	0	20250101	44587	Taxes sur le chiffre d'affaires sur factures à établir			Report	20250101	Report exercice précédent	0,00	4200,00									
+AN	À-Nouveaux	0	20250101	445880	TVA à régulariser			Report	20250101	Report exercice précédent	2541,85	0,00									
+AN	À-Nouveaux	0	20250101	455	Associés - Comptes courants			Report	20250101	Report exercice précédent	0,00	23489,12									
+AN	À-Nouveaux	0	20250101	467BB	BLUEBIRD			Report	20250101	Report exercice précédent	39196,43	0,00									
+AN	À-Nouveaux	0	20250101	467BS0	BLUESTYLE			Report	20250101	Report exercice précédent	2318,18	0,00									
+AN	À-Nouveaux	0	20250101	467FE0	FONCIERE ESCUDIER			Report	20250101	Report exercice précédent	137,15	0,00									
+AN	À-Nouveaux	0	20250101	467FJB	FJB			Report	20250101	Report exercice précédent	1224,12	0,00									
+AN	À-Nouveaux	0	20250101	467TE0	TEREBENTHINE			Report	20250101	Report exercice précédent	8458,85	0,00									
+AN	À-Nouveaux	0	20250101	5121	Banque principale			Report	20250101	Report exercice précédent	57801,94	0,00									
+AN	À-Nouveaux	0	20250101	531	Caisse siège social			Report	20250101	Report exercice précédent	20,00	0,00									
+BQ	BQ	0	20250103	627000	Frais bancaires			Qonto	20250103	Qonto	0,02	0,00									
+BQ	BQ	0	20250103	626000	Nouveau compte			AWS EMEA	20250103	AWS EMEA	0,52	0,00									
+BQ	BQ	0	20250101	401QON	QONTO			Qonto	20250101	Qonto	13,20	0,00									
+BQ	BQ	0	20250131	5121	Banque principale			banque janvier	20250131	banque janvier	0,00	13,74									
+HA	HA	0	20250103	401QON	QONTO			Qonto	20250103	Qonto	0,00	13,20									
+HA	HA	0	20250103	4456651	TVA 20%			Qonto	20250103	Qonto	2,20	0,00									
+HA	HA	0	20250103	627000	Frais bancaires			Qonto	20250103	Qonto	11,00	0,00									
+HA	HA	0	20250225	401QON	QONTO			Qonto	20250225	Qonto	0,00	13,20									
+HA	HA	0	20250218	4456651	TVA 20%			Qonto	20250218	Qonto	2,20	0,00									
+HA	HA	0	20250211	627000	Frais bancaires			Qonto	20250211	Qonto	11,00	0,00									
+BQ	BQ	0	20250225	401QON	QONTO			Qonto	20250225	Qonto	13,20	0,00									
+BQ	BQ	0	20250225	5121	Banque principale			Qonto	20250225	Qonto	0,00	13,20									
+OD	Opérations Diverses	0	20250131	4456651	TVA 20%			TVA JANVIER	20250131	TVA JANVIER	0,00	3,00									
+OD	Opérations Diverses	0	20250131	44567	Crédit de TVA à reporter			TVA JANVIER	20250131	TVA JANVIER	0,00	2956,00									
+OD	Opérations Diverses	0	20250131	44567	Crédit de TVA à reporter			TVA JANVIER	20250131	TVA JANVIER	2959,00	0,00									
+BQ	BQ	0	20250301	401QON	QONTO			QONTO	20250301	QONTO	13,20	0,00									
+BQ	BQ	0	20250331	5121	Banque principale			BANQUE MARS	20250331	BANQUE MARS	0,00	13,20									
+HA	HA	0	20250331	401QON	QONTO			QONTO	20250331	QONTO	0,00	13,20									
+HA	HA	0	20250331	4456651	TVA 20%			QONTO	20250331	QONTO	2,20	0,00									
+HA	HA	0	20250331	627000	Frais bancaires			QONTO	20250331	QONTO	11,00	0,00									
+OD	Opérations Diverses	0	20250228	4456651	TVA 20%			TVA FEVRIER	20250228	TVA FEVRIER	0,00	2,00									
+OD	Opérations Diverses	0	20250228	44567	Crédit de TVA à reporter			TVA FEVRIER	20250228	TVA FEVRIER	0,00	2959,00									
+OD	Opérations Diverses	0	20250228	44567	Crédit de TVA à reporter			TVA FEVRIER	20250228	TVA FEVRIER	2961,00	0,00									
+BQ	BQ	0	20250430	751000	Redevances percues pour concessions, brevets			D2D	20250430	D2D	0,00	13,83									
+BQ	BQ	0	20250430	401QON	QONTO			Qonto	20250430	QONTO	13,20	0,00									
+BQ	BQ	0	20250430	5121	Banque principale			Banque Avril	20250430	Banque Avril	0,63	0,00									
+HA	HA	0	20250430	401QON	QONTO			Qonto	20250430	QONTO	0,00	13,20									
+HA	HA	0	20250430	4456651	TVA 20%			Qonto	20250430	Qonto	2,20	0,00									
+HA	HA	0	20250430	627000	Frais bancaires			Qonto	20250430	Qonto	11,00	0,00									
+OD	Opérations Diverses	0	20250331	4456651	TVA 20%			TVA MARS	20250331	TVA MARS	0,00	2,00									
+OD	Opérations Diverses	0	20250331	44567	Crédit de TVA à reporter			TVA MARS	20250331	TVA MARS	0,00	2961,00									
+OD	Opérations Diverses	0	20250331	44567	Crédit de TVA à reporter			TVA MARS	20250331	TVA MARS	2963,00	0,00									

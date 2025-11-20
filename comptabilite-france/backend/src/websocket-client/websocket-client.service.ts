@@ -222,6 +222,8 @@ export class WebSocketClientService implements OnModuleInit, OnModuleDestroy {
       // Bilan Comptable
       case 'bilan:get':
         return this.executeBilanGet(params);
+      case 'bilan:detail':
+        return this.executeBilanDetail(params);
 
       // Balance Progressive
       case 'balance-progressive:get':
@@ -464,6 +466,15 @@ export class WebSocketClientService implements OnModuleInit, OnModuleDestroy {
     date_cloture_n_1?: string;
   }) {
     return await this.bilanService.calculerBilan(params);
+  }
+
+  private async executeBilanDetail(params: {
+    code_poste: string;
+    entreprise_id: number;
+    exercice_id: number;
+    date_cloture: string;
+  }) {
+    return await this.bilanService.getDetailLigne(params);
   }
 
   private async executeBalanceProgressiveGet(params: {

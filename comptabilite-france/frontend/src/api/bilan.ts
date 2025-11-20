@@ -27,6 +27,26 @@ export interface GetBilanParams {
   date_cloture_n_1?: string;
 }
 
+export interface DetailCompte {
+  numero_compte: string;
+  libelle: string;
+  solde: number;
+}
+
+export interface DetailLigneBilan {
+  ligne_libelle: string;
+  code_poste: string;
+  comptes: DetailCompte[];
+  total: number;
+}
+
+export interface GetDetailLigneParams {
+  code_poste: string;
+  entreprise_id: number;
+  exercice_id: number;
+  date_cloture: string;
+}
+
 export const bilanApi = {
   async getBilan(params: GetBilanParams): Promise<ResultatBilan> {
     const queryParams = new URLSearchParams({
@@ -46,5 +66,16 @@ export const bilanApi = {
     }
 
     return localApiGet<ResultatBilan>(`/bilan?${queryParams}`);
+  },
+
+  async getDetailLigne(params: GetDetailLigneParams): Promise<DetailLigneBilan> {
+    const queryParams = new URLSearchParams({
+      code_poste: params.code_poste,
+      entreprise_id: params.entreprise_id.toString(),
+      exercice_id: params.exercice_id.toString(),
+      date_cloture: params.date_cloture,
+    });
+
+    return localApiGet<DetailLigneBilan>(`/bilan/detail?${queryParams}`);
   },
 };
