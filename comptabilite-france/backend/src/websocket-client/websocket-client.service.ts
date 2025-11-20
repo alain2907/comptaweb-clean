@@ -15,6 +15,7 @@ import { FECService } from '../fec/fec.service';
 import { FacturesService } from '../factures/factures.service';
 import { FacturesAutoService } from '../factures/factures-auto.service';
 import { LibelleCompteMapService } from '../libelle-compte-maps/libelle-compte-map.service';
+import { BilanService } from '../bilan/bilan.service';
 
 /**
  * Client WebSocket pour se connecter au serveur Koyeb
@@ -45,6 +46,7 @@ export class WebSocketClientService implements OnModuleInit, OnModuleDestroy {
     private facturesService: FacturesService,
     private facturesAutoService: FacturesAutoService,
     private libelleCompteMapService: LibelleCompteMapService,
+    private bilanService: BilanService,
   ) {}
 
   onModuleInit() {
@@ -216,6 +218,10 @@ export class WebSocketClientService implements OnModuleInit, OnModuleDestroy {
       // Balance Comptable
       case 'balance:get':
         return this.executeBalanceGet(params);
+
+      // Bilan Comptable
+      case 'bilan:get':
+        return this.executeBilanGet(params);
 
       // Balance Progressive
       case 'balance-progressive:get':
@@ -447,6 +453,17 @@ export class WebSocketClientService implements OnModuleInit, OnModuleDestroy {
     inclure_comptes_vides?: boolean;
   }) {
     return await this.balanceService.calculerBalance(params);
+  }
+
+  private async executeBilanGet(params: {
+    entreprise_id: number;
+    exercice_id: number;
+    date_cloture: string;
+    comparatif?: boolean;
+    exercice_id_n_1?: number;
+    date_cloture_n_1?: string;
+  }) {
+    return await this.bilanService.calculerBilan(params);
   }
 
   private async executeBalanceProgressiveGet(params: {

@@ -14,6 +14,7 @@ import { TauxTVAModule } from '../taux-tva/taux-tva.module';
 import { FECModule } from '../fec/fec.module';
 import { FacturesModule } from '../factures/factures.module';
 import { LibelleCompteMapModule } from '../libelle-compte-maps/libelle-compte-map.module';
+import { BilanModule } from '../bilan/bilan.module';
 
 @Module({
   imports: [
@@ -31,6 +32,7 @@ import { LibelleCompteMapModule } from '../libelle-compte-maps/libelle-compte-ma
     FECModule,
     FacturesModule,
     LibelleCompteMapModule,
+    BilanModule,
   ],
   providers: [WebSocketClientService],
   exports: [WebSocketClientService],
