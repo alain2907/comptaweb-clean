@@ -76,7 +76,40 @@ export default function BalanceComptablePage() {
     const totalSoldeDebiteur = lignesBalance.reduce((sum, ligne) => sum + ligne.solde_debiteur, 0);
     const totalSoldeCrediteur = lignesBalance.reduce((sum, ligne) => sum + ligne.solde_crediteur, 0);
 
-    return { totalDebit, totalCredit, totalSoldeDebiteur, totalSoldeCrediteur };
+    // Comptes de bilan (classes 1 à 5)
+    const comptesBilan = lignesBalance.filter(ligne => {
+      const classe = ligne.numero_compte.charAt(0);
+      return ['1', '2', '3', '4', '5'].includes(classe);
+    });
+    const totalBilanDebit = comptesBilan.reduce((sum, ligne) => sum + ligne.total_debit, 0);
+    const totalBilanCredit = comptesBilan.reduce((sum, ligne) => sum + ligne.total_credit, 0);
+    const totalBilanSoldeDebiteur = comptesBilan.reduce((sum, ligne) => sum + ligne.solde_debiteur, 0);
+    const totalBilanSoldeCrediteur = comptesBilan.reduce((sum, ligne) => sum + ligne.solde_crediteur, 0);
+
+    // Comptes de résultat (classes 6 et 7)
+    const comptesResultat = lignesBalance.filter(ligne => {
+      const classe = ligne.numero_compte.charAt(0);
+      return ['6', '7'].includes(classe);
+    });
+    const totalResultatDebit = comptesResultat.reduce((sum, ligne) => sum + ligne.total_debit, 0);
+    const totalResultatCredit = comptesResultat.reduce((sum, ligne) => sum + ligne.total_credit, 0);
+    const totalResultatSoldeDebiteur = comptesResultat.reduce((sum, ligne) => sum + ligne.solde_debiteur, 0);
+    const totalResultatSoldeCrediteur = comptesResultat.reduce((sum, ligne) => sum + ligne.solde_crediteur, 0);
+
+    return {
+      totalDebit,
+      totalCredit,
+      totalSoldeDebiteur,
+      totalSoldeCrediteur,
+      totalBilanDebit,
+      totalBilanCredit,
+      totalBilanSoldeDebiteur,
+      totalBilanSoldeCrediteur,
+      totalResultatDebit,
+      totalResultatCredit,
+      totalResultatSoldeDebiteur,
+      totalResultatSoldeCrediteur
+    };
   };
 
   const formatMontant = (montant: number) => {
@@ -318,10 +351,10 @@ export default function BalanceComptablePage() {
                     </tr>
                   ))}
 
-                  {/* Ligne de totaux */}
+                  {/* Ligne de totaux généraux */}
                   <tr className="bg-gray-100 font-bold">
                     <td className="px-4 py-3 text-sm" colSpan={2}>
-                      TOTAUX
+                      TOTAUX GÉNÉRAUX
                     </td>
                     <td className="px-4 py-3 text-sm text-right font-mono">
                       {formatMontant(totaux.totalDebit)}
@@ -334,6 +367,44 @@ export default function BalanceComptablePage() {
                     </td>
                     <td className="px-4 py-3 text-sm text-right font-mono text-orange-700">
                       {formatMontant(totaux.totalSoldeCrediteur)}
+                    </td>
+                  </tr>
+
+                  {/* Ligne de totaux BILAN */}
+                  <tr className="bg-blue-50 font-semibold border-t-2 border-blue-300">
+                    <td className="px-4 py-3 text-sm" colSpan={2}>
+                      TOTAUX BILAN (Classes 1-5)
+                    </td>
+                    <td className="px-4 py-3 text-sm text-right font-mono">
+                      {formatMontant(totaux.totalBilanDebit)}
+                    </td>
+                    <td className="px-4 py-3 text-sm text-right font-mono">
+                      {formatMontant(totaux.totalBilanCredit)}
+                    </td>
+                    <td className="px-4 py-3 text-sm text-right font-mono text-green-700">
+                      {formatMontant(totaux.totalBilanSoldeDebiteur)}
+                    </td>
+                    <td className="px-4 py-3 text-sm text-right font-mono text-orange-700">
+                      {formatMontant(totaux.totalBilanSoldeCrediteur)}
+                    </td>
+                  </tr>
+
+                  {/* Ligne de totaux RÉSULTAT */}
+                  <tr className="bg-green-50 font-semibold">
+                    <td className="px-4 py-3 text-sm" colSpan={2}>
+                      TOTAUX RÉSULTAT (Classes 6-7)
+                    </td>
+                    <td className="px-4 py-3 text-sm text-right font-mono">
+                      {formatMontant(totaux.totalResultatDebit)}
+                    </td>
+                    <td className="px-4 py-3 text-sm text-right font-mono">
+                      {formatMontant(totaux.totalResultatCredit)}
+                    </td>
+                    <td className="px-4 py-3 text-sm text-right font-mono text-green-700">
+                      {formatMontant(totaux.totalResultatSoldeDebiteur)}
+                    </td>
+                    <td className="px-4 py-3 text-sm text-right font-mono text-orange-700">
+                      {formatMontant(totaux.totalResultatSoldeCrediteur)}
                     </td>
                   </tr>
                 </tbody>
