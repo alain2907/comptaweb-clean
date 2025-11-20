@@ -34,6 +34,9 @@ export interface DetailLigneBilan {
   code_poste: string;
   comptes: DetailCompte[];
   total: number;
+  compte_debut: string | null;
+  compte_fin: string | null;
+  comptes_specifiques: string | null;
 }
 
 @Injectable()
@@ -331,6 +334,9 @@ export class BilanService {
       code_poste: mapping.code_poste || '',
       comptes,
       total,
+      compte_debut: mapping.compte_debut,
+      compte_fin: mapping.compte_fin,
+      comptes_specifiques: mapping.comptes_specifiques,
     };
   }
 }

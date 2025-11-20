@@ -38,6 +38,9 @@ export interface DetailLigneBilan {
   code_poste: string;
   comptes: DetailCompte[];
   total: number;
+  compte_debut: string | null;
+  compte_fin: string | null;
+  comptes_specifiques: string | null;
 }
 
 export interface GetDetailLigneParams {

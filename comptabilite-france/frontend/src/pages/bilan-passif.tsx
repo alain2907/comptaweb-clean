@@ -195,6 +195,13 @@ export default function BilanPassif() {
               <div>
                 <h3 className="text-xl font-bold">{detailLigne.ligne_libelle}</h3>
                 <p className="text-sm opacity-90">Code: {detailLigne.code_poste}</p>
+                {detailLigne.compte_debut && detailLigne.compte_fin && (
+                  <p className="text-sm opacity-90">
+                    Plage de comptes: {detailLigne.compte_debut === detailLigne.compte_fin
+                      ? `${detailLigne.compte_debut}*`
+                      : `${detailLigne.compte_debut} à ${detailLigne.compte_fin}`}
+                  </p>
+                )}
               </div>
               <button
                 onClick={fermerDetail}
@@ -232,9 +239,21 @@ export default function BilanPassif() {
 
               {detailLigne.comptes.length === 0 && (
                 <div className="text-center py-8">
-                  <p className="text-gray-500 mb-4">
+                  <p className="text-gray-500 mb-2">
                     Aucun compte dans le plan comptable pour cette ligne
                   </p>
+                  {detailLigne.compte_debut && detailLigne.compte_fin && (
+                    <p className="text-sm text-gray-600 mb-4">
+                      Cette ligne cherche les comptes : {detailLigne.compte_debut === detailLigne.compte_fin
+                        ? `${detailLigne.compte_debut}*`
+                        : `${detailLigne.compte_debut} à ${detailLigne.compte_fin}`}
+                      <br />
+                      <span className="text-xs">
+                        Pour modifier ce mapping, éditez le fichier: <br />
+                        <code className="bg-gray-100 px-2 py-1 rounded">backend/src/bilan/bilan-mapping.seed.ts</code>
+                      </span>
+                    </p>
+                  )}
                   <button
                     onClick={() => router.push('/plan-comptable')}
                     className="px-4 py-2 bg-green-600 text-white rounded hover:bg-green-700"
