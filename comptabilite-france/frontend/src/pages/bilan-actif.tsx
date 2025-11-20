@@ -48,8 +48,8 @@ export default function BilanActif() {
   };
 
   const handleLigneClick = async (ligne: LigneBilan) => {
-    // Ne pas ouvrir pour les titres (niveau 1) ni pour les lignes calculées (CF=Résultat, CE=Report à nouveau)
-    if (ligne.niveau === 1 || ligne.code_poste === 'CF' || ligne.code_poste === 'CE' || !entreprise || !exercice || !dateCloture) return;
+    // Ne pas ouvrir pour les titres (niveau 1) uniquement
+    if (ligne.niveau === 1 || !entreprise || !exercice || !dateCloture) return;
 
     try {
       const detail = await bilanApi.getDetailLigne({
