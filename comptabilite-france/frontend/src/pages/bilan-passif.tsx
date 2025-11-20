@@ -48,7 +48,8 @@ export default function BilanPassif() {
   };
 
   const handleLigneClick = async (ligne: LigneBilan) => {
-    if (ligne.niveau === 1 || !entreprise || !exercice || !dateCloture) return;
+    // Ne pas ouvrir pour les titres (niveau 1) ni pour le résultat (ligne calculée)
+    if (ligne.niveau === 1 || ligne.code_poste === 'CF' || !entreprise || !exercice || !dateCloture) return;
 
     try {
       const detail = await bilanApi.getDetailLigne({

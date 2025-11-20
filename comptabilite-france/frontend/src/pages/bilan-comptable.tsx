@@ -90,8 +90,8 @@ export default function BilanComptablePage() {
   };
 
   const handleLigneClick = async (ligne: LigneBilan) => {
-    // Ne pas ouvrir pour les lignes de titre (niveau 1 uniquement)
-    if (ligne.niveau === 1 || !entreprise || !exerciceId || !dateCloture) return;
+    // Ne pas ouvrir pour les titres (niveau 1) ni pour le résultat (ligne calculée)
+    if (ligne.niveau === 1 || ligne.code_poste === 'CF' || !entreprise || !exerciceId || !dateCloture) return;
 
     try {
       setSelectedLigne(ligne.code_poste);
