@@ -245,13 +245,24 @@ export class BilanService {
         // Ignore parsing errors
       }
     } else if (mapping.compte_debut && mapping.compte_fin) {
-      comptesFromPlan = await comptesRepository
-        .createQueryBuilder('compte')
-        .where('compte.numero_compte >= :debut', { debut: mapping.compte_debut })
-        .andWhere('compte.numero_compte <= :fin', { fin: mapping.compte_fin })
-        .andWhere('compte.entreprise_id = :entrepriseId', { entrepriseId: params.entreprise_id })
-        .orderBy('compte.numero_compte', 'ASC')
-        .getMany();
+      // Si compte_debut == compte_fin, chercher tous les comptes qui commencent par ce préfixe
+      if (mapping.compte_debut === mapping.compte_fin) {
+        comptesFromPlan = await comptesRepository
+          .createQueryBuilder('compte')
+          .where('compte.numero_compte LIKE :prefix', { prefix: `${mapping.compte_debut}%` })
+          .andWhere('compte.entreprise_id = :entrepriseId', { entrepriseId: params.entreprise_id })
+          .orderBy('compte.numero_compte', 'ASC')
+          .getMany();
+      } else {
+        // Sinon, utiliser la plage >= et <=
+        comptesFromPlan = await comptesRepository
+          .createQueryBuilder('compte')
+          .where('compte.numero_compte >= :debut', { debut: mapping.compte_debut })
+          .andWhere('compte.numero_compte <= :fin', { fin: mapping.compte_fin })
+          .andWhere('compte.entreprise_id = :entrepriseId', { entrepriseId: params.entreprise_id })
+          .orderBy('compte.numero_compte', 'ASC')
+          .getMany();
+      }
     }
 
     // Calculer la balance par compte
