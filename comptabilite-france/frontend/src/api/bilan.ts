@@ -1,4 +1,4 @@
-import { localApiGet } from '../lib/dualApiClient';
+import { localApiGet, localApiPut } from '../lib/dualApiClient';
 
 export interface LigneBilan {
   section: string;
@@ -80,5 +80,13 @@ export const bilanApi = {
     });
 
     return localApiGet<DetailLigneBilan>(`/bilan/detail?${queryParams}`);
+  },
+
+  async updateMapping(code_poste: string, compte_debut: string, compte_fin: string): Promise<void> {
+    return localApiPut(`/bilan/mapping`, {
+      code_poste,
+      compte_debut,
+      compte_fin,
+    });
   },
 };

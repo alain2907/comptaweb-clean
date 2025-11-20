@@ -1,4 +1,4 @@
-import { Controller, Get, Query, ParseIntPipe } from '@nestjs/common';
+import { Controller, Get, Put, Query, Body, ParseIntPipe } from '@nestjs/common';
 import { BilanService } from './bilan.service';
 
 @Controller('bilan')
@@ -37,5 +37,16 @@ export class BilanController {
       exercice_id,
       date_cloture,
     });
+  }
+
+  @Put('mapping')
+  async updateMapping(
+    @Body() body: { code_poste: string; compte_debut: string; compte_fin: string },
+  ) {
+    return await this.bilanService.updateMapping(
+      body.code_poste,
+      body.compte_debut,
+      body.compte_fin,
+    );
   }
 }

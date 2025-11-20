@@ -11,6 +11,9 @@ export default function BilanPassif() {
   const [detailLigne, setDetailLigne] = useState<DetailLigneBilan | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [editMode, setEditMode] = useState(false);
+  const [editCompteDebut, setEditCompteDebut] = useState('');
+  const [editCompteFin, setEditCompteFin] = useState('');
 
   // Filtres
   const [dateCloture, setDateCloture] = useState('');
@@ -59,6 +62,9 @@ export default function BilanPassif() {
         date_cloture: dateCloture,
       });
       setDetailLigne(detail);
+      setEditCompteDebut(detail.compte_debut || '');
+      setEditCompteFin(detail.compte_fin || '');
+      setEditMode(false);
     } catch (err: any) {
       setError(err.message || 'Erreur lors du chargement du détail');
     }
@@ -66,6 +72,38 @@ export default function BilanPassif() {
 
   const fermerDetail = () => {
     setDetailLigne(null);
+    setEditMode(false);
+  };
+
+  const sauvegarderMapping = async () => {
+    if (!detailLigne) return;
+
+    try {
+      // Appeler l'API pour sauvegarder le mapping
+      await bilanApi.updateMapping(
+        detailLigne.code_poste,
+        editCompteDebut,
+        editCompteFin,
+      );
+
+      setEditMode(false);
+
+      // Recharger le détail
+      if (entreprise && exercice && dateCloture) {
+        const detail = await bilanApi.getDetailLigne({
+          code_poste: detailLigne.code_poste,
+          entreprise_id: entreprise.id,
+          exercice_id: exercice.id,
+          date_cloture: dateCloture,
+        });
+        setDetailLigne(detail);
+      }
+
+      // Recharger le bilan complet pour voir les changements
+      chargerBilan();
+    } catch (err: any) {
+      setError(err.message || 'Erreur lors de la sauvegarde du mapping');
+    }
   };
 
   const formaterMontant = (montant: number) => {
@@ -191,24 +229,66 @@ export default function BilanPassif() {
       {detailLigne && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
           <div className="bg-white rounded-lg shadow-xl max-w-4xl w-full max-h-[90vh] overflow-hidden">
-            <div className="bg-green-600 text-white p-4 flex justify-between items-center">
-              <div>
-                <h3 className="text-xl font-bold">{detailLigne.ligne_libelle}</h3>
-                <p className="text-sm opacity-90">Code: {detailLigne.code_poste}</p>
-                {detailLigne.compte_debut && detailLigne.compte_fin && (
+            <div className="bg-green-600 text-white p-4">
+              <div className="flex justify-between items-start mb-2">
+                <div>
+                  <h3 className="text-xl font-bold">{detailLigne.ligne_libelle}</h3>
+                  <p className="text-sm opacity-90">Code: {detailLigne.code_poste}</p>
+                </div>
+                <button
+                  onClick={fermerDetail}
+                  className="text-white hover:text-gray-200 text-2xl font-bold"
+                >
+                  ×
+                </button>
+              </div>
+
+              {!editMode ? (
+                <div className="flex items-center gap-4">
                   <p className="text-sm opacity-90">
                     Plage de comptes: {detailLigne.compte_debut === detailLigne.compte_fin
                       ? `${detailLigne.compte_debut}*`
-                      : `${detailLigne.compte_debut} à ${detailLigne.compte_fin}`}
+                      : `${detailLigne.compte_debut || '?'} à ${detailLigne.compte_fin || '?'}`}
                   </p>
-                )}
-              </div>
-              <button
-                onClick={fermerDetail}
-                className="text-white hover:text-gray-200 text-2xl font-bold"
-              >
-                ×
-              </button>
+                  <button
+                    onClick={() => setEditMode(true)}
+                    className="text-xs px-3 py-1 bg-white text-green-600 rounded hover:bg-gray-100"
+                  >
+                    Modifier
+                  </button>
+                </div>
+              ) : (
+                <div className="flex items-center gap-2">
+                  <span className="text-sm">Comptes:</span>
+                  <input
+                    type="text"
+                    value={editCompteDebut}
+                    onChange={(e) => setEditCompteDebut(e.target.value)}
+                    className="px-2 py-1 rounded text-gray-900 w-20"
+                    placeholder="Début"
+                  />
+                  <span className="text-sm">à</span>
+                  <input
+                    type="text"
+                    value={editCompteFin}
+                    onChange={(e) => setEditCompteFin(e.target.value)}
+                    className="px-2 py-1 rounded text-gray-900 w-20"
+                    placeholder="Fin"
+                  />
+                  <button
+                    onClick={sauvegarderMapping}
+                    className="text-xs px-3 py-1 bg-white text-green-600 rounded hover:bg-gray-100"
+                  >
+                    Sauvegarder
+                  </button>
+                  <button
+                    onClick={() => setEditMode(false)}
+                    className="text-xs px-3 py-1 bg-gray-200 text-gray-700 rounded hover:bg-gray-300"
+                  >
+                    Annuler
+                  </button>
+                </div>
+              )}
             </div>
 
             <div className="p-6 overflow-y-auto max-h-[calc(90vh-8rem)]">

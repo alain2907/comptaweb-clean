@@ -339,4 +339,26 @@ export class BilanService {
       comptes_specifiques: mapping.comptes_specifiques,
     };
   }
+
+  /**
+   * Mettre à jour le mapping d'une ligne du bilan
+   */
+  async updateMapping(
+    code_poste: string,
+    compte_debut: string,
+    compte_fin: string,
+  ): Promise<BilanMapping> {
+    const mapping = await this.bilanMappingRepository.findOne({
+      where: { code_poste },
+    });
+
+    if (!mapping) {
+      throw new Error(`Ligne bilan non trouvée: ${code_poste}`);
+    }
+
+    mapping.compte_debut = compte_debut;
+    mapping.compte_fin = compte_fin;
+
+    return await this.bilanMappingRepository.save(mapping);
+  }
 }
