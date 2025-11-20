@@ -204,7 +204,17 @@ export class BilanService {
         // Pour l'actif, on prend les soldes débiteurs (positifs)
         // Pour le passif, on prend les soldes créditeurs (négatifs) en valeur absolue
         if (mapping.section === 'ACTIF') {
-          montant += solde > 0 ? solde : 0;
+          // Les comptes 28 (amortissements), 29, 39, 49 (dépréciations) sont soustractifs
+          const estCompteDeductif = compte.startsWith('28') || compte.startsWith('29') ||
+                                     compte.startsWith('39') || compte.startsWith('49');
+
+          if (estCompteDeductif) {
+            // Pour les comptes déductifs, on prend les soldes créditeurs (négatifs) en valeur négative
+            montant += solde < 0 ? solde : 0;
+          } else {
+            // Pour les comptes normaux d'actif, on prend les soldes débiteurs (positifs)
+            montant += solde > 0 ? solde : 0;
+          }
         } else if (mapping.section === 'PASSIF') {
           montant += solde < 0 ? Math.abs(solde) : 0;
         }
@@ -291,7 +301,17 @@ export class BilanService {
       // Calculer le montant selon la section
       let montant = 0;
       if (mapping.section === 'ACTIF') {
-        montant = solde > 0 ? solde : 0;
+        // Les comptes 28 (amortissements), 29, 39, 49 (dépréciations) sont soustractifs
+        const estCompteDeductif = numeroCompte.startsWith('28') || numeroCompte.startsWith('29') ||
+                                   numeroCompte.startsWith('39') || numeroCompte.startsWith('49');
+
+        if (estCompteDeductif) {
+          // Pour les comptes déductifs, on prend les soldes créditeurs (négatifs) en valeur négative
+          montant = solde < 0 ? solde : 0;
+        } else {
+          // Pour les comptes normaux d'actif, on prend les soldes débiteurs (positifs)
+          montant = solde > 0 ? solde : 0;
+        }
       } else if (mapping.section === 'PASSIF') {
         montant = solde < 0 ? Math.abs(solde) : 0;
       }
