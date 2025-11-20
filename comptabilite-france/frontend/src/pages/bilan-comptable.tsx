@@ -90,8 +90,8 @@ export default function BilanComptablePage() {
   };
 
   const handleLigneClick = async (ligne: LigneBilan) => {
-    // Ne pas ouvrir pour les titres (niveau 1) uniquement
-    if (ligne.niveau === 1 || !entreprise || !exerciceId || !dateCloture) return;
+    // Tout est cliquable
+    if (!entreprise || !exerciceId || !dateCloture) return;
 
     try {
       setSelectedLigne(ligne.code_poste);
@@ -114,9 +114,9 @@ export default function BilanComptablePage() {
   };
 
   const renderLigneBilan = (ligne: LigneBilan) => {
-    // Styles selon le niveau
+    // Styles selon le niveau - tout est cliquable
     const niveauStyles = {
-      1: 'font-bold text-sm bg-blue-700 text-white uppercase',
+      1: 'font-bold text-sm bg-blue-700 text-white uppercase hover:bg-blue-600 cursor-pointer',
       2: 'font-semibold text-sm bg-blue-100 text-blue-900 pl-4 hover:bg-blue-50 cursor-pointer',
       3: 'text-sm pl-8 hover:bg-blue-50 cursor-pointer',
     };

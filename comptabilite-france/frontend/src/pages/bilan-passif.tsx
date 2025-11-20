@@ -48,8 +48,8 @@ export default function BilanPassif() {
   };
 
   const handleLigneClick = async (ligne: LigneBilan) => {
-    // Ne pas ouvrir pour les titres (niveau 1) uniquement
-    if (ligne.niveau === 1 || !entreprise || !exercice || !dateCloture) return;
+    // Tout est cliquable
+    if (!entreprise || !exercice || !dateCloture) return;
 
     try {
       const detail = await bilanApi.getDetailLigne({
@@ -76,15 +76,15 @@ export default function BilanPassif() {
   };
 
   const getLigneStyle = (niveau: number, montant: number) => {
-    const baseStyle = 'py-2 border-b border-gray-200';
+    const baseStyle = 'py-2 border-b border-gray-200 hover:bg-green-50 cursor-pointer';
 
     if (niveau === 1) {
       return `${baseStyle} bg-green-50 font-bold text-lg`;
     }
     if (niveau === 2) {
-      return `${baseStyle} bg-gray-50 font-semibold pl-4 hover:bg-green-50 cursor-pointer`;
+      return `${baseStyle} bg-gray-50 font-semibold pl-4`;
     }
-    return `${baseStyle} pl-8 hover:bg-green-50 cursor-pointer ${montant === 0 ? 'text-gray-400' : ''}`;
+    return `${baseStyle} pl-8 ${montant === 0 ? 'text-gray-400' : ''}`;
   };
 
   if (loading) {
