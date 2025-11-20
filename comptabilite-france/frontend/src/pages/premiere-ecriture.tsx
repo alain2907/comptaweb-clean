@@ -1,8 +1,8 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/router';
-import TopMenu from '../../../../comptabilite-france/frontend/src/components/TopMenu';
-import { useEntreprise } from '../../../../comptabilite-france/frontend/src/contexts/EntrepriseContext';
-import { ecrituresApi, type Ecriture } from '../../../../comptabilite-france/frontend/src/api/ecritures';
+import TopMenu from '../components/TopMenu';
+import { useEntreprise } from '../contexts/EntrepriseContext';
+import { ecrituresApi, type Ecriture } from '../api/ecritures';
 
 export default function PremiereEcriturePage() {
   const router = useRouter();
