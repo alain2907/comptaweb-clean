@@ -48,7 +48,7 @@ export default function BilanActif() {
   };
 
   const handleLigneClick = async (ligne: LigneBilan) => {
-    if (ligne.niveau < 3 || !entreprise || !exercice || !dateCloture) return;
+    if (ligne.niveau === 1 || !entreprise || !exercice || !dateCloture) return;
 
     try {
       const detail = await bilanApi.getDetailLigne({
@@ -81,7 +81,7 @@ export default function BilanActif() {
       return `${baseStyle} bg-blue-50 font-bold text-lg`;
     }
     if (niveau === 2) {
-      return `${baseStyle} bg-gray-50 font-semibold pl-4`;
+      return `${baseStyle} bg-gray-50 font-semibold pl-4 hover:bg-blue-50 cursor-pointer`;
     }
     return `${baseStyle} pl-8 hover:bg-blue-50 cursor-pointer ${montant === 0 ? 'text-gray-400' : ''}`;
   };
