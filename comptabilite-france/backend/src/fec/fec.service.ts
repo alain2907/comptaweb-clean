@@ -46,6 +46,35 @@ export class FECService {
     private comptesService: ComptesService,
   ) {}
 
+  private fixEncoding(text: string): string {
+    // Corriger les caractères mal encodés (ISO-8859-1/Windows-1252 lu comme UTF-8)
+    const replacements: { [key: string]: string } = {
+      'Ã©': 'é',
+      'Ã¨': 'è',
+      'Ã ': 'à',
+      'Ã´': 'ô',
+      'Ã®': 'î',
+      'Ã§': 'ç',
+      'Ã¹': 'ù',
+      'Ã»': 'û',
+      'Ã¢': 'â',
+      'Ãª': 'ê',
+      'Ã«': 'ë',
+      'Ã¯': 'ï',
+      'Ã¼': 'ü',
+      'Ã‰': 'É',
+      'Ã€': 'À',
+      'Ã‡': 'Ç',
+      '�': 'é', // Fallback pour le caractère de remplacement
+    };
+
+    let result = text;
+    for (const [bad, good] of Object.entries(replacements)) {
+      result = result.replace(new RegExp(bad, 'g'), good);
+    }
+    return result;
+  }
+
   private parseFrenchDecimal(value: string): number {
     if (!value || value === '') return 0;
     // Remplacer virgule par point et convertir
@@ -74,16 +103,16 @@ export class FECService {
 
       fecLines.push({
         JournalCode: parts[0] || '',
-        JournalLib: parts[1] || '',
+        JournalLib: this.fixEncoding(parts[1] || ''),
         EcritureNum: parts[2] || '',
         EcritureDate: parts[3] || '',
         CompteNum: parts[4] || '',
-        CompteLib: parts[5] || '',
+        CompteLib: this.fixEncoding(parts[5] || ''),
         CompAuxNum: parts[6] || '',
-        CompAuxLib: parts[7] || '',
+        CompAuxLib: this.fixEncoding(parts[7] || ''),
         PieceRef: parts[8] || '',
         PieceDate: parts[9] || '',
-        EcritureLib: parts[10] || '',
+        EcritureLib: this.fixEncoding(parts[10] || ''),
         Debit: parts[11] || '0',
         Credit: parts[12] || '0',
         EcritureLet: parts[13] || '',
