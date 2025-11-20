@@ -407,6 +407,27 @@ export default function BalanceComptablePage() {
                       {formatMontant(totaux.totalResultatSoldeCrediteur)}
                     </td>
                   </tr>
+
+                  {/* Ligne de résultat net (bénéfice ou perte) */}
+                  {(() => {
+                    const resultatNet = totaux.totalResultatSoldeCrediteur - totaux.totalResultatSoldeDebiteur;
+                    const estBenefice = resultatNet > 0;
+                    const estPerte = resultatNet < 0;
+
+                    return (
+                      <tr className={`font-bold border-t-2 ${estBenefice ? 'bg-green-100 border-green-400' : estPerte ? 'bg-red-100 border-red-400' : 'bg-gray-100 border-gray-400'}`}>
+                        <td className="px-4 py-3 text-sm" colSpan={2}>
+                          {estBenefice ? 'BÉNÉFICE' : estPerte ? 'PERTE' : 'RÉSULTAT NUL'}
+                        </td>
+                        <td className="px-4 py-3 text-sm text-right font-mono" colSpan={2}>
+                          {/* Vide */}
+                        </td>
+                        <td className={`px-4 py-3 text-sm text-right font-mono font-bold ${estBenefice ? 'text-green-700' : estPerte ? 'text-red-700' : 'text-gray-700'}`} colSpan={2}>
+                          {formatMontant(Math.abs(resultatNet))} €
+                        </td>
+                      </tr>
+                    );
+                  })()}
                 </tbody>
               </table>
             </div>
