@@ -475,8 +475,16 @@ export default function BilanComptablePage() {
               </table>
 
               {detailLigne.comptes.length === 0 && (
-                <div className="text-center py-8 text-gray-500">
-                  Aucun compte avec solde non nul
+                <div className="text-center py-8">
+                  <p className="text-gray-500 mb-4">
+                    Aucun compte dans le plan comptable pour cette ligne
+                  </p>
+                  <button
+                    onClick={() => router.push('/plan-comptable')}
+                    className="px-4 py-2 bg-indigo-600 text-white rounded hover:bg-indigo-700"
+                  >
+                    Ajouter des comptes au plan comptable
+                  </button>
                 </div>
               )}
             </div>

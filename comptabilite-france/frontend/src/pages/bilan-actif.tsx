@@ -231,8 +231,16 @@ export default function BilanActif() {
               </table>
 
               {detailLigne.comptes.length === 0 && (
-                <div className="text-center py-8 text-gray-500">
-                  Aucun compte dans le plan comptable pour cette ligne
+                <div className="text-center py-8">
+                  <p className="text-gray-500 mb-4">
+                    Aucun compte dans le plan comptable pour cette ligne
+                  </p>
+                  <button
+                    onClick={() => router.push('/plan-comptable')}
+                    className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
+                  >
+                    Ajouter des comptes au plan comptable
+                  </button>
                 </div>
               )}
             </div>
