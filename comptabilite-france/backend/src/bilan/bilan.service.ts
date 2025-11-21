@@ -94,9 +94,9 @@ export class BilanService {
     const lignes: LigneBilan[] = [];
 
     for (const mapping of mappings) {
-      const montant_n = this.calculerMontantLigne(mapping, balanceN);
+      const montant_n = this.calculerMontantLigne(mapping, balanceN, mappings);
       const montant_n_1 = balanceN1
-        ? this.calculerMontantLigne(mapping, balanceN1)
+        ? this.calculerMontantLigne(mapping, balanceN1, mappings)
         : undefined;
 
       lignes.push({
@@ -166,7 +166,51 @@ export class BilanService {
   private calculerMontantLigne(
     mapping: BilanMapping,
     balance: Map<string, number>,
+    allMappings?: BilanMapping[],
   ): number {
+    // Cas spécial : Résultat de l'exercice = Produits (classe 7) - Charges (classe 6)
+    if (mapping.comptes_specifiques) {
+      try {
+        const comptesSpec = JSON.parse(mapping.comptes_specifiques);
+
+        if (comptesSpec?.type === 'resultat_exercice') {
+          let produits = 0;
+          let charges = 0;
+
+          for (const [compte, solde] of balance.entries()) {
+            if (compte.startsWith('7')) {
+              // Classe 7 : Produits (normalement créditeurs = négatifs en compta)
+              produits += Math.abs(solde < 0 ? solde : 0);
+            } else if (compte.startsWith('6')) {
+              // Classe 6 : Charges (normalement débiteurs = positifs en compta)
+              charges += solde > 0 ? solde : 0;
+            }
+          }
+
+          const resultat = produits - charges;
+          // Si résultat positif (bénéfice), il va au passif
+          // Si résultat négatif (perte), il va à l'actif (mais en valeur absolue négative pour équilibrer)
+          return mapping.section === 'PASSIF'
+            ? (resultat > 0 ? resultat : 0)  // Bénéfice au passif
+            : (resultat < 0 ? resultat : 0); // Perte à l'actif (montant négatif)
+        }
+
+        // Cas spécial : Somme de lignes (pour les totaux/sous-totaux)
+        if (comptesSpec?.type === 'somme_lignes' && Array.isArray(comptesSpec?.codes) && allMappings) {
+          let somme = 0;
+          for (const code of comptesSpec.codes) {
+            const ligneMapping = allMappings.find(m => m.code_cerfa === code || m.code_poste === code);
+            if (ligneMapping) {
+              somme += this.calculerMontantLigne(ligneMapping, balance, allMappings);
+            }
+          }
+          return somme;
+        }
+      } catch (e) {
+        // Ignore parsing errors
+      }
+    }
+
     let montant = 0;
 
     // Parcourir la balance et additionner les comptes correspondants
@@ -255,7 +299,32 @@ export class BilanService {
     if (mapping.comptes_specifiques) {
       try {
         const comptesSpec = JSON.parse(mapping.comptes_specifiques);
-        if (Array.isArray(comptesSpec)) {
+
+        // Cas spécial : Résultat de l'exercice
+        if (comptesSpec?.type === 'resultat_exercice') {
+          // Récupérer tous les comptes des classes 6 et 7
+          comptesFromPlan = await comptesRepository
+            .createQueryBuilder('compte')
+            .where('(compte.numero_compte LIKE :classe6 OR compte.numero_compte LIKE :classe7)', {
+              classe6: '6%',
+              classe7: '7%',
+            })
+            .andWhere('compte.entreprise_id = :entrepriseId', { entrepriseId: params.entreprise_id })
+            .orderBy('compte.numero_compte', 'ASC')
+            .getMany();
+
+          // Si aucun compte trouvé, chercher dans PCG
+          if (comptesFromPlan.length === 0) {
+            comptesFromPlan = await pcgRepository
+              .createQueryBuilder('pcg')
+              .where('(pcg.numero_compte LIKE :classe6 OR pcg.numero_compte LIKE :classe7)', {
+                classe6: '6%',
+                classe7: '7%',
+              })
+              .orderBy('pcg.numero_compte', 'ASC')
+              .getMany();
+          }
+        } else if (Array.isArray(comptesSpec)) {
           // D'abord chercher dans les comptes de l'entreprise
           comptesFromPlan = await comptesRepository
             .createQueryBuilder('compte')
@@ -329,13 +398,34 @@ export class BilanService {
     const comptes: DetailCompte[] = [];
     let total = 0;
 
+    // Vérifier si c'est le résultat de l'exercice
+    let isResultatExercice = false;
+    if (mapping.comptes_specifiques) {
+      try {
+        const comptesSpec = JSON.parse(mapping.comptes_specifiques);
+        isResultatExercice = comptesSpec?.type === 'resultat_exercice';
+      } catch (e) {
+        // Ignore
+      }
+    }
+
     for (const comptePlan of comptesFromPlan) {
       const numeroCompte = comptePlan.numero_compte;
       const solde = balance.get(numeroCompte) || 0;
 
       // Calculer le montant selon la section
       let montant = 0;
-      if (mapping.section === 'ACTIF') {
+
+      if (isResultatExercice) {
+        // Pour le résultat de l'exercice : afficher charges (6) et produits (7) séparément
+        if (numeroCompte.startsWith('6')) {
+          // Charges : débiteurs (positifs)
+          montant = solde > 0 ? solde : 0;
+        } else if (numeroCompte.startsWith('7')) {
+          // Produits : créditeurs (négatifs) en valeur absolue
+          montant = solde < 0 ? Math.abs(solde) : 0;
+        }
+      } else if (mapping.section === 'ACTIF') {
         // Les comptes 28 (amortissements), 29, 39, 49 (dépréciations) sont soustractifs
         const estCompteDeductif = numeroCompte.startsWith('28') || numeroCompte.startsWith('29') ||
                                    numeroCompte.startsWith('39') || numeroCompte.startsWith('49');
@@ -358,7 +448,14 @@ export class BilanService {
         solde: montant,
       });
 
-      total += montant;
+      // Pour le résultat : Produits - Charges
+      if (isResultatExercice && numeroCompte.startsWith('7')) {
+        total += montant;  // Produits : à additionner (positif)
+      } else if (isResultatExercice && numeroCompte.startsWith('6')) {
+        total -= montant;  // Charges : à soustraire (pour avoir Produits - Charges)
+      } else {
+        total += montant;
+      }
     }
 
     return {

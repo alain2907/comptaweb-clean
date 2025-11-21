@@ -1094,9 +1094,9 @@ export const bilanMappingCerfaSeed = [
     code_cerfa: 'DI',
     niveau: 1,
     ordre_affichage: 309,
-    compte_debut: '120',
-    compte_fin: '129',
-    comptes_specifiques: null,
+    compte_debut: null,
+    compte_fin: null,
+    comptes_specifiques: '{"type":"resultat_exercice"}',
     actif: true,
   },
   {
@@ -1132,7 +1132,7 @@ export const bilanMappingCerfaSeed = [
     ordre_affichage: 320,
     compte_debut: null,
     compte_fin: null,
-    comptes_specifiques: null,
+    comptes_specifiques: '{"type":"somme_lignes","codes":["DA","DB","DC","DD","DE","DF","DG","DH","DI","DJ","DK"]}',
     actif: true,
   },
 
