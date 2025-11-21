@@ -119,6 +119,83 @@ export default function BalanceComptablePage() {
     }).format(montant);
   };
 
+  const exporterCSV = () => {
+    if (lignesBalance.length === 0) {
+      alert('Aucune donnée à exporter. Veuillez d\'abord calculer la balance.');
+      return;
+    }
+
+    // En-tête CSV
+    const headers = [
+      'N° Compte',
+      'Libellé',
+      'Total Débit',
+      'Total Crédit',
+      'Solde Débiteur',
+      'Solde Créditeur'
+    ];
+
+    // Lignes de données
+    const rows = lignesBalance.map(ligne => [
+      ligne.numero_compte,
+      ligne.libelle_compte,
+      ligne.total_debit.toFixed(2),
+      ligne.total_credit.toFixed(2),
+      ligne.solde_debiteur.toFixed(2),
+      ligne.solde_crediteur.toFixed(2)
+    ]);
+
+    // Ligne totaux
+    const totaux = calculerTotaux();
+    rows.push([
+      '',
+      'TOTAL GÉNÉRAL',
+      totaux.totalDebit.toFixed(2),
+      totaux.totalCredit.toFixed(2),
+      totaux.totalSoldeDebiteur.toFixed(2),
+      totaux.totalSoldeCrediteur.toFixed(2)
+    ]);
+
+    // Total Bilan
+    rows.push([
+      '',
+      'TOTAL BILAN (Classes 1-5)',
+      totaux.totalBilanDebit.toFixed(2),
+      totaux.totalBilanCredit.toFixed(2),
+      totaux.totalBilanSoldeDebiteur.toFixed(2),
+      totaux.totalBilanSoldeCrediteur.toFixed(2)
+    ]);
+
+    // Total Résultat
+    rows.push([
+      '',
+      'TOTAL RÉSULTAT (Classes 6-7)',
+      totaux.totalResultatDebit.toFixed(2),
+      totaux.totalResultatCredit.toFixed(2),
+      totaux.totalResultatSoldeDebiteur.toFixed(2),
+      totaux.totalResultatSoldeCrediteur.toFixed(2)
+    ]);
+
+    // Créer le contenu CSV
+    const csvContent = [
+      headers.join(';'),
+      ...rows.map(row => row.join(';'))
+    ].join('\n');
+
+    // Créer le fichier et déclencher le téléchargement
+    const blob = new Blob(['\uFEFF' + csvContent], { type: 'text/csv;charset=utf-8;' });
+    const link = document.createElement('a');
+    const url = URL.createObjectURL(blob);
+
+    const dateStr = new Date().toISOString().split('T')[0];
+    link.setAttribute('href', url);
+    link.setAttribute('download', `balance_comptable_${entreprise?.raison_sociale || 'export'}_${dateStr}.csv`);
+    link.style.visibility = 'hidden';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+
   if (!entreprise) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-blue-50">
@@ -273,8 +350,8 @@ export default function BalanceComptablePage() {
             </div>
           </div>
 
-          {/* Bouton Calculer */}
-          <div className="mb-6">
+          {/* Boutons Calculer et Exporter */}
+          <div className="mb-6 flex gap-3">
             <button
               onClick={loadBalance}
               disabled={loading}
@@ -282,6 +359,17 @@ export default function BalanceComptablePage() {
             >
               {loading ? 'Calcul en cours...' : 'Calculer la balance'}
             </button>
+            {lignesBalance.length > 0 && (
+              <button
+                onClick={exporterCSV}
+                className="px-6 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 font-semibold flex items-center gap-2"
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                  <path fillRule="evenodd" d="M3 17a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm3.293-7.707a1 1 0 011.414 0L9 10.586V3a1 1 0 112 0v7.586l1.293-1.293a1 1 0 111.414 1.414l-3 3a1 1 0 01-1.414 0l-3-3a1 1 0 010-1.414z" clipRule="evenodd" />
+                </svg>
+                Exporter CSV
+              </button>
+            )}
           </div>
 
           {/* Stats */}

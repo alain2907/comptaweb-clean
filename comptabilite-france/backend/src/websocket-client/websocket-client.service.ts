@@ -198,6 +198,10 @@ export class WebSocketClientService implements OnModuleInit, OnModuleDestroy {
         return this.executeEcrituresGet(params);
       case 'ecritures:create':
         return this.executeEcrituresCreate(params);
+      case 'ecritures:update':
+        return this.executeEcrituresUpdate(params);
+      case 'ecritures:delete':
+        return this.executeEcrituresDelete(params);
 
       // Comptes
       case 'comptes:list':
@@ -387,6 +391,17 @@ export class WebSocketClientService implements OnModuleInit, OnModuleDestroy {
   private async executeEcrituresCreate(params: any) {
     const ecriture = await this.ecrituresService.create(params);
     return ecriture;
+  }
+
+  private async executeEcrituresUpdate(params: { id: number; [key: string]: any }) {
+    const { id, ...data } = params;
+    const ecriture = await this.ecrituresService.update(id, data as any);
+    return ecriture;
+  }
+
+  private async executeEcrituresDelete(params: { id: number }) {
+    await this.ecrituresService.delete(params.id);
+    return { message: 'Écriture supprimée avec succès' };
   }
 
   private async executeComptesList(params: { entrepriseId?: number }) {
