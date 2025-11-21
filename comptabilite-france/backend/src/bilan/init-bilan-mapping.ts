@@ -1,6 +1,6 @@
 import { DataSource } from 'typeorm';
 import { BilanMapping } from './bilan-mapping.entity';
-import { bilanMappingSeed } from './bilan-mapping.seed';
+import { bilanMappingCerfaSeed } from './bilan-mapping-cerfa.seed';
 
 export async function initBilanMapping(dataSource: DataSource) {
   const bilanMappingRepository = dataSource.getRepository(BilanMapping);
@@ -15,7 +15,7 @@ export async function initBilanMapping(dataSource: DataSource) {
 
   console.log('📊 Insertion des lignes du bilan PCG complet...');
 
-  for (const mapping of bilanMappingSeed) {
+  for (const mapping of bilanMappingCerfaSeed) {
     // Nettoyer les valeurs null pour TypeScript
     const cleanMapping: any = { ...mapping };
     if (cleanMapping.compte_debut === null) delete cleanMapping.compte_debut;
