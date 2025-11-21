@@ -247,6 +247,7 @@ export class BilanService {
 
     // Récupérer les comptes du plan comptable
     const comptesRepository = this.ligneEcritureRepository.manager.getRepository('comptes');
+    const pcgRepository = this.ligneEcritureRepository.manager.getRepository('pcg_reference');
 
     let comptesFromPlan: any[] = [];
 
@@ -255,12 +256,22 @@ export class BilanService {
       try {
         const comptesSpec = JSON.parse(mapping.comptes_specifiques);
         if (Array.isArray(comptesSpec)) {
+          // D'abord chercher dans les comptes de l'entreprise
           comptesFromPlan = await comptesRepository
             .createQueryBuilder('compte')
             .where('compte.numero_compte IN (:...nums)', { nums: comptesSpec })
             .andWhere('compte.entreprise_id = :entrepriseId', { entrepriseId: params.entreprise_id })
             .orderBy('compte.numero_compte', 'ASC')
             .getMany();
+
+          // Si aucun compte trouvé, chercher dans PCG
+          if (comptesFromPlan.length === 0) {
+            comptesFromPlan = await pcgRepository
+              .createQueryBuilder('pcg')
+              .where('pcg.numero_compte IN (:...nums)', { nums: comptesSpec })
+              .orderBy('pcg.numero_compte', 'ASC')
+              .getMany();
+          }
         }
       } catch (e) {
         // Ignore parsing errors
@@ -268,14 +279,25 @@ export class BilanService {
     } else if (mapping.compte_debut && mapping.compte_fin) {
       // Si compte_debut == compte_fin, chercher tous les comptes qui commencent par ce préfixe
       if (mapping.compte_debut === mapping.compte_fin) {
+        // D'abord chercher dans les comptes de l'entreprise
         comptesFromPlan = await comptesRepository
           .createQueryBuilder('compte')
           .where('compte.numero_compte LIKE :prefix', { prefix: `${mapping.compte_debut}%` })
           .andWhere('compte.entreprise_id = :entrepriseId', { entrepriseId: params.entreprise_id })
           .orderBy('compte.numero_compte', 'ASC')
           .getMany();
+
+        // Si aucun compte trouvé, chercher dans PCG
+        if (comptesFromPlan.length === 0) {
+          comptesFromPlan = await pcgRepository
+            .createQueryBuilder('pcg')
+            .where('pcg.numero_compte LIKE :prefix', { prefix: `${mapping.compte_debut}%` })
+            .orderBy('pcg.numero_compte', 'ASC')
+            .getMany();
+        }
       } else {
         // Sinon, utiliser la plage >= et <=
+        // D'abord chercher dans les comptes de l'entreprise
         comptesFromPlan = await comptesRepository
           .createQueryBuilder('compte')
           .where('compte.numero_compte >= :debut', { debut: mapping.compte_debut })
@@ -283,6 +305,16 @@ export class BilanService {
           .andWhere('compte.entreprise_id = :entrepriseId', { entrepriseId: params.entreprise_id })
           .orderBy('compte.numero_compte', 'ASC')
           .getMany();
+
+        // Si aucun compte trouvé, chercher dans PCG
+        if (comptesFromPlan.length === 0) {
+          comptesFromPlan = await pcgRepository
+            .createQueryBuilder('pcg')
+            .where('pcg.numero_compte >= :debut', { debut: mapping.compte_debut })
+            .andWhere('pcg.numero_compte <= :fin', { fin: mapping.compte_fin })
+            .orderBy('pcg.numero_compte', 'ASC')
+            .getMany();
+        }
       }
     }
 
