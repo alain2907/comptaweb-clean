@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, DataSource } from 'typeorm';
 import { Compte } from './compte.entity';
+import { PcgReference } from './pcg-reference.entity';
 import { LigneEcriture } from '../ecritures/ligne-ecriture.entity';
 
 @Injectable()
@@ -9,6 +10,8 @@ export class ComptesService {
   constructor(
     @InjectRepository(Compte)
     private compteRepository: Repository<Compte>,
+    @InjectRepository(PcgReference)
+    private pcgReferenceRepository: Repository<PcgReference>,
     @InjectRepository(LigneEcriture)
     private ligneEcritureRepository: Repository<LigneEcriture>,
     private dataSource: DataSource,
@@ -48,7 +51,8 @@ export class ComptesService {
   }
 
   async search(entrepriseId: number, query: string): Promise<Compte[]> {
-    return await this.compteRepository
+    // Chercher d'abord dans les comptes personnalisés
+    const comptesPerso = await this.compteRepository
       .createQueryBuilder('compte')
       .where('compte.entreprise_id = :entrepriseId', { entrepriseId })
       .andWhere('compte.actif = :actif', { actif: true })
@@ -59,6 +63,32 @@ export class ComptesService {
       .orderBy('compte.numero_compte', 'ASC')
       .limit(10)
       .getMany();
+
+    // Si moins de 10 résultats, compléter avec le PCG
+    if (comptesPerso.length < 10) {
+      const pcgResults = await this.pcgReferenceRepository
+        .createQueryBuilder('pcg')
+        .where(
+          '(pcg.numero_compte LIKE :query OR pcg.libelle LIKE :query)',
+          { query: `%${query}%` },
+        )
+        .orderBy('pcg.numero_compte', 'ASC')
+        .limit(10 - comptesPerso.length)
+        .getMany();
+
+      // Convertir PcgReference en Compte pour l'affichage
+      const pcgAsComptes = pcgResults.map(pcg => {
+        const compte = new Compte();
+        compte.numero_compte = pcg.numero_compte;
+        compte.libelle = pcg.libelle;
+        compte.entreprise_id = entrepriseId;
+        return compte;
+      });
+
+      return [...comptesPerso, ...pcgAsComptes];
+    }
+
+    return comptesPerso;
   }
 
   async update(id: number, data: { libelle?: string; taux_tva?: number | null; compte_charge?: string | null; compte_tva?: string | null }): Promise<Compte> {
