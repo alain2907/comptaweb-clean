@@ -107,10 +107,14 @@ export default function BilanActif() {
   };
 
   const formaterMontant = (montant: number) => {
-    return new Intl.NumberFormat('fr-FR', {
+    const valeurAbsolue = Math.abs(montant);
+    const montantFormate = new Intl.NumberFormat('fr-FR', {
       style: 'currency',
       currency: 'EUR',
-    }).format(montant);
+    }).format(valeurAbsolue);
+
+    // Si négatif, afficher avec parenthèses
+    return montant < 0 ? `(${montantFormate})` : montantFormate;
   };
 
   const getLigneStyle = (niveau: number, montant: number) => {

@@ -76,7 +76,7 @@ export const bilanMappingCerfaSeed = [
     ordre_affichage: 32,
     compte_debut: '2801',
     compte_fin: '2801',
-    comptes_specifiques: null,
+    comptes_specifiques: '{"inverser_signe": true}',
     actif: true,
   },
   {
@@ -100,7 +100,7 @@ export const bilanMappingCerfaSeed = [
     ordre_affichage: 34,
     compte_debut: '2803',
     compte_fin: '2803',
-    comptes_specifiques: null,
+    comptes_specifiques: '{"inverser_signe": true}',
     actif: true,
   },
   {
@@ -124,7 +124,7 @@ export const bilanMappingCerfaSeed = [
     ordre_affichage: 36,
     compte_debut: '2805',
     compte_fin: '2805',
-    comptes_specifiques: null,
+    comptes_specifiques: '{"inverser_signe": true}',
     actif: true,
   },
   {
@@ -148,7 +148,7 @@ export const bilanMappingCerfaSeed = [
     ordre_affichage: 38,
     compte_debut: '2806',
     compte_fin: '2807',
-    comptes_specifiques: null,
+    comptes_specifiques: '{"inverser_signe": true}',
     actif: true,
   },
   {
@@ -172,7 +172,7 @@ export const bilanMappingCerfaSeed = [
     ordre_affichage: 40,
     compte_debut: '2808',
     compte_fin: '2808',
-    comptes_specifiques: null,
+    comptes_specifiques: '{"inverser_signe": true}',
     actif: true,
   },
   {
@@ -196,7 +196,7 @@ export const bilanMappingCerfaSeed = [
     ordre_affichage: 42,
     compte_debut: null,
     compte_fin: null,
-    comptes_specifiques: null,
+    comptes_specifiques: '{"inverser_signe": true}',
     actif: true,
   },
 
@@ -234,7 +234,7 @@ export const bilanMappingCerfaSeed = [
     ordre_affichage: 52,
     compte_debut: '2811',
     compte_fin: '2811',
-    comptes_specifiques: null,
+    comptes_specifiques: '{"inverser_signe": true}',
     actif: true,
   },
   {
@@ -258,7 +258,7 @@ export const bilanMappingCerfaSeed = [
     ordre_affichage: 54,
     compte_debut: '2813',
     compte_fin: '2813',
-    comptes_specifiques: null,
+    comptes_specifiques: '{"inverser_signe": true}',
     actif: true,
   },
   {
@@ -282,7 +282,7 @@ export const bilanMappingCerfaSeed = [
     ordre_affichage: 56,
     compte_debut: '2815',
     compte_fin: '2815',
-    comptes_specifiques: null,
+    comptes_specifiques: '{"inverser_signe": true}',
     actif: true,
   },
   {
@@ -306,7 +306,7 @@ export const bilanMappingCerfaSeed = [
     ordre_affichage: 58,
     compte_debut: '2818',
     compte_fin: '2818',
-    comptes_specifiques: null,
+    comptes_specifiques: '{"inverser_signe": true}',
     actif: true,
   },
   {
@@ -330,7 +330,7 @@ export const bilanMappingCerfaSeed = [
     ordre_affichage: 60,
     compte_debut: null,
     compte_fin: null,
-    comptes_specifiques: null,
+    comptes_specifiques: '{"inverser_signe": true}',
     actif: true,
   },
   {
@@ -354,7 +354,7 @@ export const bilanMappingCerfaSeed = [
     ordre_affichage: 62,
     compte_debut: null,
     compte_fin: null,
-    comptes_specifiques: null,
+    comptes_specifiques: '{"inverser_signe": true}',
     actif: true,
   },
 
@@ -392,7 +392,7 @@ export const bilanMappingCerfaSeed = [
     ordre_affichage: 72,
     compte_debut: '2961',
     compte_fin: '2961',
-    comptes_specifiques: null,
+    comptes_specifiques: '{"inverser_signe": true}',
     actif: true,
   },
   {
@@ -416,7 +416,7 @@ export const bilanMappingCerfaSeed = [
     ordre_affichage: 74,
     compte_debut: '2961',
     compte_fin: '2961',
-    comptes_specifiques: null,
+    comptes_specifiques: '{"inverser_signe": true}',
     actif: true,
   },
   {
@@ -440,7 +440,7 @@ export const bilanMappingCerfaSeed = [
     ordre_affichage: 76,
     compte_debut: '2966',
     compte_fin: '2967',
-    comptes_specifiques: null,
+    comptes_specifiques: '{"inverser_signe": true}',
     actif: true,
   },
   {
@@ -464,7 +464,7 @@ export const bilanMappingCerfaSeed = [
     ordre_affichage: 78,
     compte_debut: '2971',
     compte_fin: '2972',
-    comptes_specifiques: null,
+    comptes_specifiques: '{"inverser_signe": true}',
     actif: true,
   },
   {
@@ -488,7 +488,7 @@ export const bilanMappingCerfaSeed = [
     ordre_affichage: 80,
     compte_debut: '2974',
     compte_fin: '2974',
-    comptes_specifiques: null,
+    comptes_specifiques: '{"inverser_signe": true}',
     actif: true,
   },
   {
@@ -512,31 +512,31 @@ export const bilanMappingCerfaSeed = [
     ordre_affichage: 82,
     compte_debut: '2975',
     compte_fin: '2979',
-    comptes_specifiques: null,
+    comptes_specifiques: '{"inverser_signe": true}',
     actif: true,
   },
   {
     section: 'ACTIF',
-    ligne_libelle: 'TOTAL ACTIF IMMOBILISÉ (II)',
+    ligne_libelle: 'TOTAL (II) IMMOBILISATIONS',
     code_poste: 'BJ',
     code_cerfa: 'BJ',
     niveau: 1,
     ordre_affichage: 90,
     compte_debut: null,
     compte_fin: null,
-    comptes_specifiques: null,
+    comptes_specifiques: '{"type":"somme_lignes","codes":["AB","CX","AF","AH","AJ","AL","AN","AP","AR","AT","AV","AX","CS","CU","BB","BD","BF","BH"]}',
     actif: true,
   },
   {
     section: 'ACTIF',
-    ligne_libelle: 'TOTAL ACTIF IMMOBILISÉ (amortissements)',
+    ligne_libelle: 'TOTAL (II) AMORTISSEMENTS',
     code_poste: 'BK',
     code_cerfa: 'BK',
     niveau: 1,
     ordre_affichage: 91,
     compte_debut: null,
     compte_fin: null,
-    comptes_specifiques: null,
+    comptes_specifiques: '{"type":"somme_lignes","codes":["AC","CQ","AG","AI","AK","AM","AO","AQ","AS","AU","AW","AY"],"inverser_signe":true}',
     actif: true,
   },
 
@@ -588,7 +588,7 @@ export const bilanMappingCerfaSeed = [
     ordre_affichage: 112,
     compte_debut: '391',
     compte_fin: '392',
-    comptes_specifiques: null,
+    comptes_specifiques: '{"inverser_signe": true}',
     actif: true,
   },
   {
@@ -612,7 +612,7 @@ export const bilanMappingCerfaSeed = [
     ordre_affichage: 114,
     compte_debut: '393',
     compte_fin: '393',
-    comptes_specifiques: null,
+    comptes_specifiques: '{"inverser_signe": true}',
     actif: true,
   },
   {
@@ -636,7 +636,7 @@ export const bilanMappingCerfaSeed = [
     ordre_affichage: 116,
     compte_debut: '394',
     compte_fin: '394',
-    comptes_specifiques: null,
+    comptes_specifiques: '{"inverser_signe": true}',
     actif: true,
   },
   {
@@ -660,7 +660,7 @@ export const bilanMappingCerfaSeed = [
     ordre_affichage: 118,
     compte_debut: '395',
     compte_fin: '395',
-    comptes_specifiques: null,
+    comptes_specifiques: '{"inverser_signe": true}',
     actif: true,
   },
   {
@@ -684,7 +684,7 @@ export const bilanMappingCerfaSeed = [
     ordre_affichage: 120,
     compte_debut: '397',
     compte_fin: '397',
-    comptes_specifiques: null,
+    comptes_specifiques: '{"inverser_signe": true}',
     actif: true,
   },
 
@@ -722,7 +722,7 @@ export const bilanMappingCerfaSeed = [
     ordre_affichage: 132,
     compte_debut: null,
     compte_fin: null,
-    comptes_specifiques: null,
+    comptes_specifiques: '{"inverser_signe": true}',
     actif: true,
   },
   {
@@ -746,7 +746,7 @@ export const bilanMappingCerfaSeed = [
     ordre_affichage: 134,
     compte_debut: '491',
     compte_fin: '491',
-    comptes_specifiques: null,
+    comptes_specifiques: '{"inverser_signe": true}',
     actif: true,
   },
   {
@@ -770,7 +770,7 @@ export const bilanMappingCerfaSeed = [
     ordre_affichage: 136,
     compte_debut: '492',
     compte_fin: '498',
-    comptes_specifiques: null,
+    comptes_specifiques: '{"inverser_signe": true}',
     actif: true,
   },
   {
@@ -794,7 +794,7 @@ export const bilanMappingCerfaSeed = [
     ordre_affichage: 138,
     compte_debut: null,
     compte_fin: null,
-    comptes_specifiques: null,
+    comptes_specifiques: '{"inverser_signe": true}',
     actif: true,
   },
 
@@ -832,7 +832,7 @@ export const bilanMappingCerfaSeed = [
     ordre_affichage: 142,
     compte_debut: '590',
     compte_fin: '590',
-    comptes_specifiques: null,
+    comptes_specifiques: '{"inverser_signe": true}',
     actif: true,
   },
   {
@@ -856,7 +856,7 @@ export const bilanMappingCerfaSeed = [
     ordre_affichage: 144,
     compte_debut: null,
     compte_fin: null,
-    comptes_specifiques: null,
+    comptes_specifiques: '{"inverser_signe": true}',
     actif: true,
   },
   {
@@ -880,7 +880,7 @@ export const bilanMappingCerfaSeed = [
     ordre_affichage: 146,
     compte_debut: null,
     compte_fin: null,
-    comptes_specifiques: null,
+    comptes_specifiques: '{"inverser_signe": true}',
     actif: true,
   },
 
@@ -906,7 +906,7 @@ export const bilanMappingCerfaSeed = [
     ordre_affichage: 151,
     compte_debut: null,
     compte_fin: null,
-    comptes_specifiques: null,
+    comptes_specifiques: '{"type":"somme_lignes","codes":["BM","BO","BQ","BS","BU","BW","BY","CA","CC","CE","CG","CI"],"inverser_signe":true}',
     actif: true,
   },
 
@@ -958,19 +958,19 @@ export const bilanMappingCerfaSeed = [
     ordre_affichage: 200,
     compte_debut: null,
     compte_fin: null,
-    comptes_specifiques: null,
+    comptes_specifiques: '{"type":"somme_lignes","codes":["AA","BJ","CJ","CW","CM","CN"]}',
     actif: true,
   },
   {
     section: 'ACTIF',
-    ligne_libelle: 'TOTAL GÉNÉRAL ACTIF (amortissements)',
+    ligne_libelle: 'TOTAL GÉNÉRAL ACTIF (après déduction des amortissements)',
     code_poste: '1A',
     code_cerfa: '1A',
     niveau: 0,
     ordre_affichage: 201,
     compte_debut: null,
     compte_fin: null,
-    comptes_specifiques: null,
+    comptes_specifiques: '{"type":"difference_lignes","base":"CO","soustrait":"BK"}',
     actif: true,
   },
 

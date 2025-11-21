@@ -206,6 +206,23 @@ export class BilanService {
           }
           return somme;
         }
+
+        // Cas spécial : Différence de lignes (pour le net = brut - amortissements)
+        if (comptesSpec?.type === 'difference_lignes' && comptesSpec?.base && comptesSpec?.soustrait && allMappings) {
+          const baseMapping = allMappings.find(m => m.code_cerfa === comptesSpec.base || m.code_poste === comptesSpec.base);
+          const soustraitMapping = allMappings.find(m => m.code_cerfa === comptesSpec.soustrait || m.code_poste === comptesSpec.soustrait);
+
+          const baseValue = baseMapping ? this.calculerMontantLigne(baseMapping, balance, allMappings) : 0;
+          const soustraitValue = soustraitMapping ? this.calculerMontantLigne(soustraitMapping, balance, allMappings) : 0;
+
+          // Utiliser la valeur absolue de soustraitValue car les comptes d'amortissement sont négatifs
+          // Ex: CO = 10000, BK = -300, alors 1A = 10000 - Math.abs(-300) = 9700
+          const result = baseValue - Math.abs(soustraitValue);
+
+          console.log(`[DIFFERENCE] ${mapping.code_cerfa}: ${comptesSpec.base}(${baseValue}) - |${comptesSpec.soustrait}|(${Math.abs(soustraitValue)}) = ${result}`);
+
+          return result;
+        }
       } catch (e) {
         // Ignore parsing errors
       }
@@ -265,6 +282,19 @@ export class BilanService {
         } else if (mapping.section === 'PASSIF') {
           montant += solde < 0 ? Math.abs(solde) : 0;
         }
+      }
+    }
+
+    // Vérifier s'il faut inverser le signe pour l'affichage (lignes d'amortissement)
+    if (mapping.comptes_specifiques) {
+      try {
+        const comptesSpec = JSON.parse(mapping.comptes_specifiques);
+        if (comptesSpec?.inverser_signe) {
+          console.log(`[INVERSER SIGNE] ${mapping.code_poste}: ${montant} → ${-montant}`);
+          montant = -montant;
+        }
+      } catch (e) {
+        // Ignore parsing errors
       }
     }
 
