@@ -129,6 +129,24 @@ export default function ModalEcriture({ ecritureId, onClose, onUpdate }: ModalEc
     setLignes(newLignes);
   };
 
+  const ajouterLigne = () => {
+    setLignes([...lignes, {
+      numero_compte: '',
+      libelle_compte: '',
+      debit: 0,
+      credit: 0,
+    }]);
+  };
+
+  const supprimerLigne = (index: number) => {
+    if (lignes.length <= 2) {
+      alert('Une écriture doit avoir au minimum 2 lignes');
+      return;
+    }
+    const newLignes = lignes.filter((_, i) => i !== index);
+    setLignes(newLignes);
+  };
+
   const formatMontant = (montant: number) => {
     return new Intl.NumberFormat('fr-FR', {
       minimumFractionDigits: 2,
@@ -248,7 +266,17 @@ export default function ModalEcriture({ ecritureId, onClose, onUpdate }: ModalEc
 
               {/* Lignes d'écriture */}
               <div>
-                <h3 className="font-semibold text-gray-900 mb-3">Lignes comptables</h3>
+                <div className="flex items-center justify-between mb-3">
+                  <h3 className="font-semibold text-gray-900">Lignes comptables</h3>
+                  {modeEdition && (
+                    <button
+                      onClick={ajouterLigne}
+                      className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 font-semibold text-sm"
+                    >
+                      ➕ Ajouter une ligne
+                    </button>
+                  )}
+                </div>
                 <div className="overflow-x-auto">
                   <table className="w-full border border-gray-300">
                     <thead>
@@ -257,6 +285,9 @@ export default function ModalEcriture({ ecritureId, onClose, onUpdate }: ModalEc
                         <th className="px-4 py-3 text-left text-sm font-semibold text-gray-700 border-b">Libellé</th>
                         <th className="px-4 py-3 text-right text-sm font-semibold text-gray-700 border-b">Débit</th>
                         <th className="px-4 py-3 text-right text-sm font-semibold text-gray-700 border-b">Crédit</th>
+                        {modeEdition && (
+                          <th className="px-4 py-3 text-center text-sm font-semibold text-gray-700 border-b">Actions</th>
+                        )}
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-gray-200">
@@ -320,6 +351,17 @@ export default function ModalEcriture({ ecritureId, onClose, onUpdate }: ModalEc
                               <span className="text-gray-400">-</span>
                             )}
                           </td>
+                          {modeEdition && (
+                            <td className="px-4 py-3 text-sm text-center border-b">
+                              <button
+                                onClick={() => supprimerLigne(index)}
+                                className="px-3 py-1 bg-red-600 text-white rounded hover:bg-red-700 text-xs font-semibold"
+                                title="Supprimer cette ligne"
+                              >
+                                🗑️
+                              </button>
+                            </td>
+                          )}
                         </tr>
                       ))}
 
@@ -338,6 +380,7 @@ export default function ModalEcriture({ ecritureId, onClose, onUpdate }: ModalEc
                             lignes.reduce((sum, l) => sum + Number(l.credit), 0)
                           )} €
                         </td>
+                        {modeEdition && <td className="border-b"></td>}
                       </tr>
                     </tbody>
                   </table>

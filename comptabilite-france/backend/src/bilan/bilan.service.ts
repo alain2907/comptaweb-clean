@@ -114,12 +114,16 @@ export class BilanService {
     const actif = lignes.filter((l) => l.section === 'ACTIF');
     const passif = lignes.filter((l) => l.section === 'PASSIF');
 
-    // Calculer les totaux (uniquement les lignes de niveau 1 ou 2 qui sont des totaux)
-    const total_actif = actif
-      .filter((l) => l.niveau === 3) // Sommer uniquement les lignes détaillées
+    // Calculer les totaux
+    // Pour l'actif, utiliser la ligne 1A (TOTAL après déduction des amortissements)
+    const ligne1A = actif.find((l) => l.code_poste === '1A');
+    const total_actif = ligne1A ? ligne1A.montant_n : actif
+      .filter((l) => l.niveau === 3) // Fallback : sommer les lignes détaillées
       .reduce((sum, l) => sum + l.montant_n, 0);
 
-    const total_passif = passif
+    // Pour le passif, utiliser la ligne EE (TOTAL GÉNÉRAL PASSIF)
+    const ligneEE = passif.find((l) => l.code_poste === 'EE');
+    const total_passif = ligneEE ? ligneEE.montant_n : passif
       .filter((l) => l.niveau === 3)
       .reduce((sum, l) => sum + l.montant_n, 0);
 
@@ -242,12 +246,19 @@ export class BilanService {
             correspondance = true;
           }
         } else {
-          // Sinon, utiliser la plage >= et <=
-          if (
-            compte >= mapping.compte_debut &&
-            compte <= mapping.compte_fin
-          ) {
-            correspondance = true;
+          // Plage de comptes : vérifier si le compte commence par un préfixe dans la plage
+          // Ex: si plage = '43' à '44', accepter tous les comptes commençant par 43 ou 44
+          // Utiliser la longueur du préfixe de début pour déterminer la granularité
+          const prefixLength = mapping.compte_debut.length;
+          const debutNum = parseInt(mapping.compte_debut);
+          const finNum = parseInt(mapping.compte_fin);
+
+          for (let prefix = debutNum; prefix <= finNum; prefix++) {
+            const prefixStr = prefix.toString().padStart(prefixLength, '0');
+            if (compte.startsWith(prefixStr)) {
+              correspondance = true;
+              break;
+            }
           }
         }
       }
@@ -256,8 +267,11 @@ export class BilanService {
       if (mapping.comptes_specifiques) {
         try {
           const comptesSpec = JSON.parse(mapping.comptes_specifiques);
-          if (Array.isArray(comptesSpec) && comptesSpec.includes(compte)) {
-            correspondance = true;
+          if (Array.isArray(comptesSpec)) {
+            // Vérifier si le compte correspond exactement ou commence par un préfixe de la liste
+            correspondance = comptesSpec.some(prefix =>
+              compte === prefix || compte.startsWith(prefix)
+            );
           }
         } catch (e) {
           // Ignore parsing errors
@@ -439,9 +453,45 @@ export class BilanService {
       }
     }
 
-    for (const comptePlan of comptesFromPlan) {
-      const numeroCompte = comptePlan.numero_compte;
-      const solde = balance.get(numeroCompte) || 0;
+    // Parcourir la balance et filtrer les comptes qui correspondent au mapping
+    for (const [numeroCompte, solde] of balance.entries()) {
+      let correspondance = false;
+
+      // Vérifier si le compte correspond au mapping (utiliser la même logique que calculerMontantLigne)
+      if (mapping.comptes_specifiques) {
+        try {
+          const comptesSpec = JSON.parse(mapping.comptes_specifiques);
+          if (Array.isArray(comptesSpec)) {
+            // Vérifier si le compte correspond exactement ou commence par un préfixe de la liste
+            correspondance = comptesSpec.some(prefix =>
+              numeroCompte === prefix || numeroCompte.startsWith(prefix)
+            );
+          } else if (isResultatExercice) {
+            correspondance = numeroCompte.startsWith('6') || numeroCompte.startsWith('7');
+          }
+        } catch (e) {
+          // Ignore
+        }
+      } else if (mapping.compte_debut && mapping.compte_fin) {
+        if (mapping.compte_debut === mapping.compte_fin) {
+          correspondance = numeroCompte.startsWith(mapping.compte_debut);
+        } else {
+          // Plage de comptes : utiliser la même logique que calculerMontantLigne
+          const prefixLength = mapping.compte_debut.length;
+          const debutNum = parseInt(mapping.compte_debut);
+          const finNum = parseInt(mapping.compte_fin);
+
+          for (let prefix = debutNum; prefix <= finNum; prefix++) {
+            const prefixStr = prefix.toString().padStart(prefixLength, '0');
+            if (numeroCompte.startsWith(prefixStr)) {
+              correspondance = true;
+              break;
+            }
+          }
+        }
+      }
+
+      if (!correspondance) continue;
 
       // Calculer le montant selon la section
       let montant = 0;
@@ -471,10 +521,20 @@ export class BilanService {
         montant = solde < 0 ? Math.abs(solde) : 0;
       }
 
+      // Récupérer le libellé du compte depuis les lignes d'écriture
+      const ligneEcriture = await this.ligneEcritureRepository
+        .createQueryBuilder('ligne')
+        .innerJoin('ligne.ecriture', 'ecriture')
+        .where('ligne.numero_compte = :numeroCompte', { numeroCompte })
+        .andWhere('ecriture.exercice_id = :exercice_id', { exercice_id: params.exercice_id })
+        .orderBy('ecriture.date_ecriture', 'DESC')
+        .limit(1)
+        .getOne();
+
       // Toujours ajouter le compte, même avec montant = 0
       comptes.push({
         numero_compte: numeroCompte,
-        libelle: comptePlan.libelle || '',
+        libelle: ligneEcriture?.libelle_compte || numeroCompte,
         solde: montant,
       });
 
