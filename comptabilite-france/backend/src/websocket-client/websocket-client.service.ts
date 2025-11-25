@@ -50,8 +50,15 @@ export class WebSocketClientService implements OnModuleInit, OnModuleDestroy {
   ) {}
 
   onModuleInit() {
-    // Connexion automatique au démarrage
-    this.connect();
+    // Connexion automatique au démarrage seulement si WS_CLIENT_URL ou CLOUD_API_URL est défini
+    const wsClientUrl = this.configService.get<string>('WS_CLIENT_URL');
+    const cloudApiUrl = this.configService.get<string>('CLOUD_API_URL');
+
+    if (wsClientUrl || cloudApiUrl) {
+      this.connect();
+    } else {
+      this.logger.log('WebSocket client désactivé (WS_CLIENT_URL et CLOUD_API_URL non configurés)');
+    }
   }
 
   onModuleDestroy() {
@@ -62,16 +69,19 @@ export class WebSocketClientService implements OnModuleInit, OnModuleDestroy {
    * Se connecter au serveur Koyeb WebSocket
    */
   connect() {
+    // Lire WS_CLIENT_URL en priorité, sinon fallback sur CLOUD_API_URL
+    const wsClientUrl = this.configService.get<string>('WS_CLIENT_URL');
     const cloudApiUrl = this.configService.get<string>('CLOUD_API_URL', 'http://localhost:3002');
     const userId = this.configService.get<string>('USER_ID', 'test-user-1');
     const machineKey = this.configService.get<string>('MACHINE_KEY', 'test-machine-1');
 
-    // Extraire l'URL de base (sans /api)
-    const socketUrl = cloudApiUrl.replace('/api', '');
+    // Si WS_CLIENT_URL est défini, l'utiliser directement (inclut déjà /client)
+    // Sinon, construire l'URL depuis CLOUD_API_URL
+    const socketUrl = wsClientUrl || `${cloudApiUrl.replace('/api', '')}/client`;
 
-    this.logger.log(`Connexion au serveur WebSocket: ${socketUrl}/client`);
+    this.logger.log(`Connexion au serveur WebSocket: ${socketUrl}`);
 
-    this.socket = io(`${socketUrl}/client`, {
+    this.socket = io(socketUrl, {
       auth: {
         userId,
         machineKey,

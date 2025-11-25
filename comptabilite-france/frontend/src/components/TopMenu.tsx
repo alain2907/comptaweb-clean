@@ -140,6 +140,7 @@ export default function TopMenu() {
         { label: 'Balance…', action: () => router.push('/balance') },
         { label: 'Bilan…', action: () => router.push('/bilan') },
         { label: 'Résultat…', action: () => router.push('/resultat') },
+        { label: 'Compte de Résultat (CERFA 2052-2053)…', action: () => router.push('/compte-resultat-cerfa') },
         { label: 'Comparatif de balances…', action: () => alert('Comparatif de balances à venir') },
         { label: 'Comparatif de résultats…', action: () => alert('Comparatif de résultats à venir') },
         { label: 'Lettrage automatique…', action: () => alert('Lettrage automatique à venir') },
@@ -163,6 +164,7 @@ export default function TopMenu() {
         { label: 'Grand livre', action: () => openWindow(`Grand Livre #${Date.now()}`, <GrandLivreWindow key={Date.now()} />, 1100, 700) },
         { label: '—', action: () => {}, separator: true },
         { label: 'Bilan et compte de résultat', action: () => router.push('/bilan') },
+        { label: 'Compte de Résultat (CERFA 2052-2053)', action: () => router.push('/compte-resultat-cerfa') },
         { label: 'Règles d\'affectation des comptes', action: () => alert('Règles d\'affectation à venir') },
         { label: '—', action: () => {}, separator: true },
         { label: 'Déclaration de TVA…', action: () => router.push('/declaration-tva') },
@@ -196,6 +198,7 @@ export default function TopMenu() {
         { label: 'Balance Progressive Comptable', action: () => router.push('/balance-progressive-comptable') },
         { label: 'Bilan Actif', action: () => router.push('/bilan-actif') },
         { label: 'Bilan Passif', action: () => router.push('/bilan-passif') },
+        { label: 'Compte de Résultat (CERFA)', action: () => router.push('/compte-resultat-cerfa') },
         { label: 'Grand Livre Comptable', action: () => router.push('/grand-livre-comptable') },
       ]
     },
