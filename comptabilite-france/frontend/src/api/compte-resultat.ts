@@ -1,6 +1,4 @@
-import axios from 'axios';
-
-const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001';
+import { localApiGet, localApiPut } from '../lib/dualApiClient';
 
 export interface LigneCompteResultat {
   section: string;
@@ -58,8 +56,27 @@ export const compteResultatApi = {
     date_debut_n_1?: string;
     date_fin_n_1?: string;
   }): Promise<ResultatCompteResultat> => {
-    const response = await axios.get(`${API_URL}/compte-resultat`, { params });
-    return response.data;
+    const queryParams = new URLSearchParams({
+      entreprise_id: params.entreprise_id.toString(),
+      exercice_id: params.exercice_id.toString(),
+      date_debut: params.date_debut,
+      date_fin: params.date_fin,
+    });
+
+    if (params.comparatif !== undefined) {
+      queryParams.append('comparatif', params.comparatif.toString());
+    }
+    if (params.exercice_id_n_1) {
+      queryParams.append('exercice_id_n_1', params.exercice_id_n_1.toString());
+    }
+    if (params.date_debut_n_1) {
+      queryParams.append('date_debut_n_1', params.date_debut_n_1);
+    }
+    if (params.date_fin_n_1) {
+      queryParams.append('date_fin_n_1', params.date_fin_n_1);
+    }
+
+    return localApiGet<ResultatCompteResultat>(`/compte-resultat?${queryParams}`);
   },
 
   getDetailLigne: async (params: {
@@ -69,10 +86,15 @@ export const compteResultatApi = {
     date_debut: string;
     date_fin: string;
   }): Promise<DetailLigneCompteResultat> => {
-    const response = await axios.get(`${API_URL}/compte-resultat/detail`, {
-      params,
+    const queryParams = new URLSearchParams({
+      code_poste: params.code_poste,
+      entreprise_id: params.entreprise_id.toString(),
+      exercice_id: params.exercice_id.toString(),
+      date_debut: params.date_debut,
+      date_fin: params.date_fin,
     });
-    return response.data;
+
+    return localApiGet<DetailLigneCompteResultat>(`/compte-resultat/detail?${queryParams}`);
   },
 
   updateMapping: async (
@@ -80,11 +102,10 @@ export const compteResultatApi = {
     compte_debut: string,
     compte_fin: string,
   ): Promise<any> => {
-    const response = await axios.put(`${API_URL}/compte-resultat/mapping`, {
+    return localApiPut(`/compte-resultat/mapping`, {
       code_poste,
       compte_debut,
       compte_fin,
     });
-    return response.data;
   },
 };
