@@ -3,6 +3,8 @@ import { useState } from 'react';
 export default function InstallationSimplePage() {
   const [copied, setCopied] = useState<string | null>(null);
 
+  const startCommand = `export NODE_ENV=production PORT=3001 DB_PATH="$HOME/Documents/ComptabiliteFrance/database.sqlite" CLOUD_API_URL="https://violent-karon-gestion3008-free-e7089456.koyeb.app" USER_ID="" MACHINE_KEY="$(hostname -s)-$(date +%s)" EXPORTS_DIR="$HOME/Documents/ComptabiliteFrance/exports" UPLOADS_DIR="$HOME/Documents/ComptabiliteFrance/uploads" SCRIPTS_DIR="$HOME/Documents/ComptabiliteFrance/scripts" BACKUPS_DIR="$HOME/Documents/ComptabiliteFrance/backups" && mkdir -p "$HOME/Documents/ComptabiliteFrance"/{exports,uploads,scripts,backups} && cd "$HOME/Library/Application Support/ComptabiliteFrance" && echo "Backend Comptabilité France démarré sur http://localhost:3001" && node dist/main.js`;
+
   const copyToClipboard = (text: string, id: string) => {
     navigator.clipboard.writeText(text);
     setCopied(id);
@@ -155,46 +157,45 @@ export default function InstallationSimplePage() {
                 4
               </div>
               <div className="flex-1">
-                <h2 className="text-2xl font-bold text-gray-800 mb-3">Télécharger le script de démarrage</h2>
-                <p className="text-gray-700 mb-4">
-                  Téléchargez le script qui démarre le backend automatiquement :
-                </p>
-                <a
-                  href="https://pub-9e3d86a4776244b2a9dbc8478170a03f.r2.dev/start-backend.command"
-                  download="start-backend.command"
-                  className="inline-block bg-orange-600 hover:bg-orange-700 text-white font-bold py-3 px-6 rounded-lg transition-all shadow-lg"
-                >
-                  ⬇️ Télécharger start-backend.command
-                </a>
-              </div>
-            </div>
-          </div>
+                <h2 className="text-2xl font-bold text-gray-800 mb-3">Démarrer le backend</h2>
 
-          {/* Étape 5 */}
-          <div className="bg-gradient-to-r from-green-50 to-emerald-100 border-2 border-green-400 rounded-lg p-6 mb-6">
-            <div className="flex items-start gap-4">
-              <div className="bg-green-600 text-white w-12 h-12 rounded-full flex items-center justify-center font-bold text-xl flex-shrink-0">
-                5
-              </div>
-              <div className="flex-1">
-                <h2 className="text-2xl font-bold text-gray-800 mb-3">Lancer le backend</h2>
-
-                <ol className="space-y-3 text-gray-700 mb-4">
-                  <li className="flex items-start gap-2">
-                    <span className="font-bold text-green-600">1.</span>
-                    <span><strong>Double-cliquez</strong> sur le fichier <code className="bg-gray-100 px-2 py-1 rounded">start-backend.command</code></span>
+                <ol className="space-y-4 text-gray-700 mb-4">
+                  <li>
+                    <div className="flex items-start gap-2 mb-2">
+                      <span className="font-bold text-orange-600">1.</span>
+                      <span>Ouvrez le <strong>Terminal</strong> (Spotlight → chercher "Terminal")</span>
+                    </div>
                   </li>
-                  <li className="flex items-start gap-2">
-                    <span className="font-bold text-green-600">2.</span>
-                    <span>Si macOS vous bloque : faites <strong>Clic droit → Ouvrir</strong></span>
+                  <li>
+                    <div className="flex items-start gap-2 mb-2">
+                      <span className="font-bold text-orange-600">2.</span>
+                      <span>Cliquez sur le bouton ci-dessous pour copier la commande :</span>
+                    </div>
+                    <div className="bg-black text-green-400 p-4 rounded-lg font-mono text-xs overflow-x-auto mb-3">
+                      {startCommand}
+                    </div>
+                    <button
+                      onClick={() => copyToClipboard(startCommand, 'start')}
+                      className={`${
+                        copied === 'start'
+                          ? 'bg-green-600 hover:bg-green-700'
+                          : 'bg-orange-600 hover:bg-orange-700'
+                      } text-white font-bold py-3 px-6 rounded-lg transition-all`}
+                    >
+                      {copied === 'start' ? '✓ Copié !' : '📋 Copier la commande'}
+                    </button>
                   </li>
-                  <li className="flex items-start gap-2">
-                    <span className="font-bold text-green-600">3.</span>
-                    <span>Une fenêtre Terminal s'ouvre → le backend démarre ✅</span>
+                  <li>
+                    <div className="flex items-start gap-2">
+                      <span className="font-bold text-orange-600">3.</span>
+                      <span><strong>Collez</strong> dans le Terminal (Cmd+V) et appuyez sur <strong>Entrée</strong></span>
+                    </div>
                   </li>
-                  <li className="flex items-start gap-2">
-                    <span className="font-bold text-green-600">4.</span>
-                    <span><strong>Gardez cette fenêtre ouverte</strong> tant que vous utilisez l'application</span>
+                  <li>
+                    <div className="flex items-start gap-2">
+                      <span className="font-bold text-orange-600">4.</span>
+                      <span>Le backend démarre ✅ Gardez la fenêtre Terminal <strong>ouverte</strong></span>
+                    </div>
                   </li>
                 </ol>
 
