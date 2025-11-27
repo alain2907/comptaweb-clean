@@ -95,7 +95,11 @@ export default function InstallationSimplePage() {
                   </li>
                   <li className="flex items-start gap-2">
                     <span className="font-bold text-green-600">•</span>
-                    <span><strong>Déplacez</strong> les 3 éléments dézippés (dossiers dist, node_modules + fichier package.json) dans le dossier <strong>ComptabiliteFrance</strong> que vous venez de créer</span>
+                    <span><strong>Déplacez</strong> tous les éléments dézippés dans le dossier <strong>ComptabiliteFrance</strong></span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <span className="font-bold text-green-600">•</span>
+                    <span>Si macOS demande "Remplacer ?" → cliquez sur <strong>Remplacer</strong></span>
                   </li>
                 </ol>
 
