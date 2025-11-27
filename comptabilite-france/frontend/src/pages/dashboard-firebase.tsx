@@ -361,7 +361,14 @@ export default function DashboardFirebase() {
                     </p>
                   </div>
 
-                  <div className="pt-4 border-t border-blue-200">
+                  <div className="pt-4 border-t border-blue-200 space-y-3">
+                    <a
+                      href="https://pub-9e3d86a4776244b2a9dbc8478170a03f.r2.dev/desinstaller.command"
+                      download="desinstaller.command"
+                      className="block w-full bg-red-600 hover:bg-red-700 text-white font-semibold py-3 px-4 rounded-lg transition-all text-center"
+                    >
+                      🗑️ Désinstaller complètement
+                    </a>
                     <button
                       onClick={() => router.push('/diagnostic')}
                       className="w-full bg-purple-600 hover:bg-purple-700 text-white font-semibold py-3 px-4 rounded-lg transition-all"
