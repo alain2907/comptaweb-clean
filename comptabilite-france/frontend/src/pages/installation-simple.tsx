@@ -3,7 +3,8 @@ import { useState } from 'react';
 export default function InstallationSimplePage() {
   const [copied, setCopied] = useState<string | null>(null);
 
-  const installCommand = `curl -fsSL https://pub-9e3d86a4776244b2a9dbc8478170a03f.r2.dev/install-backend-clean.sh | bash`;
+  const timestamp = Date.now();
+  const installCommand = `curl -fsSL "https://pub-9e3d86a4776244b2a9dbc8478170a03f.r2.dev/install-backend-clean.sh?v=${timestamp}" | bash`;
 
   const copyToClipboard = (text: string, id: string) => {
     navigator.clipboard.writeText(text);
