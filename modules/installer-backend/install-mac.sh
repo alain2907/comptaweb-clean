@@ -13,8 +13,11 @@ DATA_DIR="$HOME/Documents/ComptabiliteFrance"
 LOG_FILE="$HOME/Library/Logs/ComptabiliteFrance/install.log"
 BACKEND_URL="https://pub-9e3d86a4776244b2a9dbc8478170a03f.r2.dev/backend.zip"
 
-# Créer les dossiers de logs
+# Créer les dossiers de logs avec les bonnes permissions
 mkdir -p "$(dirname "$LOG_FILE")"
+chmod 755 "$(dirname "$LOG_FILE")"
+touch "$LOG_FILE"
+chmod 644 "$LOG_FILE"
 
 echo "=====================================" | tee -a "$LOG_FILE"
 echo "Installation Comptabilité France" | tee -a "$LOG_FILE"
@@ -24,18 +27,22 @@ echo "" | tee -a "$LOG_FILE"
 # 1. Vérifier Node.js
 echo "Étape 1/5 : Vérification de Node.js..." | tee -a "$LOG_FILE"
 
+# Ajouter les chemins standards au PATH
+export PATH="/usr/local/bin:/opt/homebrew/bin:$PATH"
+
 # Vérifier plusieurs chemins possibles pour Node.js
+NODE_PATH=""
 if command -v node &> /dev/null; then
-    NODE_VERSION=$(node -v)
-    echo "✓ Node.js déjà installé : $NODE_VERSION" | tee -a "$LOG_FILE"
+    NODE_PATH=$(command -v node)
 elif [ -f "/usr/local/bin/node" ]; then
-    export PATH="/usr/local/bin:$PATH"
-    NODE_VERSION=$(node -v)
-    echo "✓ Node.js trouvé : $NODE_VERSION" | tee -a "$LOG_FILE"
+    NODE_PATH="/usr/local/bin/node"
 elif [ -f "/opt/homebrew/bin/node" ]; then
-    export PATH="/opt/homebrew/bin:$PATH"
-    NODE_VERSION=$(node -v)
-    echo "✓ Node.js trouvé : $NODE_VERSION" | tee -a "$LOG_FILE"
+    NODE_PATH="/opt/homebrew/bin/node"
+fi
+
+if [ -n "$NODE_PATH" ]; then
+    NODE_VERSION=$("$NODE_PATH" -v 2>/dev/null || echo "unknown")
+    echo "✓ Node.js trouvé : $NODE_VERSION ($NODE_PATH)" | tee -a "$LOG_FILE"
 else
     echo "❌ ERREUR: Node.js n'est pas installé" | tee -a "$LOG_FILE"
     echo "" | tee -a "$LOG_FILE"
@@ -44,7 +51,7 @@ else
     echo "" | tee -a "$LOG_FILE"
 
     # Ouvrir la page d'installation guidée
-    open "https://gestion3008.vercel.app/installation"
+    open "https://gestion3008.vercel.app/installation" 2>/dev/null || true
 
     exit 1
 fi
@@ -65,7 +72,7 @@ cd "$INSTALL_DIR"
 # En production, télécharger depuis GitHub Releases
 if [ -d "/Users/alainnataf/Dropbox/LOGICIEL COMPTA/comptabilite-france/backend/dist" ]; then
     echo "Mode développement : copie du backend local" | tee -a "$LOG_FILE"
-    cp -r "/Users/alainnataf/Dropbox/LOGICIEL COMPTA/comptabilite-france/backend/dist" "$INSTALL_DIR/backend"
+    cp -r "/Users/alainnataf/Dropbox/LOGICIEL COMPTA/comptabilite-france/backend/dist" "$INSTALL_DIR/dist"
     cp -r "/Users/alainnataf/Dropbox/LOGICIEL COMPTA/comptabilite-france/backend/node_modules" "$INSTALL_DIR/node_modules"
     cp "/Users/alainnataf/Dropbox/LOGICIEL COMPTA/comptabilite-france/backend/package.json" "$INSTALL_DIR/package.json"
 else
@@ -101,7 +108,7 @@ mkdir -p "$HOME/Library/LaunchAgents"
 
 PLIST_FILE="$HOME/Library/LaunchAgents/com.comptabilite.france.backend.plist"
 
-NODE_PATH=$(which node)
+# NODE_PATH déjà défini plus haut (ligne 31-38)
 
 cat > "$PLIST_FILE" <<EOF
 <?xml version="1.0" encoding="UTF-8"?>
@@ -114,7 +121,7 @@ cat > "$PLIST_FILE" <<EOF
     <key>ProgramArguments</key>
     <array>
         <string>$NODE_PATH</string>
-        <string>$INSTALL_DIR/backend/main.js</string>
+        <string>$INSTALL_DIR/dist/main.js</string>
     </array>
 
     <key>EnvironmentVariables</key>

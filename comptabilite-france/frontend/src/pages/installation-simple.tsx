@@ -87,11 +87,15 @@ export default function InstallationSimplePage() {
                   </li>
                   <li className="flex items-start gap-2">
                     <span className="font-bold text-green-600">•</span>
-                    <span>Créez un dossier nommé <code className="bg-gray-100 px-2 py-1 rounded">ComptabiliteFrance</code></span>
+                    <span>Créez un nouveau dossier et nommez-le <code className="bg-gray-100 px-2 py-1 rounded">ComptabiliteFrance</code></span>
                   </li>
                   <li className="flex items-start gap-2">
                     <span className="font-bold text-green-600">•</span>
-                    <span>Dézippez <strong>backend.zip</strong> dans ce dossier</span>
+                    <span>Allez dans vos <strong>Téléchargements</strong>, double-cliquez sur <strong>backend.zip</strong> pour le dézipper</span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <span className="font-bold text-green-600">•</span>
+                    <span><strong>Déplacez</strong> les 3 éléments dézippés (dossiers dist, node_modules + fichier package.json) dans le dossier <strong>ComptabiliteFrance</strong> que vous venez de créer</span>
                   </li>
                 </ol>
 

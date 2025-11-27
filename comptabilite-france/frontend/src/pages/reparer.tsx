@@ -1,7 +1,17 @@
 import { useRouter } from 'next/router';
+import { useState } from 'react';
 
 export default function ReparerPage() {
   const router = useRouter();
+  const [copied, setCopied] = useState(false);
+
+  const repairCommand = `launchctl unload ~/Library/LaunchAgents/com.comptabilite.france.backend.plist 2>/dev/null; sleep 2; launchctl load ~/Library/LaunchAgents/com.comptabilite.france.backend.plist; sleep 3; curl -s http://localhost:3001 && echo "✅ Backend réparé!" || echo "❌ Backend ne répond toujours pas"`;
+
+  const copyToClipboard = () => {
+    navigator.clipboard.writeText(repairCommand);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  };
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-orange-50 to-yellow-100 py-12 px-4">

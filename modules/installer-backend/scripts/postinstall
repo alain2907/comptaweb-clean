@@ -3,12 +3,16 @@
 # Script post-installation pour PKG macOS
 # S'exécute automatiquement après installation du package
 
-set -e
+# Ne pas arrêter en cas d'erreur (on veut voir les logs)
+# set -e
 
 echo "Lancement de l'installation Comptabilité France..."
 
 # Exécuter le script d'installation
-bash /tmp/comptabilite-france/install-mac.sh
+bash /tmp/comptabilite-france/install-mac.sh || {
+    echo "Erreur lors de l'installation, consultez les logs"
+    exit 1
+}
 
 # Nettoyer
 rm -rf /tmp/comptabilite-france
