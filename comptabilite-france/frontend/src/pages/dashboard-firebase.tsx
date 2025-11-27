@@ -360,6 +360,15 @@ export default function DashboardFirebase() {
                       <span className="font-semibold">💡 Astuce :</span> Cliquez sur un bouton pour copier la commande, puis collez-la dans le Terminal (⌘+V).
                     </p>
                   </div>
+
+                  <div className="pt-4 border-t border-blue-200">
+                    <button
+                      onClick={() => router.push('/diagnostic')}
+                      className="w-full bg-purple-600 hover:bg-purple-700 text-white font-semibold py-3 px-4 rounded-lg transition-all"
+                    >
+                      🔧 Diagnostic complet (pour support technique)
+                    </button>
+                  </div>
                 </div>
               </div>
             </div>
