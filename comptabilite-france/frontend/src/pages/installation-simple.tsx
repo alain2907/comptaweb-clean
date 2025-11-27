@@ -1,17 +1,55 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import { getAuth, onAuthStateChanged } from 'firebase/auth';
 
 export default function InstallationSimplePage() {
   const [copied, setCopied] = useState<string | null>(null);
+  const [userId, setUserId] = useState<string | null>(null);
+
+  useEffect(() => {
+    const auth = getAuth();
+    const unsubscribe = onAuthStateChanged(auth, (user) => {
+      if (user) {
+        setUserId(user.uid);
+      }
+    });
+    return () => unsubscribe();
+  }, []);
 
   const killCommand = `lsof -ti:3001 | xargs kill -9`;
   const fixPermissionsCommand = `sudo chown -R "$USER" "$HOME/Library/Application Support/ComptabiliteFrance" && sudo chown -R "$USER" "$HOME/Library/Logs/ComptabiliteFrance" && mkdir -p "$HOME/Library/Application Support/ComptabiliteFrance/data" && chmod 755 "$HOME/Library/Application Support/ComptabiliteFrance/data"`;
-  const startCommand = `export NODE_ENV=production PORT=3001 DB_PATH="$HOME/Documents/ComptabiliteFrance/database.sqlite" CLOUD_API_URL="https://violent-karon-gestion3008-free-e7089456.koyeb.app" USER_ID="u0aRR1J9URQgWI1DpuGsyDJjqy53" MACHINE_KEY="$(hostname -s)-$(date +%s)" EXPORTS_DIR="$HOME/Documents/ComptabiliteFrance/exports" UPLOADS_DIR="$HOME/Documents/ComptabiliteFrance/uploads" SCRIPTS_DIR="$HOME/Documents/ComptabiliteFrance/scripts" BACKUPS_DIR="$HOME/Documents/ComptabiliteFrance/backups" && mkdir -p "$HOME/Documents/ComptabiliteFrance"/{exports,uploads,scripts,backups} && cd "$HOME/Library/Application Support/ComptabiliteFrance" && echo "Backend Comptabilité France démarré sur http://localhost:3001" && node dist/main.js`;
+  const startCommand = userId
+    ? `export NODE_ENV=production PORT=3001 DB_PATH="$HOME/Documents/ComptabiliteFrance/database.sqlite" CLOUD_API_URL="https://violent-karon-gestion3008-free-e7089456.koyeb.app" USER_ID="${userId}" MACHINE_KEY="$(hostname -s)-$(date +%s)" EXPORTS_DIR="$HOME/Documents/ComptabiliteFrance/exports" UPLOADS_DIR="$HOME/Documents/ComptabiliteFrance/uploads" SCRIPTS_DIR="$HOME/Documents/ComptabiliteFrance/scripts" BACKUPS_DIR="$HOME/Documents/ComptabiliteFrance/backups" && mkdir -p "$HOME/Documents/ComptabiliteFrance"/{exports,uploads,scripts,backups} && cd "$HOME/Library/Application Support/ComptabiliteFrance" && echo "Backend Comptabilité France démarré sur http://localhost:3001" && node dist/main.js`
+    : '';
 
   const copyToClipboard = (text: string, id: string) => {
     navigator.clipboard.writeText(text);
     setCopied(id);
     setTimeout(() => setCopied(null), 2000);
   };
+
+  // Si pas connecté, afficher un message
+  if (!userId) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 py-12 px-4 flex items-center justify-center">
+        <div className="bg-white rounded-xl shadow-2xl p-8 max-w-md">
+          <div className="text-center">
+            <h1 className="text-2xl font-bold text-gray-800 mb-4">
+              🔒 Connexion requise
+            </h1>
+            <p className="text-gray-600 mb-6">
+              Vous devez être connecté pour installer le backend.
+            </p>
+            <a
+              href="/login-firebase"
+              className="inline-block bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded-lg transition-all"
+            >
+              Se connecter
+            </a>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 py-12 px-4">
