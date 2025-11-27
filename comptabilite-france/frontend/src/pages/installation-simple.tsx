@@ -4,6 +4,7 @@ export default function InstallationSimplePage() {
   const [copied, setCopied] = useState<string | null>(null);
 
   const killCommand = `lsof -ti:3001 | xargs kill -9`;
+  const fixPermissionsCommand = `sudo chown -R "$USER" "$HOME/Library/Application Support/ComptabiliteFrance" && sudo chown -R "$USER" "$HOME/Library/Logs/ComptabiliteFrance" && mkdir -p "$HOME/Library/Application Support/ComptabiliteFrance/data" && chmod 755 "$HOME/Library/Application Support/ComptabiliteFrance/data"`;
   const startCommand = `export NODE_ENV=production PORT=3001 DB_PATH="$HOME/Documents/ComptabiliteFrance/database.sqlite" CLOUD_API_URL="https://violent-karon-gestion3008-free-e7089456.koyeb.app" USER_ID="u0aRR1J9URQgWI1DpuGsyDJjqy53" MACHINE_KEY="$(hostname -s)-$(date +%s)" EXPORTS_DIR="$HOME/Documents/ComptabiliteFrance/exports" UPLOADS_DIR="$HOME/Documents/ComptabiliteFrance/uploads" SCRIPTS_DIR="$HOME/Documents/ComptabiliteFrance/scripts" BACKUPS_DIR="$HOME/Documents/ComptabiliteFrance/backups" && mkdir -p "$HOME/Documents/ComptabiliteFrance"/{exports,uploads,scripts,backups} && cd "$HOME/Library/Application Support/ComptabiliteFrance" && echo "Backend Comptabilité France démarré sur http://localhost:3001" && node dist/main.js`;
 
   const copyToClipboard = (text: string, id: string) => {
@@ -192,9 +193,33 @@ export default function InstallationSimplePage() {
                     </p>
                   </li>
 
+                  {/* Corriger les permissions */}
                   <li>
                     <div className="flex items-start gap-2 mb-2">
                       <span className="font-bold text-orange-600">3.</span>
+                      <span>Corrigez les permissions (vous devrez entrer votre mot de passe Mac) :</span>
+                    </div>
+                    <div className="bg-black text-yellow-400 p-3 rounded-lg font-mono text-xs overflow-x-auto mb-2">
+                      {fixPermissionsCommand}
+                    </div>
+                    <button
+                      onClick={() => copyToClipboard(fixPermissionsCommand, 'fix')}
+                      className={`${
+                        copied === 'fix'
+                          ? 'bg-green-600 hover:bg-green-700'
+                          : 'bg-yellow-600 hover:bg-yellow-700'
+                      } text-white font-bold py-2 px-4 rounded-lg transition-all text-sm`}
+                    >
+                      {copied === 'fix' ? '✓ Copié !' : '📋 Copier'}
+                    </button>
+                    <p className="text-xs text-gray-500 mt-2">
+                      ⚠️ Vous devrez taper votre mot de passe Mac (rien ne s'affichera, c'est normal)
+                    </p>
+                  </li>
+
+                  <li>
+                    <div className="flex items-start gap-2 mb-2">
+                      <span className="font-bold text-orange-600">4.</span>
                       <span>Démarrez le backend avec la bonne configuration :</span>
                     </div>
                     <div className="bg-black text-green-400 p-4 rounded-lg font-mono text-xs overflow-x-auto mb-3">
@@ -213,13 +238,13 @@ export default function InstallationSimplePage() {
                   </li>
                   <li>
                     <div className="flex items-start gap-2">
-                      <span className="font-bold text-orange-600">4.</span>
+                      <span className="font-bold text-orange-600">5.</span>
                       <span><strong>Collez</strong> dans le Terminal (Cmd+V) et appuyez sur <strong>Entrée</strong></span>
                     </div>
                   </li>
                   <li>
                     <div className="flex items-start gap-2">
-                      <span className="font-bold text-orange-600">5.</span>
+                      <span className="font-bold text-orange-600">6.</span>
                       <span>Le backend démarre ✅ Gardez la fenêtre Terminal <strong>ouverte</strong></span>
                     </div>
                   </li>
