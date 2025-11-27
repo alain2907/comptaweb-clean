@@ -17,9 +17,10 @@ cd comptabilite-france
 ./install-mac.sh
 
 # Le script va vous demander :
-# - URL du serveur cloud (défaut: https://marvelous-joy-production.up.railway.app/api)
-# - User ID (votre Firebase UID)
-# - Machine Key (défaut: nom de votre machine)
+# - User ID (votre Firebase UID depuis https://gestion3008.vercel.app)
+# - Machine Key (générée automatiquement si vous appuyez sur Entrée)
+#
+# URL du serveur cloud : https://violent-karon-gestion3008-free-e7089456.koyeb.app
 ```
 
 Le backend sera installé comme **LaunchAgent** et démarrera automatiquement au login.
@@ -55,7 +56,7 @@ bash install-linux.sh
    - **Windows** : Service Windows (démarre automatiquement)
    - **Linux** : systemd service (démarre au boot)
 4. ✅ Crée le dossier de données SQLite
-5. ✅ Configure la connexion WebSocket vers Railway
+5. ✅ Configure la connexion WebSocket vers Koyeb
 6. ✅ Démarre le backend automatiquement
 
 ---
@@ -191,7 +192,7 @@ sudo ./install-linux.sh
 curl http://localhost:3001/api
 
 # Vérifier la connexion WebSocket au serveur cloud
-curl https://marvelous-joy-production.up.railway.app/api/proxy/health
+curl https://violent-karon-gestion3008-free-e7089456.koyeb.app/api/proxy/health
 ```
 
 Doit afficher : `"connectedClients": 1` (ou plus)
@@ -200,7 +201,7 @@ Doit afficher : `"connectedClients": 1` (ou plus)
 
 ## 🔒 Sécurité
 
-- ✅ **Données locales uniquement** : Aucune donnée comptable n'est envoyée sur Railway
+- ✅ **Données locales uniquement** : Aucune donnée comptable n'est envoyée sur Koyeb
 - ✅ **Connexion chiffrée** : WebSocket avec TLS
 - ✅ **Authentification Firebase** : Login sécurisé
 - ✅ **Backups automatiques** : Sauvegarde quotidienne de votre SQLite

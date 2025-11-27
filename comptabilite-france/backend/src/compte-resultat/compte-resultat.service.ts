@@ -82,6 +82,9 @@ export class CompteResultatService {
       date_fin_n_1,
     } = params;
 
+    // Réinitialiser le cache de calcul pour chaque nouveau calcul
+    this.calculCache.clear();
+
     // Récupérer le mapping du compte de résultat
     const mappings = await this.compteResultatMappingRepository.find({
       where: { actif: true },
@@ -186,7 +189,7 @@ export class CompteResultatService {
     const ligneTotalCharges = lignes.find((l) => l.code_poste === 'HM');
     const total_charges = ligneTotalCharges ? ligneTotalCharges.montant_n : 0;
 
-    return {
+    const result = {
       produits_exploitation,
       charges_exploitation,
       resultat_exploitation,
@@ -203,6 +206,11 @@ export class CompteResultatService {
       total_produits,
       total_charges,
     };
+
+    console.log(`[CR RESULT] Total produits: ${total_produits}, Total charges: ${total_charges}, Résultat net: ${resultat_net}`);
+    console.log(`[CR RESULT] Lignes retournées - Produits expl: ${produits_exploitation.length}, Charges expl: ${charges_exploitation.length}`);
+
+    return result;
   }
 
   private async calculerBalanceParCompte(
@@ -211,6 +219,8 @@ export class CompteResultatService {
     date_debut: string,
     date_fin: string,
   ): Promise<Map<string, number>> {
+    console.log(`[CR BALANCE] Calcul balance pour entreprise ${entreprise_id}, exercice ${exercice_id}, période ${date_debut} -> ${date_fin}`);
+
     // Récupérer toutes les lignes d'écriture dans la période
     const lignes = await this.ligneEcritureRepository
       .createQueryBuilder('ligne')
@@ -221,6 +231,8 @@ export class CompteResultatService {
       .andWhere('ecriture.date_ecriture >= :date_debut', { date_debut })
       .andWhere('ecriture.date_ecriture <= :date_fin', { date_fin })
       .getMany();
+
+    console.log(`[CR BALANCE] Trouvé ${lignes.length} lignes d'écriture`);
 
     // Calculer le solde par compte
     const balance = new Map<string, number>();
@@ -234,18 +246,217 @@ export class CompteResultatService {
       );
     }
 
+    console.log(`[CR BALANCE] Balance calculée pour ${balance.size} comptes différents`);
+
+    // Logger tous les comptes des classes 6 et 7
+    let totalClass6 = 0;
+    let totalClass7 = 0;
+    for (const [compte, solde] of balance.entries()) {
+      if (compte.startsWith('6')) {
+        console.log(`[CR BALANCE] Classe 6: ${compte} = ${solde}`);
+        totalClass6 += Math.abs(solde);
+      } else if (compte.startsWith('7')) {
+        console.log(`[CR BALANCE] Classe 7: ${compte} = ${solde}`);
+        totalClass7 += Math.abs(solde);
+      }
+    }
+    console.log(`[CR BALANCE] Total Charges (classe 6): ${totalClass6}`);
+    console.log(`[CR BALANCE] Total Produits (classe 7): ${totalClass7}`);
+
     return balance;
   }
+
+  // Cache pour éviter les calculs redondants et la récursion infinie
+  private calculCache = new Map<string, number>();
 
   private calculerMontantLigne(
     mapping: CompteResultatMapping,
     balance: Map<string, number>,
     allMappings?: CompteResultatMapping[],
   ): number {
+    // Vérifier le cache pour éviter la récursion infinie
+    const cacheKey = `${mapping.id || mapping.code_poste}`;
+    if (this.calculCache.has(cacheKey)) {
+      return this.calculCache.get(cacheKey)!;
+    }
+
+    // Mettre 0 temporairement dans le cache pour détecter les boucles
+    this.calculCache.set(cacheKey, 0);
+
+    let montant = 0;
+
     // Cas spécial : calculs (sommes, différences, etc.)
     if (mapping.comptes_specifiques) {
       try {
         const comptesSpec = JSON.parse(mapping.comptes_specifiques);
+
+        // Cas spécial : Total des produits (HL)
+        // On ne compte que les lignes de détail (niveau 3) qui sont des vrais produits
+        if (comptesSpec?.type === 'total_produits' && allMappings) {
+          const produits = allMappings.filter((m) =>
+            m.section === 'PRODUITS' &&
+            m.niveau === 3 &&
+            m.code_poste !== 'HL'
+          );
+          montant = produits.reduce((sum, m) => sum + this.calculerMontantLigne(m, balance, allMappings), 0);
+          this.calculCache.set(cacheKey, montant);
+          return montant;
+        }
+
+        // Cas spécial : Total des charges (HM)
+        // On ne compte que les lignes de détail (niveau 3) qui sont des vraies charges
+        if (comptesSpec?.type === 'total_charges' && allMappings) {
+          const charges = allMappings.filter((m) =>
+            m.section === 'CHARGES' &&
+            m.niveau === 3 &&
+            m.code_poste !== 'HM'
+          );
+          montant = charges.reduce((sum, m) => sum + this.calculerMontantLigne(m, balance, allMappings), 0);
+          this.calculCache.set(cacheKey, montant);
+          return montant;
+        }
+
+        // Cas spécial : Résultat net (HN)
+        if (comptesSpec?.type === 'resultat_net' && allMappings) {
+          const totalProduits = allMappings.find((m) => m.code_poste === 'HL');
+          const totalCharges = allMappings.find((m) => m.code_poste === 'HM');
+          const produits = totalProduits ? this.calculerMontantLigne(totalProduits, balance, allMappings) : 0;
+          const charges = totalCharges ? this.calculerMontantLigne(totalCharges, balance, allMappings) : 0;
+          montant = produits - charges;
+          this.calculCache.set(cacheKey, montant);
+          return montant;
+        }
+
+        // Cas spécial : Résultat d'exploitation (GG) = I - II
+        // Uniquement les lignes de détail (niveau 3)
+        if (comptesSpec?.type === 'resultat_exploitation' && allMappings) {
+          const produitsExpl = allMappings.filter((m) =>
+            m.section === 'PRODUITS' &&
+            m.categorie === 'EXPLOITATION' &&
+            m.niveau === 3 &&
+            m.code_poste !== 'GG' &&
+            m.code_poste !== 'FR'
+          );
+          const chargesExpl = allMappings.filter((m) =>
+            m.section === 'CHARGES' &&
+            m.categorie === 'EXPLOITATION' &&
+            m.niveau === 3 &&
+            m.code_poste !== 'GG' &&
+            m.code_poste !== 'GF'
+          );
+          const produits = produitsExpl.reduce((sum, m) => sum + this.calculerMontantLigne(m, balance, allMappings), 0);
+          const charges = chargesExpl.reduce((sum, m) => sum + this.calculerMontantLigne(m, balance, allMappings), 0);
+          montant = produits - charges;
+          this.calculCache.set(cacheKey, montant);
+          return montant;
+        }
+
+        // Cas spécial : Résultat financier (GV) = V - VI
+        // Uniquement les lignes de détail (niveau 3)
+        if (comptesSpec?.type === 'resultat_financier' && allMappings) {
+          const produitsFin = allMappings.filter((m) =>
+            m.section === 'PRODUITS' &&
+            m.categorie === 'FINANCIER' &&
+            m.niveau === 3 &&
+            m.code_poste !== 'GV' &&
+            m.code_poste !== 'GP'
+          );
+          const chargesFin = allMappings.filter((m) =>
+            m.section === 'CHARGES' &&
+            m.categorie === 'FINANCIER' &&
+            m.niveau === 3 &&
+            m.code_poste !== 'GV' &&
+            m.code_poste !== 'GU'
+          );
+          const produits = produitsFin.reduce((sum, m) => sum + this.calculerMontantLigne(m, balance, allMappings), 0);
+          const charges = chargesFin.reduce((sum, m) => sum + this.calculerMontantLigne(m, balance, allMappings), 0);
+          montant = produits - charges;
+          this.calculCache.set(cacheKey, montant);
+          return montant;
+        }
+
+        // Cas spécial : Résultat courant avant impôts (GW) = III + VII
+        if (comptesSpec?.type === 'resultat_courant' && allMappings) {
+          const resultExpl = allMappings.find((m) => m.code_poste === 'GG');
+          const resultFin = allMappings.find((m) => m.code_poste === 'GV');
+          const expl = resultExpl ? this.calculerMontantLigne(resultExpl, balance, allMappings) : 0;
+          const fin = resultFin ? this.calculerMontantLigne(resultFin, balance, allMappings) : 0;
+          montant = expl + fin;
+          this.calculCache.set(cacheKey, montant);
+          return montant;
+        }
+
+        // Cas spécial : Résultat exceptionnel (HI) = IX - X
+        // Uniquement les lignes de détail (niveau 3)
+        if (comptesSpec?.type === 'resultat_exceptionnel' && allMappings) {
+          const produitsExc = allMappings.filter((m) =>
+            m.section === 'PRODUITS' &&
+            m.categorie === 'EXCEPTIONNEL' &&
+            m.niveau === 3 &&
+            m.code_poste !== 'HI' &&
+            m.code_poste !== 'HD'
+          );
+          const chargesExc = allMappings.filter((m) =>
+            m.section === 'CHARGES' &&
+            m.categorie === 'EXCEPTIONNEL' &&
+            m.niveau === 3 &&
+            m.code_poste !== 'HI' &&
+            m.code_poste !== 'HI_TOTAL'
+          );
+          const produits = produitsExc.reduce((sum, m) => sum + this.calculerMontantLigne(m, balance, allMappings), 0);
+          const charges = chargesExc.reduce((sum, m) => sum + this.calculerMontantLigne(m, balance, allMappings), 0);
+          montant = produits - charges;
+          this.calculCache.set(cacheKey, montant);
+          return montant;
+        }
+
+        // Cas spécial : Total produits d'exploitation (FR = I)
+        if (comptesSpec?.type === 'total_produits_exploitation' && allMappings) {
+          const produits = allMappings.filter((m) => m.section === 'PRODUITS' && m.categorie === 'EXPLOITATION' && m.code_poste !== 'FR' && m.niveau === 3);
+          montant = produits.reduce((sum, m) => sum + this.calculerMontantLigne(m, balance, allMappings), 0);
+          this.calculCache.set(cacheKey, montant);
+          return montant;
+        }
+
+        // Cas spécial : Total charges d'exploitation (GF = II)
+        if (comptesSpec?.type === 'total_charges_exploitation' && allMappings) {
+          const charges = allMappings.filter((m) => m.section === 'CHARGES' && m.categorie === 'EXPLOITATION' && m.code_poste !== 'GF' && m.niveau === 3);
+          montant = charges.reduce((sum, m) => sum + this.calculerMontantLigne(m, balance, allMappings), 0);
+          this.calculCache.set(cacheKey, montant);
+          return montant;
+        }
+
+        // Cas spécial : Total produits financiers (GP = V)
+        if (comptesSpec?.type === 'total_produits_financiers' && allMappings) {
+          const produits = allMappings.filter((m) => m.section === 'PRODUITS' && m.categorie === 'FINANCIER' && m.code_poste !== 'GP' && m.niveau === 3);
+          montant = produits.reduce((sum, m) => sum + this.calculerMontantLigne(m, balance, allMappings), 0);
+          this.calculCache.set(cacheKey, montant);
+          return montant;
+        }
+
+        // Cas spécial : Total charges financières (GU = VI)
+        if (comptesSpec?.type === 'total_charges_financieres' && allMappings) {
+          const charges = allMappings.filter((m) => m.section === 'CHARGES' && m.categorie === 'FINANCIER' && m.code_poste !== 'GU' && m.niveau === 3);
+          montant = charges.reduce((sum, m) => sum + this.calculerMontantLigne(m, balance, allMappings), 0);
+          this.calculCache.set(cacheKey, montant);
+          return montant;
+        }
+
+        // Cas spécial : Total produits exceptionnels (HD = VII)
+        if (comptesSpec?.type === 'total_produits_exceptionnels' && allMappings) {
+          const produits = allMappings.filter((m) => m.section === 'PRODUITS' && m.categorie === 'EXCEPTIONNEL' && m.code_poste !== 'HD' && m.niveau === 3);
+          montant = produits.reduce((sum, m) => sum + this.calculerMontantLigne(m, balance, allMappings), 0);
+          this.calculCache.set(cacheKey, montant);
+          return montant;
+        }
+
+        // Cas spécial : Total charges exceptionnelles (HI_TOTAL = VIII)
+        if (comptesSpec?.type === 'total_charges_exceptionnelles' && allMappings) {
+          const charges = allMappings.filter((m) => m.section === 'CHARGES' && m.categorie === 'EXCEPTIONNEL' && m.code_poste !== 'HI_TOTAL' && m.niveau === 3);
+          montant = charges.reduce((sum, m) => sum + this.calculerMontantLigne(m, balance, allMappings), 0);
+          this.calculCache.set(cacheKey, montant);
+          return montant;
+        }
 
         // Cas spécial : Somme de lignes (pour les totaux/sous-totaux)
         if (
@@ -266,6 +477,7 @@ export class CompteResultatService {
               );
             }
           }
+          this.calculCache.set(cacheKey, somme);
           return somme;
         }
 
@@ -294,14 +506,14 @@ export class CompteResultatService {
             ? this.calculerMontantLigne(soustraitMapping, balance, allMappings)
             : 0;
 
-          return baseValue - soustraitValue;
+          montant = baseValue - soustraitValue;
+          this.calculCache.set(cacheKey, montant);
+          return montant;
         }
       } catch (e) {
         // Ignore parsing errors
       }
     }
-
-    let montant = 0;
 
     // Parcourir la balance et additionner les comptes correspondants
     for (const [compte, solde] of balance.entries()) {
@@ -346,16 +558,15 @@ export class CompteResultatService {
       }
 
       if (correspondance) {
-        // Pour les PRODUITS (classe 7), on prend les soldes créditeurs (positifs dans notre calcul)
-        // Pour les CHARGES (classe 6), on prend les soldes débiteurs (négatifs dans notre calcul, donc on inverse)
-        if (mapping.section === 'PRODUITS') {
-          montant += solde > 0 ? solde : 0;
-        } else if (mapping.section === 'CHARGES') {
-          montant += solde < 0 ? Math.abs(solde) : 0;
-        }
+        // Pour le CR : on prend la valeur absolue du solde quel que soit le sens
+        // Car balance = crédit - débit, et selon la saisie les comptes peuvent être dans un sens ou l'autre
+        const contribution = Math.abs(solde);
+        montant += contribution;
       }
     }
 
+    // Mettre en cache et retourner
+    this.calculCache.set(cacheKey, montant);
     return montant;
   }
 

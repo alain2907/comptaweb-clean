@@ -5,7 +5,8 @@
 # Installation minimale : Node.js + Backend NestJS + SQLite vierge
 ###############################################################################
 
-set -e  # Arrêter en cas d'erreur
+# Ne pas arrêter en cas d'erreur (on gère manuellement)
+# set -e
 
 INSTALL_DIR="$HOME/Library/Application Support/ComptabiliteFrance"
 DATA_DIR="$HOME/Documents/ComptabiliteFrance"
@@ -20,23 +21,32 @@ echo "Installation Comptabilité France" | tee -a "$LOG_FILE"
 echo "=====================================" | tee -a "$LOG_FILE"
 echo "" | tee -a "$LOG_FILE"
 
-# 1. Vérifier/Installer Node.js
+# 1. Vérifier Node.js
 echo "Étape 1/5 : Vérification de Node.js..." | tee -a "$LOG_FILE"
-if ! command -v node &> /dev/null; then
-    echo "Node.js non trouvé. Installation via Homebrew..." | tee -a "$LOG_FILE"
 
-    # Installer Homebrew si nécessaire
-    if ! command -v brew &> /dev/null; then
-        echo "Installation de Homebrew..." | tee -a "$LOG_FILE"
-        /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
-    fi
-
-    # Installer Node.js
-    brew install node
-    echo "✓ Node.js installé" | tee -a "$LOG_FILE"
-else
+# Vérifier plusieurs chemins possibles pour Node.js
+if command -v node &> /dev/null; then
     NODE_VERSION=$(node -v)
     echo "✓ Node.js déjà installé : $NODE_VERSION" | tee -a "$LOG_FILE"
+elif [ -f "/usr/local/bin/node" ]; then
+    export PATH="/usr/local/bin:$PATH"
+    NODE_VERSION=$(node -v)
+    echo "✓ Node.js trouvé : $NODE_VERSION" | tee -a "$LOG_FILE"
+elif [ -f "/opt/homebrew/bin/node" ]; then
+    export PATH="/opt/homebrew/bin:$PATH"
+    NODE_VERSION=$(node -v)
+    echo "✓ Node.js trouvé : $NODE_VERSION" | tee -a "$LOG_FILE"
+else
+    echo "❌ ERREUR: Node.js n'est pas installé" | tee -a "$LOG_FILE"
+    echo "" | tee -a "$LOG_FILE"
+    echo "Veuillez d'abord installer Node.js :" | tee -a "$LOG_FILE"
+    echo "👉 https://gestion3008.vercel.app/installation" | tee -a "$LOG_FILE"
+    echo "" | tee -a "$LOG_FILE"
+
+    # Ouvrir la page d'installation guidée
+    open "https://gestion3008.vercel.app/installation"
+
+    exit 1
 fi
 
 # 2. Créer les dossiers
@@ -78,9 +88,13 @@ mkdir -p "$DATA_DIR/backups"
 echo "✓ Base de données créée : $DATA_DIR/database.sqlite" | tee -a "$LOG_FILE"
 echo "✓ Dossiers de travail créés" | tee -a "$LOG_FILE"
 
-# 5. Créer le LaunchAgent pour démarrage automatique
+# 5. Configurer les identifiants utilisateur (automatique)
 echo "" | tee -a "$LOG_FILE"
 echo "Étape 5/5 : Configuration du démarrage automatique..." | tee -a "$LOG_FILE"
+
+# Générer automatiquement une MACHINE_KEY unique
+MACHINE_KEY="$(hostname -s | tr '[:upper:]' '[:lower:]' | sed 's/[^a-z0-9-]/-/g')-$(date +%s)"
+USER_ID=""  # Sera configuré lors de la première connexion via l'app web
 
 PLIST_FILE="$HOME/Library/LaunchAgents/com.comptabilite.france.backend.plist"
 
@@ -109,7 +123,11 @@ cat > "$PLIST_FILE" <<EOF
         <key>DB_PATH</key>
         <string>$DATA_DIR/database.sqlite</string>
         <key>CLOUD_API_URL</key>
-        <string>https://actual-mariya-comptabilite-68bab61c.koyeb.app/api</string>
+        <string>https://violent-karon-gestion3008-free-e7089456.koyeb.app</string>
+        <key>USER_ID</key>
+        <string>$USER_ID</string>
+        <key>MACHINE_KEY</key>
+        <string>$MACHINE_KEY</string>
         <key>EXPORTS_DIR</key>
         <string>$DATA_DIR/exports</string>
         <key>UPLOADS_DIR</key>
@@ -159,7 +177,11 @@ echo "✓ Installation terminée avec succès !" | tee -a "$LOG_FILE"
 echo "=====================================" | tee -a "$LOG_FILE"
 echo "" | tee -a "$LOG_FILE"
 echo "Le backend tourne maintenant sur http://localhost:3001" | tee -a "$LOG_FILE"
-echo "Rendez-vous sur https://gestion3008.vercel.app pour utiliser l'application" | tee -a "$LOG_FILE"
 echo "" | tee -a "$LOG_FILE"
-echo "Logs disponibles dans : $HOME/Library/Logs/ComptabiliteFrance/" | tee -a "$LOG_FILE"
+echo "📱 Prochaines étapes :" | tee -a "$LOG_FILE"
+echo "1. Rendez-vous sur https://gestion3008.vercel.app" | tee -a "$LOG_FILE"
+echo "2. Connectez-vous avec votre compte" | tee -a "$LOG_FILE"
+echo "3. Le backend se connectera automatiquement à votre compte" | tee -a "$LOG_FILE"
+echo "" | tee -a "$LOG_FILE"
+echo "Logs disponibles : $HOME/Library/Logs/ComptabiliteFrance/" | tee -a "$LOG_FILE"
 echo "" | tee -a "$LOG_FILE"

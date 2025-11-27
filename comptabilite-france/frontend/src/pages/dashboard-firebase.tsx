@@ -268,16 +268,16 @@ export default function DashboardFirebase() {
 
                   <div className="flex gap-3">
                     <button
-                      onClick={() => router.push('/telecharger')}
+                      onClick={() => router.push('/installation')}
                       className="flex-1 bg-orange-600 hover:bg-orange-700 text-white font-bold py-4 px-6 rounded-lg transition-all shadow-lg"
                     >
-                      📥 Télécharger le programme
+                      📥 Installer le logiciel
                     </button>
                     <button
-                      onClick={() => router.push('/guide-installation-mac')}
+                      onClick={() => router.push('/telecharger')}
                       className="flex-1 bg-white hover:bg-gray-50 text-orange-600 font-semibold py-4 px-6 rounded-lg border-2 border-orange-600 transition-all"
                     >
-                      📘 Guide d'installation
+                      📘 Téléchargements
                     </button>
                   </div>
                 </div>

@@ -16,6 +16,7 @@ import { FacturesService } from '../factures/factures.service';
 import { FacturesAutoService } from '../factures/factures-auto.service';
 import { LibelleCompteMapService } from '../libelle-compte-maps/libelle-compte-map.service';
 import { BilanService } from '../bilan/bilan.service';
+import { CompteResultatService } from '../compte-resultat/compte-resultat.service';
 
 /**
  * Client WebSocket pour se connecter au serveur Koyeb
@@ -47,6 +48,7 @@ export class WebSocketClientService implements OnModuleInit, OnModuleDestroy {
     private facturesAutoService: FacturesAutoService,
     private libelleCompteMapService: LibelleCompteMapService,
     private bilanService: BilanService,
+    private compteResultatService: CompteResultatService,
   ) {}
 
   onModuleInit() {
@@ -240,6 +242,12 @@ export class WebSocketClientService implements OnModuleInit, OnModuleDestroy {
         return this.executeBilanDetail(params);
       case 'bilan:updateMapping':
         return this.executeBilanUpdateMapping(params);
+
+      // Compte de Résultat
+      case 'compte-resultat:get':
+        return this.executeCompteResultatGet(params);
+      case 'compte-resultat:detail':
+        return this.executeCompteResultatDetail(params);
 
       // Balance Progressive
       case 'balance-progressive:get':
@@ -514,6 +522,29 @@ export class WebSocketClientService implements OnModuleInit, OnModuleDestroy {
       params.compte_debut,
       params.compte_fin,
     );
+  }
+
+  private async executeCompteResultatGet(params: {
+    entreprise_id: number;
+    exercice_id: number;
+    date_debut: string;
+    date_fin: string;
+    comparatif?: boolean;
+    exercice_id_n_1?: number;
+    date_debut_n_1?: string;
+    date_fin_n_1?: string;
+  }) {
+    return await this.compteResultatService.calculerCompteResultat(params);
+  }
+
+  private async executeCompteResultatDetail(params: {
+    code_poste: string;
+    entreprise_id: number;
+    exercice_id: number;
+    date_debut: string;
+    date_fin: string;
+  }) {
+    return await this.compteResultatService.getDetailLigne(params);
   }
 
   private async executeBalanceProgressiveGet(params: {

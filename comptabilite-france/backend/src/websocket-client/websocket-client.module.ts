@@ -15,6 +15,7 @@ import { FECModule } from '../fec/fec.module';
 import { FacturesModule } from '../factures/factures.module';
 import { LibelleCompteMapModule } from '../libelle-compte-maps/libelle-compte-map.module';
 import { BilanModule } from '../bilan/bilan.module';
+import { CompteResultatModule } from '../compte-resultat/compte-resultat.module';
 
 @Module({
   imports: [
@@ -33,6 +34,7 @@ import { BilanModule } from '../bilan/bilan.module';
     FacturesModule,
     LibelleCompteMapModule,
     BilanModule,
+    CompteResultatModule,
   ],
   providers: [WebSocketClientService],
   exports: [WebSocketClientService],

@@ -2,7 +2,9 @@ import {
   Controller,
   Get,
   Post,
+  Put,
   Patch,
+  Delete,
   Body,
   Param,
   Query,
@@ -253,6 +255,23 @@ export class ProxyController {
     return this.sendCommand(userId, 'ecritures:create', dto);
   }
 
+  @Patch('ecritures/:id')
+  async updateEcriture(
+    @Query('userId') userId: string,
+    @Param('id') id: string,
+    @Body() dto: any
+  ) {
+    return this.sendCommand(userId, 'ecritures:update', { id: +id, ...dto });
+  }
+
+  @Delete('ecritures/:id')
+  async deleteEcriture(
+    @Query('userId') userId: string,
+    @Param('id') id: string
+  ) {
+    return this.sendCommand(userId, 'ecritures:delete', { id: +id });
+  }
+
   // ==========================================
   // COMPTES
   // ==========================================
@@ -281,6 +300,11 @@ export class ProxyController {
       term,
       exerciceId: exerciceId ? +exerciceId : undefined,
     });
+  }
+
+  @Post('comptes/fusionner')
+  async fusionnerComptes(@Query('userId') userId: string, @Body() dto: any) {
+    return this.sendCommand(userId, 'comptes:fusionner', dto);
   }
 
   @Post('comptes')
@@ -356,6 +380,74 @@ export class ProxyController {
     });
   }
 
+  @Get('bilan')
+  async getBilanComptable(
+    @Query('userId') userId: string,
+    @Query('entreprise_id') entreprise_id: string,
+    @Query('exercice_id') exercice_id: string,
+    @Query('date_cloture') date_cloture: string,
+    @Query('comparatif') comparatif?: string,
+    @Query('exercice_id_n_1') exercice_id_n_1?: string,
+    @Query('date_cloture_n_1') date_cloture_n_1?: string,
+  ) {
+    return this.sendCommand(userId, 'bilan:get', {
+      entreprise_id: +entreprise_id,
+      exercice_id: +exercice_id,
+      date_cloture,
+      comparatif: comparatif === 'true',
+      exercice_id_n_1: exercice_id_n_1 ? +exercice_id_n_1 : undefined,
+      date_cloture_n_1,
+    });
+  }
+
+  @Get('bilan/detail')
+  async getBilanDetail(
+    @Query('userId') userId: string,
+    @Query('code_poste') code_poste: string,
+    @Query('entreprise_id') entreprise_id: string,
+    @Query('exercice_id') exercice_id: string,
+    @Query('date_cloture') date_cloture: string,
+  ) {
+    return this.sendCommand(userId, 'bilan:detail', {
+      code_poste,
+      entreprise_id: +entreprise_id,
+      exercice_id: +exercice_id,
+      date_cloture,
+    });
+  }
+
+  @Put('bilan/mapping')
+  async updateBilanMapping(
+    @Query('userId') userId: string,
+    @Body() dto: { code_poste: string; compte_debut: string; compte_fin: string },
+  ) {
+    return this.sendCommand(userId, 'bilan:updateMapping', dto);
+  }
+
+  @Get('balance-progressive')
+  async getBalanceProgressive(
+    @Query('userId') userId: string,
+    @Query('entreprise_id') entreprise_id: string,
+    @Query('date_debut') date_debut?: string,
+    @Query('date_fin') date_fin?: string,
+    @Query('exercice_id') exercice_id?: string,
+    @Query('classes') classes?: string,
+    @Query('compte_debut') compte_debut?: string,
+    @Query('compte_fin') compte_fin?: string,
+    @Query('inclure_comptes_vides') inclure_comptes_vides?: string,
+  ) {
+    return this.sendCommand(userId, 'balance-progressive:get', {
+      entreprise_id: +entreprise_id,
+      date_debut,
+      date_fin,
+      exercice_id: exercice_id ? +exercice_id : undefined,
+      classes: classes ? classes.split(',') : undefined,
+      compte_debut,
+      compte_fin,
+      inclure_comptes_vides: inclure_comptes_vides === 'true',
+    });
+  }
+
   // ==========================================
   // GRAND LIVRE COMPTABLE
   // ==========================================
@@ -400,6 +492,28 @@ export class ProxyController {
     });
   }
 
+  @Get('grand-livre')
+  async getGrandLivreComplet(
+    @Query('userId') userId: string,
+    @Query('entreprise_id') entrepriseId: string,
+    @Query('date_debut') dateDebut?: string,
+    @Query('date_fin') dateFin?: string,
+    @Query('exercice_id') exerciceId?: string,
+    @Query('classes') classes?: string,
+    @Query('compte_debut') compteDebut?: string,
+    @Query('compte_fin') compteFin?: string,
+  ) {
+    return this.sendCommand(userId, 'grand-livre:get', {
+      entreprise_id: +entrepriseId,
+      date_debut: dateDebut,
+      date_fin: dateFin,
+      exercice_id: exerciceId ? +exerciceId : undefined,
+      classes: classes ? classes.split(',') : undefined,
+      compte_debut: compteDebut,
+      compte_fin: compteFin,
+    });
+  }
+
   @Get('etats/grand-livre')
   async getGrandLivre(
     @Query('userId') userId: string,
@@ -413,7 +527,7 @@ export class ProxyController {
   }
 
   @Get('etats/balance-progressive')
-  async getBalanceProgressive(
+  async getEtatsBalanceProgressive(
     @Query('userId') userId: string,
     @Query('to') to: string,
     @Query('entrepriseId') entrepriseId: string,
@@ -447,6 +561,52 @@ export class ProxyController {
   }
 
   // ==========================================
+  // COMPTE DE RÉSULTAT
+  // ==========================================
+
+  @Get('compte-resultat')
+  async getCompteResultat(
+    @Query('userId') userId: string,
+    @Query('entreprise_id') entreprise_id: string,
+    @Query('exercice_id') exercice_id: string,
+    @Query('date_debut') date_debut: string,
+    @Query('date_fin') date_fin: string,
+    @Query('comparatif') comparatif?: string,
+    @Query('exercice_id_n_1') exercice_id_n_1?: string,
+    @Query('date_debut_n_1') date_debut_n_1?: string,
+    @Query('date_fin_n_1') date_fin_n_1?: string,
+  ) {
+    return this.sendCommand(userId, 'compte-resultat:get', {
+      entreprise_id: +entreprise_id,
+      exercice_id: +exercice_id,
+      date_debut,
+      date_fin,
+      comparatif: comparatif === 'true',
+      exercice_id_n_1: exercice_id_n_1 ? +exercice_id_n_1 : undefined,
+      date_debut_n_1: date_debut_n_1 || undefined,
+      date_fin_n_1: date_fin_n_1 || undefined,
+    });
+  }
+
+  @Get('compte-resultat/detail')
+  async getCompteResultatDetail(
+    @Query('userId') userId: string,
+    @Query('code_poste') code_poste: string,
+    @Query('entreprise_id') entreprise_id: string,
+    @Query('exercice_id') exercice_id: string,
+    @Query('date_debut') date_debut: string,
+    @Query('date_fin') date_fin: string,
+  ) {
+    return this.sendCommand(userId, 'compte-resultat:detail', {
+      code_poste,
+      entreprise_id: +entreprise_id,
+      exercice_id: +exercice_id,
+      date_debut,
+      date_fin,
+    });
+  }
+
+  // ==========================================
   // FEC IMPORT
   // ==========================================
 
@@ -456,5 +616,79 @@ export class ProxyController {
     @Body() dto: { content: string; exerciceId: number },
   ) {
     return this.sendCommand(userId, 'fec:import', dto);
+  }
+
+  // ==========================================
+  // FACTURES AUTO
+  // ==========================================
+
+  @Get('factures/prochain-numero')
+  async getProchainNumero(
+    @Query('userId') userId: string,
+    @Query('entrepriseId') entrepriseId: string,
+    @Query('exerciceId') exerciceId: string,
+  ) {
+    return this.sendCommand(userId, 'factures:prochain-numero', {
+      entrepriseId: +entrepriseId,
+      exerciceId: +exerciceId,
+    });
+  }
+
+  @Get('factures/balance-clients')
+  async getBalanceClients(
+    @Query('userId') userId: string,
+    @Query('entrepriseId') entrepriseId: string,
+    @Query('exerciceId') exerciceId: string,
+    @Query('mois') mois: string,
+    @Query('annee') annee: string,
+    @Query('typeJournal') typeJournal?: 'VE' | 'HA',
+  ) {
+    return this.sendCommand(userId, 'factures:balance-clients', {
+      entrepriseId: +entrepriseId,
+      exerciceId: +exerciceId,
+      mois: +mois,
+      annee: +annee,
+      typeJournal: typeJournal || 'VE',
+    });
+  }
+
+  @Post('factures/incrementer')
+  async incrementerNumero(
+    @Query('userId') userId: string,
+    @Body() dto: { entrepriseId: number; exerciceId: number; nbFactures: number },
+  ) {
+    return this.sendCommand(userId, 'factures:incrementer', dto);
+  }
+
+  // ==========================================
+  // LIBELLE-COMPTE MAPS
+  // ==========================================
+
+  @Get('libelle-compte-maps')
+  async getLibelleCompteMaps(
+    @Query('userId') userId: string,
+    @Query('entreprise_id') entrepriseId: string,
+  ) {
+    return this.sendCommand(userId, 'libelle-compte-maps:find', {
+      entreprise_id: +entrepriseId,
+    });
+  }
+
+  @Post('libelle-compte-maps')
+  async upsertLibelleCompteMap(
+    @Query('userId') userId: string,
+    @Body() dto: { entreprise_id: number; libelle: string; numero_compte: string },
+  ) {
+    return this.sendCommand(userId, 'libelle-compte-maps:upsert', dto);
+  }
+
+  @Delete('libelle-compte-maps/:id')
+  async deleteLibelleCompteMap(
+    @Query('userId') userId: string,
+    @Param('id') id: string,
+  ) {
+    return this.sendCommand(userId, 'libelle-compte-maps:delete', {
+      id: +id,
+    });
   }
 }

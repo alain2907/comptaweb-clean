@@ -90,35 +90,25 @@ Voici comment contourner ce blocage :
 * Cliquez sur **Copier** à côté de votre identifiant utilisateur (UID)
 * Cliquez sur **Copier** à côté de la clé machine (MACHINE_KEY)
 
-### Étape 3 : Configuration du démarrage automatique
-Vous devez modifier un fichier de configuration. **Ne paniquez pas, suivez simplement ces étapes** :
+### Étape 3 : Configuration automatique lors de l'installation
+
+**Bonne nouvelle !** Le script d'installation vous demandera automatiquement :
+
+1. Votre **USER_ID** (que vous avez copié depuis le site)
+2. Une **MACHINE_KEY** (sera générée automatiquement si vous appuyez sur Entrée)
+
+Si vous avez sauté cette étape, vous pouvez reconfigurer plus tard :
 
 1. Ouvrez le **Terminal** (Finder → Applications → Utilitaires → Terminal)
 2. Tapez cette commande et appuyez sur **Entrée** :
-   ```
-   launchctl unload ~/Library/LaunchAgents/com.comptabilite.france.backend.plist
-   ```
-3. Tapez cette commande et appuyez sur **Entrée** :
-   ```
+   ```bash
    nano ~/Library/LaunchAgents/com.comptabilite.france.backend.plist
    ```
-4. Un éditeur de texte s'ouvre. **Descendez** jusqu'à voir `<key>EnvironmentVariables</key>`
-5. **Juste après** la ligne `<dict>` qui suit, **ajoutez ces 6 lignes** :
-   ```xml
-   <key>CLOUD_API_URL</key>
-   <string>https://marvelous-joy-production.up.railway.app/api</string>
-   <key>USER_ID</key>
-   <string>COLLEZ_ICI_VOTRE_UID</string>
-   <key>MACHINE_KEY</key>
-   <string>COLLEZ_ICI_VOTRE_MACHINE_KEY</string>
-   ```
-   *(Remplacez `COLLEZ_ICI_VOTRE_UID` par l'identifiant que vous avez copié)*
-   *(Remplacez `COLLEZ_ICI_VOTRE_MACHINE_KEY` par la clé que vous avez copiée)*
-
-6. Appuyez sur **Ctrl + X** pour quitter
-7. Tapez **Y** (pour "Yes") puis **Entrée** pour sauvegarder
-8. Tapez cette commande pour redémarrer le service :
-   ```
+3. Modifiez les valeurs de `<key>USER_ID</key>` et `<key>MACHINE_KEY</key>`
+4. Appuyez sur **Ctrl + X**, puis **Y**, puis **Entrée** pour sauvegarder
+5. Redémarrez le service :
+   ```bash
+   launchctl unload ~/Library/LaunchAgents/com.comptabilite.france.backend.plist
    launchctl load ~/Library/LaunchAgents/com.comptabilite.france.backend.plist
    ```
 

@@ -192,11 +192,12 @@ export class BilanService {
           }
 
           const resultat = produits - charges;
-          // Si résultat positif (bénéfice), il va au passif
-          // Si résultat négatif (perte), il va à l'actif (mais en valeur absolue négative pour équilibrer)
-          return mapping.section === 'PASSIF'
-            ? (resultat > 0 ? resultat : 0)  // Bénéfice au passif
-            : (resultat < 0 ? resultat : 0); // Perte à l'actif (montant négatif)
+          console.log(`[RESULTAT DI] Produits(classe 7): ${produits}, Charges(classe 6): ${charges}, Résultat: ${resultat}, Section: ${mapping.section}`);
+
+          // La ligne DI affiche toujours le résultat (bénéfice ou perte)
+          // En comptabilité française, le résultat apparaît au PASSIF (bénéfice positif, perte négative)
+          console.log(`[RESULTAT DI] Montant final: ${resultat}`);
+          return resultat;
         }
 
         // Cas spécial : Somme de lignes (pour les totaux/sous-totaux)
