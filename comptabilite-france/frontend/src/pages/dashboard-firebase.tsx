@@ -438,6 +438,13 @@ export default function DashboardFirebase() {
                   </summary>
                   <div className="mt-3 space-y-2 pl-4">
                     <a
+                      href="https://pub-9e3d86a4776244b2a9dbc8478170a03f.r2.dev/desinstaller.command"
+                      download="desinstaller.command"
+                      className="block text-red-600 hover:underline font-semibold"
+                    >
+                      → Désinstaller complètement le backend
+                    </a>
+                    <a
                       href="/telecharger"
                       className="block text-blue-600 hover:underline"
                     >

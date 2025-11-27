@@ -96,6 +96,9 @@ echo "Étape 5/5 : Configuration du démarrage automatique..." | tee -a "$LOG_FI
 MACHINE_KEY="$(hostname -s | tr '[:upper:]' '[:lower:]' | sed 's/[^a-z0-9-]/-/g')-$(date +%s)"
 USER_ID=""  # Sera configuré lors de la première connexion via l'app web
 
+# Créer le dossier LaunchAgents s'il n'existe pas
+mkdir -p "$HOME/Library/LaunchAgents"
+
 PLIST_FILE="$HOME/Library/LaunchAgents/com.comptabilite.france.backend.plist"
 
 NODE_PATH=$(which node)
