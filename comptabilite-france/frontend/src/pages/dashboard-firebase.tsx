@@ -363,8 +363,7 @@ export default function DashboardFirebase() {
 
                   <div className="pt-4 border-t border-blue-200 space-y-3">
                     <a
-                      href="https://pub-9e3d86a4776244b2a9dbc8478170a03f.r2.dev/desinstaller.command"
-                      download="desinstaller.command"
+                      href="/api/download-uninstaller"
                       className="block w-full bg-red-600 hover:bg-red-700 text-white font-semibold py-3 px-4 rounded-lg transition-all text-center"
                     >
                       🗑️ Désinstaller complètement
@@ -445,8 +444,7 @@ export default function DashboardFirebase() {
                   </summary>
                   <div className="mt-3 space-y-2 pl-4">
                     <a
-                      href="https://pub-9e3d86a4776244b2a9dbc8478170a03f.r2.dev/desinstaller.command"
-                      download="desinstaller.command"
+                      href="/api/download-uninstaller"
                       className="block text-red-600 hover:underline font-semibold"
                     >
                       → Désinstaller complètement le backend
