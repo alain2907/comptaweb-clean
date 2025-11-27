@@ -362,12 +362,12 @@ export default function DashboardFirebase() {
                   </div>
 
                   <div className="pt-4 border-t border-blue-200 space-y-3">
-                    <a
-                      href="/api/download-uninstaller"
-                      className="block w-full bg-red-600 hover:bg-red-700 text-white font-semibold py-3 px-4 rounded-lg transition-all text-center"
+                    <button
+                      onClick={() => router.push('/desinstaller')}
+                      className="w-full bg-red-600 hover:bg-red-700 text-white font-semibold py-3 px-4 rounded-lg transition-all"
                     >
                       🗑️ Désinstaller complètement
-                    </a>
+                    </button>
                     <button
                       onClick={() => router.push('/diagnostic')}
                       className="w-full bg-purple-600 hover:bg-purple-700 text-white font-semibold py-3 px-4 rounded-lg transition-all"
@@ -444,7 +444,7 @@ export default function DashboardFirebase() {
                   </summary>
                   <div className="mt-3 space-y-2 pl-4">
                     <a
-                      href="/api/download-uninstaller"
+                      href="/desinstaller"
                       className="block text-red-600 hover:underline font-semibold"
                     >
                       → Désinstaller complètement le backend
