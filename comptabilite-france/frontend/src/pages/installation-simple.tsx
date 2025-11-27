@@ -15,7 +15,8 @@ export default function InstallationSimplePage() {
     return () => unsubscribe();
   }, []);
 
-  const killCommand = `lsof -ti:3001 | xargs kill -9`;
+  const disableLaunchAgentCommand = `launchctl bootout gui/$(id -u) com.comptabilite.france.backend 2>/dev/null || true && rm -f ~/Library/LaunchAgents/com.comptabilite.france.backend.plist`;
+  const killCommand = `lsof -ti:3001 | xargs kill -9 2>/dev/null || true`;
   const fixPermissionsCommand = `sudo chown -R "$USER" "$HOME/Library/Application Support/ComptabiliteFrance" && sudo chown -R "$USER" "$HOME/Library/Logs/ComptabiliteFrance" && mkdir -p "$HOME/Library/Application Support/ComptabiliteFrance/data" && chmod 755 "$HOME/Library/Application Support/ComptabiliteFrance/data"`;
   const startCommand = userId
     ? `export NODE_ENV=production PORT=3001 DB_PATH="$HOME/Documents/ComptabiliteFrance/database.sqlite" CLOUD_API_URL="https://violent-karon-gestion3008-free-e7089456.koyeb.app" USER_ID="${userId}" MACHINE_KEY="$(hostname -s)-$(date +%s)" EXPORTS_DIR="$HOME/Documents/ComptabiliteFrance/exports" UPLOADS_DIR="$HOME/Documents/ComptabiliteFrance/uploads" SCRIPTS_DIR="$HOME/Documents/ComptabiliteFrance/scripts" BACKUPS_DIR="$HOME/Documents/ComptabiliteFrance/backups" && mkdir -p "$HOME/Documents/ComptabiliteFrance"/{exports,uploads,scripts,backups} && cd "$HOME/Library/Application Support/ComptabiliteFrance" && echo "Backend Comptabilité France démarré sur http://localhost:3001" && node dist/main.js`
@@ -207,11 +208,35 @@ export default function InstallationSimplePage() {
                     </div>
                   </li>
 
-                  {/* Arrêter l'ancien backend si existe */}
+                  {/* Désactiver le service automatique */}
                   <li>
                     <div className="flex items-start gap-2 mb-2">
                       <span className="font-bold text-orange-600">2.</span>
-                      <span>Si un backend tourne déjà, arrêtez-le d'abord :</span>
+                      <span>Désactivez le service automatique (qui relance le backend en boucle) :</span>
+                    </div>
+                    <div className="bg-black text-purple-400 p-3 rounded-lg font-mono text-xs overflow-x-auto mb-2">
+                      {disableLaunchAgentCommand}
+                    </div>
+                    <button
+                      onClick={() => copyToClipboard(disableLaunchAgentCommand, 'disable')}
+                      className={`${
+                        copied === 'disable'
+                          ? 'bg-green-600 hover:bg-green-700'
+                          : 'bg-purple-600 hover:bg-purple-700'
+                      } text-white font-bold py-2 px-4 rounded-lg transition-all text-sm`}
+                    >
+                      {copied === 'disable' ? '✓ Copié !' : '📋 Copier'}
+                    </button>
+                    <p className="text-xs text-gray-500 mt-2">
+                      Cette commande arrête le service qui relançait automatiquement le backend avec le mauvais USER_ID
+                    </p>
+                  </li>
+
+                  {/* Arrêter l'ancien backend si existe */}
+                  <li>
+                    <div className="flex items-start gap-2 mb-2">
+                      <span className="font-bold text-orange-600">3.</span>
+                      <span>Tuez tous les processus backend restants :</span>
                     </div>
                     <div className="bg-black text-red-400 p-3 rounded-lg font-mono text-xs overflow-x-auto mb-2">
                       {killCommand}
@@ -227,14 +252,14 @@ export default function InstallationSimplePage() {
                       {copied === 'kill' ? '✓ Copié !' : '📋 Copier'}
                     </button>
                     <p className="text-xs text-gray-500 mt-2">
-                      Collez dans le Terminal, appuyez sur Entrée, puis passez à l'étape 3
+                      Libère le port 3001
                     </p>
                   </li>
 
                   {/* Corriger les permissions */}
                   <li>
                     <div className="flex items-start gap-2 mb-2">
-                      <span className="font-bold text-orange-600">3.</span>
+                      <span className="font-bold text-orange-600">4.</span>
                       <span>Corrigez les permissions (vous devrez entrer votre mot de passe Mac) :</span>
                     </div>
                     <div className="bg-black text-yellow-400 p-3 rounded-lg font-mono text-xs overflow-x-auto mb-2">
@@ -257,7 +282,7 @@ export default function InstallationSimplePage() {
 
                   <li>
                     <div className="flex items-start gap-2 mb-2">
-                      <span className="font-bold text-orange-600">4.</span>
+                      <span className="font-bold text-orange-600">5.</span>
                       <span>Démarrez le backend avec la bonne configuration :</span>
                     </div>
                     <div className="bg-black text-green-400 p-4 rounded-lg font-mono text-xs overflow-x-auto mb-3">
@@ -276,13 +301,13 @@ export default function InstallationSimplePage() {
                   </li>
                   <li>
                     <div className="flex items-start gap-2">
-                      <span className="font-bold text-orange-600">5.</span>
+                      <span className="font-bold text-orange-600">6.</span>
                       <span><strong>Collez</strong> dans le Terminal (Cmd+V) et appuyez sur <strong>Entrée</strong></span>
                     </div>
                   </li>
                   <li>
                     <div className="flex items-start gap-2">
-                      <span className="font-bold text-orange-600">6.</span>
+                      <span className="font-bold text-orange-600">7.</span>
                       <span>Le backend démarre ✅ Gardez la fenêtre Terminal <strong>ouverte</strong></span>
                     </div>
                   </li>
