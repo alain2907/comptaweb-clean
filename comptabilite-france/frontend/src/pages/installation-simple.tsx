@@ -3,7 +3,7 @@ import { useState } from 'react';
 export default function InstallationSimplePage() {
   const [copied, setCopied] = useState<string | null>(null);
 
-  const startCommand = `export NODE_ENV=production PORT=3001 DB_PATH="$HOME/Documents/ComptabiliteFrance/database.sqlite" CLOUD_API_URL="https://violent-karon-gestion3008-free-e7089456.koyeb.app" USER_ID="" MACHINE_KEY="$(hostname -s)-$(date +%s)" EXPORTS_DIR="$HOME/Documents/ComptabiliteFrance/exports" UPLOADS_DIR="$HOME/Documents/ComptabiliteFrance/uploads" SCRIPTS_DIR="$HOME/Documents/ComptabiliteFrance/scripts" BACKUPS_DIR="$HOME/Documents/ComptabiliteFrance/backups" && mkdir -p "$HOME/Documents/ComptabiliteFrance"/{exports,uploads,scripts,backups} && cd "$HOME/Library/Application Support/ComptabiliteFrance" && echo "Backend Comptabilité France démarré sur http://localhost:3001" && node dist/main.js`;
+  const startCommand = `export NODE_ENV=production PORT=3001 DB_PATH="$HOME/Documents/ComptabiliteFrance/database.sqlite" CLOUD_API_URL="https://violent-karon-gestion3008-free-e7089456.koyeb.app" USER_ID="u0aRR1J9URQgWI1DpuGsyDJjqy53" MACHINE_KEY="$(hostname -s)-$(date +%s)" EXPORTS_DIR="$HOME/Documents/ComptabiliteFrance/exports" UPLOADS_DIR="$HOME/Documents/ComptabiliteFrance/uploads" SCRIPTS_DIR="$HOME/Documents/ComptabiliteFrance/scripts" BACKUPS_DIR="$HOME/Documents/ComptabiliteFrance/backups" && mkdir -p "$HOME/Documents/ComptabiliteFrance"/{exports,uploads,scripts,backups} && cd "$HOME/Library/Application Support/ComptabiliteFrance" && echo "Backend Comptabilité France démarré sur http://localhost:3001" && node dist/main.js`;
 
   const copyToClipboard = (text: string, id: string) => {
     navigator.clipboard.writeText(text);
