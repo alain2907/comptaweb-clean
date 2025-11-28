@@ -220,12 +220,29 @@ export default function PWADashboard() {
           </button>
 
           <button
-            onClick={() => router.push('/pwa/saisie')}
+            onClick={() => router.push('/pwa/exercices')}
             className="bg-white rounded-lg shadow p-6 hover:shadow-lg transition-shadow text-left"
           >
             <div className="flex items-center">
               <div className="flex-shrink-0 bg-green-100 rounded-lg p-3">
                 <svg className="h-6 w-6 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                </svg>
+              </div>
+              <div className="ml-4">
+                <p className="text-sm font-medium text-gray-900">Exercices</p>
+                <p className="text-xs text-gray-500">Gérer les exercices</p>
+              </div>
+            </div>
+          </button>
+
+          <button
+            onClick={() => router.push('/pwa/saisie')}
+            className="bg-white rounded-lg shadow p-6 hover:shadow-lg transition-shadow text-left"
+          >
+            <div className="flex items-center">
+              <div className="flex-shrink-0 bg-indigo-100 rounded-lg p-3">
+                <svg className="h-6 w-6 text-indigo-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
                 </svg>
               </div>
