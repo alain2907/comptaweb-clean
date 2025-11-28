@@ -254,7 +254,7 @@ export default function PWADashboard() {
           </button>
 
           <button
-            onClick={() => alert('Export/Import à venir')}
+            onClick={() => router.push('/pwa/fec')}
             className="bg-white rounded-lg shadow p-6 hover:shadow-lg transition-shadow text-left"
           >
             <div className="flex items-center">
@@ -264,8 +264,8 @@ export default function PWADashboard() {
                 </svg>
               </div>
               <div className="ml-4">
-                <p className="text-sm font-medium text-gray-900">Export</p>
-                <p className="text-xs text-gray-500">Sauvegarder mes données</p>
+                <p className="text-sm font-medium text-gray-900">FEC</p>
+                <p className="text-xs text-gray-500">Import/Export FEC</p>
               </div>
             </div>
           </button>
