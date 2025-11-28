@@ -42,8 +42,8 @@ export default function LoginFirebase() {
       localStorage.setItem('firebase_user', JSON.stringify(userData));
       localStorage.setItem('firebase_token', idToken);
 
-      // Rediriger vers le dashboard
-      router.push('/dashboard-firebase');
+      // Rediriger vers le dashboard PWA
+      router.push('/pwa');
     } catch (err: any) {
       console.error('Firebase Auth Error:', err);
 
