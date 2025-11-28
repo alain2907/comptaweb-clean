@@ -17,6 +17,12 @@ let detectionPromise: Promise<BackendMode> | null = null;
  * Teste si le backend local est accessible
  */
 async function isLocalBackendAvailable(): Promise<boolean> {
+  // Si on n'est pas en localhost, pas de backend local possible
+  if (typeof window !== 'undefined' && !window.location.hostname.includes('localhost')) {
+    console.log('[Backend Detection] Pas en localhost, mode cloud forcé');
+    return false;
+  }
+
   try {
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), DETECTION_TIMEOUT);
@@ -24,12 +30,22 @@ async function isLocalBackendAvailable(): Promise<boolean> {
     const response = await fetch(LOCAL_BACKEND_URL, {
       method: 'GET',
       signal: controller.signal,
+      mode: 'cors',
     });
 
     clearTimeout(timeoutId);
-    return response.ok;
-  } catch (error) {
-    // Backend local non disponible (timeout, connexion refusée, etc.)
+
+    // Vérifier que la réponse est bien du backend (pas une erreur CORS ou 404)
+    if (response.ok) {
+      const text = await response.text();
+      // Le backend local répond "Hello World" ou similaire
+      return text.length > 0;
+    }
+
+    return false;
+  } catch (error: any) {
+    // Backend local non disponible (timeout, connexion refusée, CORS, etc.)
+    console.log('[Backend Detection] Erreur détection backend local:', error.message);
     return false;
   }
 }
