@@ -1,15 +1,16 @@
 import { auth } from './firebase';
+import { detectBackendMode, type BackendMode } from './backendDetection';
 
 // URLs des backends
 const isDev = process.env.NODE_ENV !== 'production';
-const LOCAL_API_URL = process.env.NEXT_PUBLIC_API_URL || (isDev ? 'http://localhost:3001/api' : '');
+const LOCAL_API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api';
 const CLOUD_API_URL = process.env.NEXT_PUBLIC_CLOUD_API_URL || 'https://actual-mariya-comptabilite-68bab61c.koyeb.app/api';
 
-// Mode de fonctionnement : 'local' ou 'proxy'
-// En local: accès direct au backend SQLite (localhost:3001)
-// En proxy: accès via Koyeb qui relay vers backend local via WebSocket
-// En production, TOUJOURS utiliser le mode proxy sauf si explicitement défini
-const API_MODE = process.env.NEXT_PUBLIC_API_MODE || (isDev ? 'local' : 'proxy');
+// Mode de fonctionnement : 'local', 'cloud' ou 'auto'
+// - 'local': accès direct au backend SQLite (localhost:3001)
+// - 'cloud': accès direct à Koyeb (sans proxy WebSocket)
+// - 'auto': détection automatique (défaut)
+const API_MODE = process.env.NEXT_PUBLIC_API_MODE || 'auto';
 
 // Debug: décommenter pour diagnostiquer les problèmes de configuration
 // if (typeof window !== 'undefined') {
@@ -25,13 +26,13 @@ const API_MODE = process.env.NEXT_PUBLIC_API_MODE || (isDev ? 'local' : 'proxy')
 // }
 
 /**
- * Ajoute userId aux paramètres de requête si en mode proxy
+ * Détermine le mode backend à utiliser
  */
-function addUserIdToUrl(url: string, userId: string): string {
-  if (API_MODE !== 'proxy') return url;
-
-  const separator = url.includes('?') ? '&' : '?';
-  return `${url}${separator}userId=${userId}`;
+async function getBackendMode(): Promise<BackendMode> {
+  if (API_MODE === 'auto') {
+    return await detectBackendMode();
+  }
+  return API_MODE as BackendMode;
 }
 
 /**
@@ -41,7 +42,7 @@ function addUserIdToUrl(url: string, userId: string): string {
  */
 
 /**
- * Wrapper pour appeler le backend LOCAL (SQLite) ou PROXY selon le mode
+ * Wrapper pour appeler le backend (LOCAL ou CLOUD selon détection automatique)
  */
 export async function localApiCall(
   endpoint: string,
@@ -63,18 +64,17 @@ export async function localApiCall(
     headers['Authorization'] = `Bearer ${token}`;
   }
 
-  // En mode proxy, on passe par Koyeb
-  if (API_MODE === 'proxy') {
-    // Transformer l'endpoint pour passer par le proxy
-    // Ex: /entreprises -> /proxy/entreprises?userId=xxx
-    const proxyEndpoint = endpoint.startsWith('/') ? `/proxy${endpoint}` : `/proxy/${endpoint}`;
+  // Déterminer le mode backend
+  const mode = await getBackendMode();
 
+  // En mode cloud, on passe directement par Koyeb
+  if (mode === 'cloud') {
     if (!user?.uid) {
-      throw new Error('User must be authenticated to use proxy mode');
+      throw new Error('User must be authenticated to use cloud mode');
     }
 
-    const userId = user.uid;
-    const url = addUserIdToUrl(`${CLOUD_API_URL}${proxyEndpoint}`, userId);
+    // Appeler Koyeb directement (pas de proxy WebSocket)
+    const url = endpoint.startsWith('http') ? endpoint : `${CLOUD_API_URL}${endpoint}`;
 
     return fetch(url, {
       ...options,
@@ -82,7 +82,7 @@ export async function localApiCall(
     });
   }
 
-  // En mode local, accès direct
+  // En mode local, accès direct au backend local
   const url = endpoint.startsWith('http') ? endpoint : `${LOCAL_API_URL}${endpoint}`;
 
   return fetch(url, {

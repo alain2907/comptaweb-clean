@@ -1,0 +1,38 @@
+#!/bin/bash
+
+LOG_FILE="$HOME/Library/Logs/ComptabiliteFrance/repair.log"
+mkdir -p "$(dirname "$LOG_FILE")"
+
+echo "=========================================" | tee -a "$LOG_FILE"
+echo "Réparation Comptabilité France" | tee -a "$LOG_FILE"
+echo "=========================================" | tee -a "$LOG_FILE"
+echo "" | tee -a "$LOG_FILE"
+
+# Arrêter le service existant
+echo "Arrêt du service..." | tee -a "$LOG_FILE"
+launchctl unload "$HOME/Library/LaunchAgents/com.comptabilite.france.backend.plist" 2>/dev/null || true
+
+# Attendre 2 secondes
+sleep 2
+
+# Relancer le service
+echo "Redémarrage du service..." | tee -a "$LOG_FILE"
+launchctl load "$HOME/Library/LaunchAgents/com.comptabilite.france.backend.plist"
+
+# Attendre que le backend démarre
+sleep 3
+
+# Vérifier que le backend fonctionne
+if curl -s http://localhost:3001 > /dev/null 2>&1; then
+    echo "✅ Backend réparé avec succès !" | tee -a "$LOG_FILE"
+
+    # Afficher une notification
+    osascript -e 'display notification "Le backend a été réparé et redémarré avec succès" with title "Comptabilité France"'
+else
+    echo "❌ Le backend ne répond toujours pas" | tee -a "$LOG_FILE"
+
+    # Afficher une notification d'erreur
+    osascript -e 'display notification "Le backend ne répond toujours pas. Veuillez réinstaller." with title "Comptabilité France" sound name "Basso"'
+fi
+
+exit 0
