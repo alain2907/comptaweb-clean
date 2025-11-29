@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/router';
 import { getStorageMode } from '../../lib/storageAdapter';
 import { getAllEntreprises, getAllExercices } from '../../lib/storageAdapter';
+import { checkLicenseWithCache, type LicenseCheckResult } from '../../lib/licenseCheck';
 
 export default function PWADashboard() {
   const router = useRouter();
@@ -9,6 +10,7 @@ export default function PWADashboard() {
   const [entreprises, setEntreprises] = useState<any[]>([]);
   const [exercices, setExercices] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [licenseCheck, setLicenseCheck] = useState<LicenseCheckResult | null>(null);
 
   useEffect(() => {
     loadData();
@@ -17,6 +19,20 @@ export default function PWADashboard() {
   async function loadData() {
     try {
       setLoading(true);
+
+      // Vérifier la licence Firebase
+      const firebaseUser = localStorage.getItem('firebase_user');
+      if (firebaseUser) {
+        const userData = JSON.parse(firebaseUser);
+        const license = await checkLicenseWithCache(userData.user.uid);
+        setLicenseCheck(license);
+
+        // Si la licence n'est pas valide, bloquer l'accès
+        if (!license.valid) {
+          return; // On affiche le message d'erreur au lieu du dashboard
+        }
+      }
+
       const mode = getStorageMode();
       setStorageMode(mode);
 
@@ -40,6 +56,43 @@ export default function PWADashboard() {
         <div className="text-center">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
           <p className="text-gray-600">Chargement...</p>
+        </div>
+      </div>
+    );
+  }
+
+  // Afficher erreur de licence
+  if (licenseCheck && !licenseCheck.valid) {
+    return (
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4">
+        <div className="max-w-md w-full bg-white rounded-lg shadow-xl p-8 text-center">
+          <div className="text-6xl mb-4">🔒</div>
+          <h1 className="text-2xl font-bold text-gray-900 mb-2">Accès refusé</h1>
+          <p className="text-gray-600 mb-4">{licenseCheck.message}</p>
+
+          {licenseCheck.status === 'suspended' && (
+            <div className="bg-red-50 border border-red-200 rounded-lg p-4 mb-4">
+              <p className="text-sm text-red-800">
+                Votre licence a été suspendue. Veuillez contacter le support pour réactiver votre compte.
+              </p>
+            </div>
+          )}
+
+          {licenseCheck.status === 'expired' && (
+            <div className="bg-orange-50 border border-orange-200 rounded-lg p-4 mb-4">
+              <p className="text-sm text-orange-800">
+                Votre licence a expiré le {licenseCheck.expiration_date ? new Date(licenseCheck.expiration_date).toLocaleDateString('fr-FR') : ''}.
+                Renouvelez votre abonnement pour continuer à utiliser l'application.
+              </p>
+            </div>
+          )}
+
+          <button
+            onClick={() => router.push('/login-firebase')}
+            className="w-full mt-4 px-6 py-3 bg-gray-600 text-white rounded-lg hover:bg-gray-700"
+          >
+            Se déconnecter
+          </button>
         </div>
       </div>
     );
