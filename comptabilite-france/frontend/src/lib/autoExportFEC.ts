@@ -5,7 +5,7 @@
 import { getAllEntreprises, getAllExercices, getAllEcritures, getAllComptes } from './storageAdapter';
 
 /**
- * Génère un fichier FEC (Fichier des Écritures Comptables) au format TSV
+ * Génère un fichier FEC (Fichier des Écritures Comptables) au format TSV personnalisé (22 colonnes)
  */
 async function generateFECContent(): Promise<string> {
   const entreprises = await getAllEntreprises();
@@ -18,7 +18,7 @@ async function generateFECContent(): Promise<string> {
     return '';
   }
 
-  // En-tête FEC (18 colonnes séparées par des tabulations)
+  // En-tête FEC personnalisé (22 colonnes séparées par des tabulations)
   const header = [
     'JournalCode',
     'JournalLib',
@@ -37,7 +37,11 @@ async function generateFECContent(): Promise<string> {
     'DateLet',
     'ValidDate',
     'Montantdevise',
-    'Idevise'
+    'Idevise',
+    'DateEcheance',
+    'SectionCode',
+    'SectionNom',
+    'Reference'
   ].join('\t');
 
   // Lignes FEC
@@ -63,7 +67,11 @@ async function generateFECContent(): Promise<string> {
       '', // DateLet
       dateStr, // ValidDate
       '', // Montantdevise
-      '' // Idevise
+      '', // Idevise
+      '', // DateEcheance
+      '', // SectionCode
+      '', // SectionNom
+      ecriture.reference || '' // Reference
     ].join('\t');
   });
 
@@ -71,20 +79,85 @@ async function generateFECContent(): Promise<string> {
 }
 
 /**
- * Déclenche le téléchargement d'un fichier FEC
+ * Déclenche le téléchargement d'un fichier FEC dans Documents/ComptaWeb
  */
-function downloadFEC(content: string, filename: string) {
+async function downloadFEC(content: string, filename: string) {
   if (!content) return;
 
-  const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = filename;
-  document.body.appendChild(link);
-  link.click();
-  document.body.removeChild(link);
-  URL.revokeObjectURL(url);
+  try {
+    // Vérifier si File System Access API est disponible
+    if ('showDirectoryPicker' in window) {
+      // Demander l'accès au dossier Documents/ComptaWeb
+      // Note: Le navigateur demandera la permission la première fois
+      const dirHandle = await (window as any).showDirectoryPicker({
+        id: 'comptaweb-backups',
+        mode: 'readwrite',
+        startIn: 'documents'
+      });
+
+      // Créer ou récupérer le sous-dossier ComptaWeb
+      const comptawebDir = await dirHandle.getDirectoryHandle('ComptaWeb', { create: true });
+
+      // Créer le fichier dans ce dossier
+      const fileHandle = await comptawebDir.getFileHandle(filename, { create: true });
+      const writable = await fileHandle.createWritable();
+      await writable.write(content);
+      await writable.close();
+
+      console.log(`[Auto Export FEC] Fichier sauvegardé dans Documents/ComptaWeb/${filename}`);
+    } else {
+      // Fallback: téléchargement classique navigateur
+      const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+
+      console.log('[Auto Export FEC] Téléchargement classique (File System Access API non disponible)');
+    }
+  } catch (error) {
+    console.error('[Auto Export FEC] Erreur lors de la sauvegarde:', error);
+
+    // Fallback en cas d'erreur (permission refusée, etc.)
+    const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+
+    console.log('[Auto Export FEC] Téléchargement classique (fallback après erreur)');
+  }
+}
+
+/**
+ * Génère un backup complet JSON de toute la base IndexedDB
+ */
+async function generateDatabaseBackup(): Promise<string> {
+  const entreprises = await getAllEntreprises();
+  const exercices = await getAllExercices();
+  const ecritures = await getAllEcritures();
+  const comptes = await getAllComptes();
+
+  const backup = {
+    version: 3,
+    exportDate: new Date().toISOString(),
+    data: {
+      entreprises,
+      exercices,
+      ecritures,
+      comptes
+    }
+  };
+
+  return JSON.stringify(backup, null, 2);
 }
 
 /**
@@ -104,12 +177,39 @@ export async function autoExportFECOnLogout(): Promise<boolean> {
     const timestamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, -5);
     const filename = `backup-fec-${timestamp}.txt`;
 
-    downloadFEC(content, filename);
+    await downloadFEC(content, filename);
 
     console.log('[Auto Export FEC] Export réussi:', filename);
     return true;
   } catch (error) {
     console.error('[Auto Export FEC] Erreur:', error);
+    return false;
+  }
+}
+
+/**
+ * Export automatique de la base complète lors de la déconnexion
+ */
+export async function autoExportDatabaseOnLogout(): Promise<boolean> {
+  try {
+    console.log('[Auto Export DB] Début export base complète');
+
+    const content = await generateDatabaseBackup();
+
+    if (!content || content === '{"version":3,"exportDate":"","data":{"entreprises":[],"exercices":[],"ecritures":[],"comptes":[]}}') {
+      console.log('[Auto Export DB] Aucune donnée à sauvegarder');
+      return false;
+    }
+
+    const timestamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, -5);
+    const filename = `backup-db-${timestamp}.json`;
+
+    await downloadFEC(content, filename);
+
+    console.log('[Auto Export DB] Export réussi:', filename);
+    return true;
+  } catch (error) {
+    console.error('[Auto Export DB] Erreur:', error);
     return false;
   }
 }
@@ -146,10 +246,14 @@ export function initAutoExportFEC() {
  * Export manuel déclenché par bouton déconnexion
  */
 export async function exportBeforeLogout(): Promise<void> {
-  const exported = await autoExportFECOnLogout();
+  // Export FEC
+  const exportedFEC = await autoExportFECOnLogout();
 
-  if (exported) {
-    // Petit délai pour laisser le téléchargement se terminer
-    await new Promise(resolve => setTimeout(resolve, 500));
+  // Export base complète JSON
+  const exportedDB = await autoExportDatabaseOnLogout();
+
+  if (exportedFEC || exportedDB) {
+    // Petit délai pour laisser les téléchargements se terminer
+    await new Promise(resolve => setTimeout(resolve, 1000));
   }
 }

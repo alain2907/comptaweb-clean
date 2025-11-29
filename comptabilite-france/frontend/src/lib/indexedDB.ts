@@ -100,6 +100,15 @@ export async function getDB(): Promise<IDBPDatabase<ComptaDB>> {
     return dbInstance;
   }
 
+  // AVANT d'ouvrir la DB v3, vérifier si une ancienne v1/v2 existe et la supprimer
+  const databases = await indexedDB.databases();
+  const existingDB = databases.find(db => db.name === DB_NAME);
+  if (existingDB && existingDB.version && existingDB.version < DB_VERSION) {
+    console.log(`[IndexedDB] Ancienne version ${existingDB.version} détectée, suppression complète`);
+    await indexedDB.deleteDatabase(DB_NAME);
+    await new Promise(resolve => setTimeout(resolve, 100));
+  }
+
   dbInstance = await openDB<ComptaDB>(DB_NAME, DB_VERSION, {
     upgrade(db, oldVersion, newVersion, transaction) {
       console.log(`[IndexedDB] Upgrade de v${oldVersion} vers v${newVersion}`);
@@ -111,15 +120,6 @@ export async function getDB(): Promise<IDBPDatabase<ComptaDB>> {
           autoIncrement: true,
         });
         // Pas d'index by-nom, inutile et source de problèmes
-      } else if (oldVersion < 3) {
-        // Migration v1/v2 -> v3: Supprimer complètement l'index by-nom
-        const entrepriseStore = transaction.objectStore('entreprises');
-
-        // Supprimer l'index by-nom s'il existe
-        if (entrepriseStore.indexNames.contains('by-nom')) {
-          entrepriseStore.deleteIndex('by-nom');
-          console.log('[IndexedDB] Migration v→v3: Index by-nom supprimé (inutilisé)');
-        }
       }
 
       // Store Exercices
@@ -193,7 +193,7 @@ export async function createEntreprise(data: Omit<ComptaDB['entreprises']['value
 
   const entrepriseData: any = {
     ...data,
-    id: 0, // Sera auto-incrémenté
+    // Ne PAS définir id, il sera auto-incrémenté par IndexedDB
     createdAt: now,
     updatedAt: now,
   };
