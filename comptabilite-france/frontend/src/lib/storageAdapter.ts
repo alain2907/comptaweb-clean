@@ -184,6 +184,16 @@ export async function deleteEcriture(id: number) {
   }
 }
 
+export async function clearEcritures() {
+  const mode = await detectBackendMode();
+
+  if (mode === 'local') {
+    throw new Error('clearEcritures uniquement disponible en mode PWA');
+  } else {
+    return indexedDB.clearEcritures();
+  }
+}
+
 // ============= COMPTES =============
 
 export async function getAllComptes() {
