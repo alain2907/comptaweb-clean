@@ -126,7 +126,16 @@ export default function PWADashboardPage() {
 
     try {
       const data = await getAllEcritures();
-      const ecrituresFiltered = data.filter(e => e.exerciceId === exerciceActuel.id);
+      console.log('[Dashboard] Toutes les écritures:', data);
+      console.log('[Dashboard] Exercice actuel ID:', exerciceActuel.id);
+
+      // Support both exerciceId and exercice_id
+      const ecrituresFiltered = data.filter((e: any) => {
+        const exId = e.exerciceId || e.exercice_id;
+        return exId === exerciceActuel.id;
+      });
+
+      console.log('[Dashboard] Écritures filtrées:', ecrituresFiltered);
       setEcritures(ecrituresFiltered);
       calculerSoldes(ecrituresFiltered);
       calculerBalance(ecrituresFiltered);
