@@ -14,7 +14,12 @@ interface CSVLine {
   date: string;
   libelle: string;
   montant: number;
+  dateOriginal: string;
+  montantOriginal: string;
+  isBalanceLine?: boolean;
+  month?: string;
   compte?: string;
+  numeroPiece?: string;
 }
 
 export default function ImportCSVPWA() {
@@ -30,6 +35,7 @@ export default function ImportCSVPWA() {
   const [step, setStep] = useState<'select' | 'preview' | 'done'>('select');
   const [importing, setImporting] = useState(false);
   const [libelleCompteMap, setLibelleCompteMap] = useState<{ [key: string]: string }>({});
+  const [modeContrepartie, setModeContrepartie] = useState<'mensuel' | 'ligne'>('mensuel');
 
   useEffect(() => {
     loadData();
@@ -122,6 +128,8 @@ export default function ImportCSVPWA() {
         // Parse montant
         const montant = parseFloat(montantOriginal.replace(',', '.'));
 
+        const month = `${dateParts[2]}-${dateParts[1]}`; // YYYY-MM
+
         // Pré-remplir compte si déjà enregistré
         const comptePredefini = findCompteForLibelle(libelle);
 
@@ -130,12 +138,76 @@ export default function ImportCSVPWA() {
           date,
           libelle,
           montant,
+          dateOriginal,
+          montantOriginal,
+          month,
           compte: comptePredefini,
+          numeroPiece: '',
         };
       })
       .filter((line): line is CSVLine => line !== null);
 
-    setCsvLines(parsed);
+    // Trier par ordre chronologique (du plus ancien au plus récent)
+    parsed.sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
+
+    // Grouper par mois et ajouter les lignes de contrepartie
+    const withBalanceLines: CSVLine[] = [];
+    const monthGroups: { [key: string]: CSVLine[] } = {};
+
+    // Grouper les lignes par mois
+    parsed.forEach(line => {
+      if (!monthGroups[line.month!]) {
+        monthGroups[line.month!] = [];
+      }
+      monthGroups[line.month!].push(line);
+    });
+
+    // Pour chaque mois, ajouter les lignes + ligne de solde
+    let pieceCounter = 1;
+    Object.keys(monthGroups).sort().forEach(month => {
+      const monthLines = monthGroups[month];
+      const [year, monthNum] = month.split('-');
+
+      if (modeContrepartie === 'mensuel') {
+        // Mode mensuel : même numéro de pièce pour tout le mois
+        const numeroPieceMensuel = `Relevé ${monthNum}/${year}`;
+        monthLines.forEach(line => {
+          line.numeroPiece = numeroPieceMensuel;
+        });
+      } else {
+        // Mode par ligne : numéro incrémenté pour chaque ligne
+        monthLines.forEach(line => {
+          line.numeroPiece = pieceCounter.toString();
+          pieceCounter++;
+        });
+      }
+
+      withBalanceLines.push(...monthLines);
+
+      // Calculer le solde du mois
+      const solde = monthLines.reduce((sum, line) => sum + line.montant, 0);
+
+      // Ajouter la ligne de contrepartie (solde inverse)
+      const lastDate = monthLines[monthLines.length - 1].date;
+      withBalanceLines.push({
+        id: `balance-${month}-${Date.now()}`,
+        date: lastDate,
+        libelle: `Solde ${month}`,
+        montant: -solde,
+        dateOriginal: lastDate,
+        montantOriginal: (-solde).toFixed(2).replace('.', ','),
+        month,
+        isBalanceLine: true,
+        compte: compteContrepartie,
+        numeroPiece: modeContrepartie === 'mensuel' ? `Relevé ${monthNum}/${year}` : pieceCounter.toString(),
+      });
+
+      if (modeContrepartie === 'ligne') {
+        pieceCounter++;
+      }
+    });
+
+    setCsvLines(withBalanceLines);
     setStep('preview');
   }
 
@@ -145,17 +217,17 @@ export default function ImportCSVPWA() {
 
     const currentLibelle = currentLine.libelle;
 
-    // Mettre à jour la ligne courante + toutes les lignes avec le même libellé
+    // Mettre à jour la ligne courante + toutes les lignes avec le même libellé (sauf lignes de solde)
     setCsvLines((prev) =>
       prev.map((line) =>
-        line.id === lineId || line.libelle === currentLibelle
+        (line.id === lineId || (line.libelle === currentLibelle && !line.isBalanceLine))
           ? { ...line, compte }
           : line
       )
     );
 
-    // Sauvegarder l'association libellé → compte
-    if (compte && compte.trim() !== '') {
+    // Sauvegarder l'association libellé → compte (sauf pour lignes de solde)
+    if (compte && compte.trim() !== '' && !currentLine.isBalanceLine) {
       const newMap = { ...libelleCompteMap, [currentLibelle]: compte };
       setLibelleCompteMap(newMap);
       saveMapToLocalStorage(newMap);
@@ -205,46 +277,101 @@ export default function ImportCSVPWA() {
         });
       }
 
-      // Créer les écritures
-      for (const line of csvLines) {
-        if (!line.compte) continue;
+      let importedCount = 0;
 
-        const pieceRef = `IMP-${Date.now()}`;
+      if (modeContrepartie === 'ligne') {
+        // Mode : Une contrepartie par ligne CSV
+        for (const line of csvLines) {
+          if (line.isBalanceLine) continue; // Ignorer les lignes de solde
 
-        // Écriture débit/crédit selon le signe
-        const isDebit = line.montant < 0;
-        const montantAbs = Math.abs(line.montant);
+          const montant = Math.abs(line.montant);
+          const isNegative = line.montant < 0;
 
-        // Ligne principale
-        await createEcriture({
-          exerciceId: selectedExercice,
-          date: line.date,
-          journal: 'BQ',
-          pieceRef,
-          libelle: line.libelle,
-          compteNumero: line.compte,
-          debit: isDebit ? montantAbs : undefined,
-          credit: !isDebit ? montantAbs : undefined,
+          // Ligne principale
+          await createEcriture({
+            exerciceId: selectedExercice,
+            date: line.date,
+            journal: 'BQ',
+            pieceRef: line.numeroPiece,
+            libelle: line.libelle,
+            compteNumero: line.compte!,
+            debit: isNegative ? montant : undefined,
+            credit: isNegative ? undefined : montant,
+          });
+
+          // Ligne de contrepartie
+          await createEcriture({
+            exerciceId: selectedExercice,
+            date: line.date,
+            journal: 'BQ',
+            pieceRef: line.numeroPiece,
+            libelle: line.libelle,
+            compteNumero: compteContrepartie,
+            debit: isNegative ? undefined : montant,
+            credit: isNegative ? montant : undefined,
+          });
+
+          importedCount++;
+        }
+      } else {
+        // Mode : Une pièce par mois avec toutes les lignes + contrepartie
+
+        // Grouper les lignes par mois
+        const monthGroups: { [month: string]: CSVLine[] } = {};
+        csvLines.filter(line => !line.isBalanceLine).forEach(line => {
+          if (!monthGroups[line.month!]) {
+            monthGroups[line.month!] = [];
+          }
+          monthGroups[line.month!].push(line);
         });
 
-        // Ligne de contrepartie
-        await createEcriture({
-          exerciceId: selectedExercice,
-          date: line.date,
-          journal: 'BQ',
-          pieceRef,
-          libelle: line.libelle,
-          compteNumero: compteContrepartie,
-          debit: !isDebit ? montantAbs : undefined,
-          credit: isDebit ? montantAbs : undefined,
-        });
+        // Pour chaque mois, créer toutes les lignes + contrepartie
+        for (const [month, lines] of Object.entries(monthGroups)) {
+          const [year, monthNum] = month.split('-');
+          const numeroPiece = `Relevé ${monthNum}/${year}`;
 
-        // Sauvegarder mapping
-        if (line.compte) {
-          handleSaveMapping(line.libelle, line.compte);
+          // Trouver la dernière date du mois
+          const lastDate = lines[lines.length - 1].date;
+
+          // 1. Créer toutes les lignes du CSV
+          for (const line of lines) {
+            const montant = Math.abs(line.montant);
+            const isNegative = line.montant < 0;
+
+            await createEcriture({
+              exerciceId: selectedExercice,
+              date: line.date,
+              journal: 'BQ',
+              pieceRef: numeroPiece,
+              libelle: line.libelle,
+              compteNumero: line.compte!,
+              debit: isNegative ? montant : undefined,
+              credit: isNegative ? undefined : montant,
+            });
+          }
+
+          // 2. Calculer le solde total du mois
+          const soldeTotal = lines.reduce((sum, line) => sum + line.montant, 0);
+          const montantContrepartie = Math.abs(soldeTotal);
+          const isContrepartieDebit = soldeTotal > 0; // Si solde positif, contrepartie en débit
+
+          // 3. Ajouter la ligne de contrepartie
+          await createEcriture({
+            exerciceId: selectedExercice,
+            date: lastDate,
+            journal: 'BQ',
+            pieceRef: numeroPiece,
+            libelle: `Solde ${month}`,
+            compteNumero: compteContrepartie,
+            debit: isContrepartieDebit ? montantContrepartie : undefined,
+            credit: isContrepartieDebit ? undefined : montantContrepartie,
+          });
+
+          importedCount++;
         }
       }
 
+      alert(`✓ ${importedCount} écriture(s) importée(s) avec succès !`);
       setStep('done');
     } catch (error) {
       console.error('Erreur import:', error);
@@ -334,6 +461,36 @@ export default function ImportCSVPWA() {
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
+                  Mode de contrepartie
+                </label>
+                <div className="grid grid-cols-2 gap-3 mb-4">
+                  <button
+                    onClick={() => setModeContrepartie('mensuel')}
+                    className={`p-4 border-2 rounded-lg transition-all ${
+                      modeContrepartie === 'mensuel'
+                        ? 'border-blue-600 bg-blue-50 shadow-md'
+                        : 'border-gray-300 hover:border-blue-400'
+                    }`}
+                  >
+                    <div className="font-bold">Mensuel</div>
+                    <div className="text-sm text-gray-600">Une ligne par mois</div>
+                  </button>
+                  <button
+                    onClick={() => setModeContrepartie('ligne')}
+                    className={`p-4 border-2 rounded-lg transition-all ${
+                      modeContrepartie === 'ligne'
+                        ? 'border-blue-600 bg-blue-50 shadow-md'
+                        : 'border-gray-300 hover:border-blue-400'
+                    }`}
+                  >
+                    <div className="font-bold">Par ligne</div>
+                    <div className="text-sm text-gray-600">Une contrepartie par ligne</div>
+                  </button>
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
                   Compte de contrepartie (banque)
                 </label>
                 <input
@@ -343,6 +500,12 @@ export default function ImportCSVPWA() {
                   className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
                   placeholder="512000"
                 />
+                <p className="text-xs text-gray-500 mt-1">
+                  {modeContrepartie === 'mensuel'
+                    ? 'Une écriture de contrepartie sera créée le dernier jour de chaque mois'
+                    : 'Une ligne de contrepartie sera créée pour chaque ligne CSV'
+                  }
+                </p>
               </div>
 
               <div>
@@ -366,24 +529,39 @@ export default function ImportCSVPWA() {
         {step === 'preview' && (
           <div className="space-y-6">
             <div className="bg-white rounded-lg shadow p-6">
-              <div className="flex items-center justify-between mb-6">
-                <h2 className="text-xl font-bold text-gray-900">
-                  2. Prévisualisation ({csvLines.length} lignes)
-                </h2>
-                <div className="flex gap-3">
-                  <button
-                    onClick={() => setStep('select')}
-                    className="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300"
-                  >
-                    Annuler
-                  </button>
-                  <button
-                    onClick={handleImport}
-                    disabled={importing}
-                    className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50"
-                  >
-                    {importing ? 'Import en cours...' : 'Importer'}
-                  </button>
+              <div className="mb-6">
+                <div className="flex items-center justify-between mb-4">
+                  <h2 className="text-xl font-bold text-gray-900">
+                    2. Prévisualisation ({csvLines.length} lignes)
+                  </h2>
+                  <div className="flex gap-3">
+                    <button
+                      onClick={() => setStep('select')}
+                      className="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300"
+                    >
+                      Annuler
+                    </button>
+                    <button
+                      onClick={handleImport}
+                      disabled={importing}
+                      className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50"
+                    >
+                      {importing ? 'Import en cours...' : 'Importer'}
+                    </button>
+                  </div>
+                </div>
+
+                <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+                  <p className="text-blue-900 font-semibold">Mode : {modeContrepartie === 'mensuel' ? 'Mensuel' : 'Par ligne'}</p>
+                  <p className="text-sm text-blue-800 mt-1">
+                    {modeContrepartie === 'mensuel'
+                      ? 'Les lignes seront regroupées par mois avec une seule contrepartie par mois'
+                      : 'Chaque ligne CSV aura sa propre contrepartie'
+                    }
+                  </p>
+                  <p className="text-sm text-blue-800">
+                    Compte de contrepartie : <strong>{compteContrepartie}</strong>
+                  </p>
                 </div>
               </div>
 
@@ -391,6 +569,9 @@ export default function ImportCSVPWA() {
                 <table className="min-w-full divide-y divide-gray-200">
                   <thead className="bg-gray-50">
                     <tr>
+                      <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">
+                        #
+                      </th>
                       <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">
                         Date
                       </th>
@@ -401,24 +582,52 @@ export default function ImportCSVPWA() {
                         Montant
                       </th>
                       <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">
+                        Type
+                      </th>
+                      <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">
                         Compte
+                      </th>
+                      <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">
+                        N° Pièce
                       </th>
                     </tr>
                   </thead>
                   <tbody className="bg-white divide-y divide-gray-200">
-                    {csvLines.map((line) => (
-                      <tr key={line.id}>
-                        <td className="px-4 py-3 whitespace-nowrap text-sm text-gray-900">
+                    {csvLines.map((line, idx) => (
+                      <tr
+                        key={line.id}
+                        className={line.isBalanceLine ? 'bg-yellow-50 hover:bg-yellow-100 border-t-2 border-yellow-300' : 'hover:bg-blue-50'}
+                      >
+                        <td className="px-4 py-3 text-sm text-gray-500">{idx + 1}</td>
+                        <td className="px-4 py-3 whitespace-nowrap text-sm font-mono text-gray-900">
                           {line.date}
                         </td>
-                        <td className="px-4 py-3 text-sm text-gray-900">{line.libelle}</td>
-                        <td className="px-4 py-3 whitespace-nowrap text-sm text-right">
+                        <td className={`px-4 py-3 text-sm ${line.isBalanceLine ? 'font-bold text-yellow-800' : 'text-gray-900'}`}>
+                          {line.libelle}
+                          {line.isBalanceLine && (
+                            <span className="ml-2 text-xs bg-yellow-200 px-2 py-1 rounded">
+                              Compte: {compteContrepartie}
+                            </span>
+                          )}
+                        </td>
+                        <td className="px-4 py-3 whitespace-nowrap text-sm text-right font-mono">
                           <span
                             className={
-                              line.montant < 0 ? 'text-red-600' : 'text-green-600'
+                              line.montant < 0 ? 'text-red-600 font-semibold' : 'text-green-600 font-semibold'
                             }
                           >
                             {line.montant.toFixed(2)} €
+                          </span>
+                        </td>
+                        <td className="px-4 py-3 text-sm">
+                          <span className={`inline-flex px-2 py-1 rounded-full text-xs font-medium ${
+                            line.isBalanceLine
+                              ? 'bg-yellow-200 text-yellow-900'
+                              : line.montant < 0
+                              ? 'bg-red-100 text-red-800'
+                              : 'bg-green-100 text-green-800'
+                          }`}>
+                            {line.isBalanceLine ? 'Solde' : line.montant < 0 ? 'Débit' : 'Crédit'}
                           </span>
                         </td>
                         <td className="px-4 py-3 whitespace-nowrap">
@@ -428,8 +637,16 @@ export default function ImportCSVPWA() {
                             onChange={(e) =>
                               handleCompteChange(line.id, e.target.value)
                             }
-                            className="w-32 px-2 py-1 border border-gray-300 rounded text-sm"
+                            className="w-32 px-2 py-1 border border-gray-300 rounded text-sm font-mono"
                             placeholder="Ex: 606100"
+                          />
+                        </td>
+                        <td className="px-4 py-3 whitespace-nowrap">
+                          <input
+                            type="text"
+                            value={line.numeroPiece || ''}
+                            readOnly
+                            className="w-32 px-2 py-1 border border-gray-200 rounded text-sm bg-gray-50"
                           />
                         </td>
                       </tr>
@@ -460,7 +677,7 @@ export default function ImportCSVPWA() {
             </div>
             <h2 className="text-2xl font-bold text-gray-900 mb-2">Import terminé !</h2>
             <p className="text-gray-600 mb-6">
-              {csvLines.length * 2} écritures créées
+              Les écritures ont été importées avec succès
             </p>
             <div className="flex gap-3 justify-center">
               <button
