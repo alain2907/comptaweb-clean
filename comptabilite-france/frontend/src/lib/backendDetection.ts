@@ -99,5 +99,9 @@ export function resetBackendDetection(): void {
  * Retourne null si pas encore détecté
  */
 export function getCurrentBackendMode(): BackendMode | null {
+  // Pages PWA : toujours forcer mode cloud, même si cachedMode est 'local'
+  if (typeof window !== 'undefined' && window.location.pathname.startsWith('/pwa')) {
+    return 'cloud';
+  }
   return cachedMode;
 }
