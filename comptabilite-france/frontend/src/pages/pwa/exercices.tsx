@@ -22,9 +22,12 @@ interface Entreprise {
 interface Exercice {
   id: number;
   entreprise_id: number;
+  entrepriseId: number;
   annee: number;
   date_debut: string;
+  dateDebut: string;
   date_fin: string;
+  dateFin: string;
   cloture: boolean;
 }
 
@@ -39,8 +42,8 @@ export default function ExercicesPWA() {
 
   const [formData, setFormData] = useState({
     annee: new Date().getFullYear(),
-    date_debut: `${new Date().getFullYear()}-01-01`,
-    date_fin: `${new Date().getFullYear()}-12-31`,
+    dateDebut: `${new Date().getFullYear()}-01-01`,
+    dateFin: `${new Date().getFullYear()}-12-31`,
     cloture: false,
   });
 
@@ -83,8 +86,8 @@ export default function ExercicesPWA() {
     setEditingExercice(null);
     setFormData({
       annee: new Date().getFullYear(),
-      date_debut: `${new Date().getFullYear()}-01-01`,
-      date_fin: `${new Date().getFullYear()}-12-31`,
+      dateDebut: `${new Date().getFullYear()}-01-01`,
+      dateFin: `${new Date().getFullYear()}-12-31`,
       cloture: false,
     });
     setShowModal(true);
@@ -94,8 +97,8 @@ export default function ExercicesPWA() {
     setEditingExercice(exercice);
     setFormData({
       annee: exercice.annee,
-      date_debut: exercice.date_debut,
-      date_fin: exercice.date_fin,
+      dateDebut: exercice.date_debut,
+      dateFin: exercice.date_fin,
       cloture: exercice.cloture,
     });
     setShowModal(true);
@@ -115,7 +118,7 @@ export default function ExercicesPWA() {
       } else {
         await createExercice({
           ...formData,
-          entreprise_id: selectedEntreprise,
+          entrepriseId: selectedEntreprise,
         });
       }
 
@@ -305,8 +308,8 @@ export default function ExercicesPWA() {
                   </label>
                   <input
                     type="date"
-                    value={formData.date_debut}
-                    onChange={(e) => setFormData({ ...formData, date_debut: e.target.value })}
+                    value={formData.dateDebut}
+                    onChange={(e) => setFormData({ ...formData, dateDebut: e.target.value })}
                     className="w-full px-3 py-2 border border-gray-300 rounded-md"
                     required
                   />
@@ -319,8 +322,8 @@ export default function ExercicesPWA() {
                   </label>
                   <input
                     type="date"
-                    value={formData.date_fin}
-                    onChange={(e) => setFormData({ ...formData, date_fin: e.target.value })}
+                    value={formData.dateFin}
+                    onChange={(e) => setFormData({ ...formData, dateFin: e.target.value })}
                     className="w-full px-3 py-2 border border-gray-300 rounded-md"
                     required
                   />
