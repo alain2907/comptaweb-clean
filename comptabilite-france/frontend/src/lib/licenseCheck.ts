@@ -31,14 +31,13 @@ export async function checkLicense(firebaseUid: string): Promise<LicenseCheckRes
     const data = await response.json();
     return data;
   } catch (error) {
-    console.error('[License Check] Erreur vérification licence:', error);
+    console.warn('[License Check] API non disponible (TypeORM désactivé sur Koyeb) - Mode trial activé');
 
-    // En cas d'erreur réseau, on permet l'accès en mode dégradé
-    // mais on affiche un warning
+    // En cas d'erreur réseau ou API désactivée, on permet l'accès en mode trial
     return {
-      valid: true, // Mode dégradé
+      valid: true, // Mode trial
       status: 'trial',
-      message: 'Impossible de vérifier la licence (mode hors ligne)',
+      message: 'Mode trial - Base de données non activée sur le backend',
     };
   }
 }
