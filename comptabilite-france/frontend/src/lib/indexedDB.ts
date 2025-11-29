@@ -81,33 +81,13 @@ const DB_VERSION = 3;
 let dbInstance: IDBPDatabase<ComptaDB> | null = null;
 
 /**
- * Vérifie si la base existante a des index corrompus
- * Si oui, force sa suppression
+ * Force une base vide à chaque connexion (démarrage session)
  */
-async function checkAndCleanCorruptedDB(): Promise<void> {
-  try {
-    // Ouvrir la base existante sans upgrade pour vérifier
-    const existingDB = await indexedDB.databases();
-    const comptaDB = existingDB.find(db => db.name === DB_NAME);
-
-    if (!comptaDB) {
-      // Pas de base existante, OK
-      return;
-    }
-
-    // Si version < 3, forcer la suppression pour recréer proprement
-    if (comptaDB.version && comptaDB.version < 3) {
-      console.warn('[IndexedDB] Version < 3 détectée, suppression forcée pour migration propre');
-      await indexedDB.deleteDatabase(DB_NAME);
-
-      // Attendre un peu pour que la suppression soit effective
-      await new Promise(resolve => setTimeout(resolve, 100));
-    }
-  } catch (error) {
-    console.error('[IndexedDB] Erreur vérification base corrompue:', error);
-    // En cas d'erreur, on supprime par précaution
-    await indexedDB.deleteDatabase(DB_NAME);
-  }
+async function forceEmptyDatabase(): Promise<void> {
+  console.log('[IndexedDB] Force suppression base pour démarrage vierge');
+  await indexedDB.deleteDatabase(DB_NAME);
+  // Attendre que la suppression soit effective
+  await new Promise(resolve => setTimeout(resolve, 100));
 }
 
 /**
@@ -118,8 +98,8 @@ export async function getDB(): Promise<IDBPDatabase<ComptaDB>> {
     return dbInstance;
   }
 
-  // Vérifier et nettoyer base corrompue avant ouverture
-  await checkAndCleanCorruptedDB();
+  // Forcer base vide à chaque démarrage
+  await forceEmptyDatabase();
 
   dbInstance = await openDB<ComptaDB>(DB_NAME, DB_VERSION, {
     upgrade(db, oldVersion, newVersion, transaction) {
