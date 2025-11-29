@@ -234,6 +234,7 @@ export default function ExercicesPWA() {
             {exercices.map((exercice) => {
               const dateDebut = new Date(exercice.dateDebut || exercice.date_debut).toLocaleDateString('fr-FR');
               const dateFin = new Date(exercice.dateFin || exercice.date_fin).toLocaleDateString('fr-FR');
+              const entreprise = entreprises.find((e) => e.id === (exercice.entrepriseId || exercice.entreprise_id));
 
               return (
                 <div
@@ -245,6 +246,9 @@ export default function ExercicesPWA() {
                       <h3 className="text-xl font-bold text-gray-900">
                         Exercice {exercice.annee}
                       </h3>
+                      <p className="text-sm text-gray-600 font-medium mt-1">
+                        {entreprise?.raison_sociale || 'Entreprise inconnue'}
+                      </p>
                       <p className="text-sm text-gray-500 mt-1">
                         {dateDebut} → {dateFin}
                       </p>
