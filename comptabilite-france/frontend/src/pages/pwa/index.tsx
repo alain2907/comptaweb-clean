@@ -286,11 +286,18 @@ export default function PWADashboard() {
                 const entrepriseExercices = exercices.filter(
                   (ex) => ex.entrepriseId === entreprise.id
                 );
+                const premierExercice = entrepriseExercices.sort((a: any, b: any) => b.annee - a.annee)[0];
                 return (
                   <li
                     key={entreprise.id}
                     className="px-6 py-4 hover:bg-gray-50 cursor-pointer transition-colors"
-                    onClick={() => router.push('/pwa/entreprises')}
+                    onClick={() => {
+                      if (premierExercice) {
+                        router.push(`/pwa/dashboard/${entreprise.id}?exercice=${premierExercice.id}`);
+                      } else {
+                        router.push(`/pwa/dashboard/${entreprise.id}`);
+                      }
+                    }}
                   >
                     <div className="flex items-center justify-between">
                       <div className="flex-1">
