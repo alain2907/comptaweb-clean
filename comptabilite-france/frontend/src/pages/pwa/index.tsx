@@ -3,6 +3,7 @@ import { useRouter } from 'next/router';
 import { getStorageMode } from '../../lib/storageAdapter';
 import { getAllEntreprises, getAllExercices } from '../../lib/storageAdapter';
 import { checkLicenseWithCache, type LicenseCheckResult } from '../../lib/licenseCheck';
+import { exportBeforeLogout } from '../../lib/autoExportFEC';
 
 export default function PWADashboard() {
   const router = useRouter();
@@ -45,6 +46,34 @@ export default function PWADashboard() {
       setExercices(exercicesData);
     } catch (error) {
       console.error('Erreur chargement données:', error);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function handleLogout() {
+    if (!confirm('Voulez-vous sauvegarder vos données avant de vous déconnecter ?\n\nUn fichier FEC sera téléchargé automatiquement.')) {
+      // Déconnexion sans export
+      localStorage.removeItem('firebase_user');
+      localStorage.removeItem('firebase_token');
+      router.push('/login-firebase');
+      return;
+    }
+
+    setLoading(true);
+    try {
+      // Export automatique FEC
+      await exportBeforeLogout();
+
+      // Déconnexion
+      localStorage.removeItem('firebase_user');
+      localStorage.removeItem('firebase_token');
+
+      alert('✅ Sauvegarde réussie ! Vous pouvez ré-importer ce fichier plus tard.');
+      router.push('/login-firebase');
+    } catch (error) {
+      console.error('Erreur export:', error);
+      alert('⚠️ Erreur lors de l\'export. Données non sauvegardées.');
     } finally {
       setLoading(false);
     }
@@ -116,6 +145,12 @@ export default function PWADashboard() {
                 className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
               >
                 + Nouvelle entreprise
+              </button>
+              <button
+                onClick={handleLogout}
+                className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors"
+              >
+                Déconnexion
               </button>
             </div>
           </div>
