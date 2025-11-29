@@ -7,6 +7,7 @@ import {
   deleteEntreprise,
 } from '../../lib/storageAdapter';
 import { deleteDB } from '../../lib/indexedDB';
+import PWANavbar from '../../components/PWANavbar';
 
 export default function EntreprisesPage() {
   const router = useRouter();
@@ -136,6 +137,8 @@ export default function EntreprisesPage() {
 
   return (
     <div className="min-h-screen bg-gray-50">
+      <PWANavbar />
+
       {/* Header */}
       <div className="bg-white shadow">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">

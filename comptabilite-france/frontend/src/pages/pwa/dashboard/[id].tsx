@@ -7,6 +7,7 @@ import {
   updateEntreprise,
   getAllEcritures
 } from '../../../lib/storageAdapter';
+import PWANavbar from '../../../components/PWANavbar';
 
 interface Entreprise {
   id: number;
@@ -262,6 +263,8 @@ export default function PWADashboardPage() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-blue-50">
+      <PWANavbar />
+
       <div className="max-w-7xl mx-auto p-8">
         {/* Bouton retour */}
         <button

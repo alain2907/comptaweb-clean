@@ -7,6 +7,7 @@ import {
   updateExercice,
   deleteExercice,
 } from '../../lib/storageAdapter';
+import PWANavbar from '../../components/PWANavbar';
 
 interface Entreprise {
   id: number;
@@ -170,6 +171,8 @@ export default function ExercicesPWA() {
 
   return (
     <div className="min-h-screen bg-gray-50">
+      <PWANavbar />
+
       {/* Header */}
       <div className="bg-white border-b">
         <div className="max-w-7xl mx-auto px-4 py-4">
