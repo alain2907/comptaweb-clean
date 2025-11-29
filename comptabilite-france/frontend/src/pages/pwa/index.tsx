@@ -25,15 +25,27 @@ export default function PWADashboard() {
 
       // Vérifier la licence Firebase
       const firebaseUser = localStorage.getItem('firebase_user');
-      if (firebaseUser) {
-        const userData = JSON.parse(firebaseUser);
-        const license = await checkLicenseWithCache(userData.user.uid);
-        setLicenseCheck(license);
+      if (!firebaseUser) {
+        // Si pas connecté, nettoyer toutes les données et rediriger
+        console.log('[PWA] Utilisateur non connecté, nettoyage des données');
+        await deleteDB();
+        localStorage.clear();
+        sessionStorage.clear();
+        document.cookie.split(";").forEach((c) => {
+          const name = c.trim().split("=")[0];
+          document.cookie = `${name}=;expires=Thu, 01 Jan 1970 00:00:00 UTC;path=/`;
+        });
+        router.push('/login-firebase');
+        return;
+      }
 
-        // Si la licence n'est pas valide, bloquer l'accès
-        if (!license.valid) {
-          return; // On affiche le message d'erreur au lieu du dashboard
-        }
+      const userData = JSON.parse(firebaseUser);
+      const license = await checkLicenseWithCache(userData.user.uid);
+      setLicenseCheck(license);
+
+      // Si la licence n'est pas valide, bloquer l'accès
+      if (!license.valid) {
+        return; // On affiche le message d'erreur au lieu du dashboard
       }
 
       const mode = getStorageMode();
