@@ -6,7 +6,7 @@ export default function PWANavbar() {
   const menuItems = [
     { label: '🏠 Dashboard', path: '/pwa' },
     { label: '🏢 Entreprises', path: '/pwa/entreprises' },
-    { label: '📅 Exercices', path: '/pwa/exercices' },
+    { label: '✍️ Saisie', path: '/pwa/ecritures' },
     { label: '⚖️ Balance', path: '/pwa/balance' },
     { label: '📈 Balance Progressive', path: '/pwa/balance-progressive-comptable' },
     { label: '📥 Import FEC', path: '/pwa/fec' },
