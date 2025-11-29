@@ -335,9 +335,12 @@ export default function EntreprisesPage() {
                             return (
                               <div
                                 key={exercice.id}
-                                className="flex items-center justify-between bg-gray-50 p-3 rounded"
+                                className="flex items-center justify-between bg-gray-50 p-3 rounded hover:bg-gray-100 transition-colors"
                               >
-                                <div className="flex-1">
+                                <div
+                                  className="flex-1 cursor-pointer"
+                                  onClick={() => router.push(`/pwa/dashboard/${entreprise.id}?exercice=${exercice.id}`)}
+                                >
                                   <p className="text-sm font-medium text-gray-900">
                                     Exercice {exercice.annee}
                                     {exercice.cloture && (
@@ -350,13 +353,19 @@ export default function EntreprisesPage() {
                                 </div>
                                 <div className="flex gap-1">
                                   <button
-                                    onClick={() => openExerciceModal(entreprise, exercice)}
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      openExerciceModal(entreprise, exercice);
+                                    }}
                                     className="px-2 py-1 bg-blue-600 text-white text-xs rounded hover:bg-blue-700"
                                   >
                                     Modifier
                                   </button>
                                   <button
-                                    onClick={() => handleExerciceDelete(exercice.id)}
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      handleExerciceDelete(exercice.id);
+                                    }}
                                     className="px-2 py-1 bg-red-100 text-red-700 text-xs rounded hover:bg-red-200"
                                   >
                                     Supprimer
