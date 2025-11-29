@@ -222,17 +222,38 @@ export default function PWADashboard() {
                 d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"
               />
             </svg>
-            <h3 className="mt-2 text-lg font-medium text-gray-900">Aucune entreprise</h3>
+            <h3 className="mt-2 text-lg font-medium text-gray-900">Aucune donnée comptable</h3>
             <p className="mt-1 text-sm text-gray-500">
-              Commencez par créer votre première entreprise
+              Commencez par créer une entreprise ou importez une sauvegarde FEC
             </p>
-            <div className="mt-6">
+
+            <div className="mt-6 flex flex-col sm:flex-row gap-3 justify-center items-center">
               <button
                 onClick={() => router.push('/pwa/entreprises')}
                 className="inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700"
               >
                 + Créer une entreprise
               </button>
+
+              <span className="text-gray-400">ou</span>
+
+              <button
+                onClick={() => router.push('/pwa/fec')}
+                className="inline-flex items-center px-4 py-2 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50"
+              >
+                📥 Importer une sauvegarde FEC
+              </button>
+            </div>
+
+            <div className="mt-8 bg-blue-50 border border-blue-200 rounded-lg p-4 text-left max-w-md mx-auto">
+              <h4 className="text-sm font-semibold text-blue-900 mb-2">💡 Astuce</h4>
+              <p className="text-xs text-blue-800">
+                Vos données sont stockées localement dans votre navigateur (IndexedDB).
+                Pensez à exporter régulièrement un fichier FEC pour sauvegarder vos données.
+              </p>
+              <p className="text-xs text-blue-800 mt-2">
+                Un export automatique est proposé à chaque déconnexion.
+              </p>
             </div>
           </div>
         ) : (
