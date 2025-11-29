@@ -1,0 +1,745 @@
+import { useState, useEffect } from 'react';
+import { useRouter } from 'next/router';
+import PWANavbar from '../../components/PWANavbar';
+import {
+  getAllEntreprises,
+  getAllExercices,
+  getAllEcritures,
+  getAllComptes
+} from '../../lib/storageAdapter';
+
+interface Entreprise {
+  id: number;
+  raison_sociale?: string;
+  nom?: string;
+}
+
+interface Exercice {
+  id: number;
+  entreprise_id?: number;
+  entrepriseId?: number;
+  annee: number;
+  date_debut?: string;
+  dateDebut?: string;
+  date_fin?: string;
+  dateFin?: string;
+}
+
+interface Ecriture {
+  id: number;
+  exercice_id?: number;
+  exerciceId?: number;
+  date: string;
+  date_ecriture?: string;
+  dateEcriture?: string;
+  lignes: LigneEcriture[];
+}
+
+interface LigneEcriture {
+  numero_compte?: string;
+  numeroCompte?: string;
+  libelle_compte?: string;
+  libelleCompte?: string;
+  debit: number;
+  credit: number;
+}
+
+interface Compte {
+  numero_compte?: string;
+  numeroCompte?: string;
+  nom?: string;
+  libelle?: string;
+}
+
+interface LigneBalance {
+  numero_compte: string;
+  libelle: string;
+  total_debit: number;
+  total_credit: number;
+  solde_debiteur: number;
+  solde_crediteur: number;
+}
+
+export default function BalanceComptablePWA() {
+  const router = useRouter();
+  const [entreprises, setEntreprises] = useState<Entreprise[]>([]);
+  const [exercices, setExercices] = useState<Exercice[]>([]);
+  const [selectedEntrepriseId, setSelectedEntrepriseId] = useState<number | null>(null);
+  const [lignesBalance, setLignesBalance] = useState<LigneBalance[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [compteSelectionne, setCompteSelectionne] = useState<{ numero: string; libelle: string } | null>(null);
+
+  // Filtres
+  const [dateDebut, setDateDebut] = useState('');
+  const [dateFin, setDateFin] = useState('');
+  const [exerciceId, setExerciceId] = useState<number | undefined>(undefined);
+  const [classesSelectionnees, setClassesSelectionnees] = useState<string[]>([]);
+  const [compteDebut, setCompteDebut] = useState('');
+  const [compteFin, setCompteFin] = useState('');
+  const [inclureComptesVides, setInclureComptesVides] = useState(false);
+
+  useEffect(() => {
+    loadInitialData();
+  }, []);
+
+  const loadInitialData = async () => {
+    try {
+      const allEntreprises = await getAllEntreprises();
+      setEntreprises(allEntreprises);
+
+      const allExercices = await getAllExercices();
+      setExercices(allExercices);
+
+      // Sélectionner la première entreprise par défaut
+      if (allEntreprises.length > 0) {
+        setSelectedEntrepriseId(allEntreprises[0].id);
+      }
+    } catch (err) {
+      console.error('Erreur chargement données:', err);
+    }
+  };
+
+  const loadBalance = async () => {
+    if (!selectedEntrepriseId) return;
+
+    setLoading(true);
+    try {
+      // Récupérer toutes les données nécessaires
+      const allEcritures = await getAllEcritures();
+      const allComptes = await getAllComptes();
+
+      // Filtrer les écritures selon les critères
+      let ecrituresFiltrees = allEcritures.filter((e: Ecriture) => {
+        const exerciceIdField = e.exerciceId || e.exercice_id;
+
+        // Filtrer par exercice si spécifié
+        if (exerciceId && exerciceIdField !== exerciceId) {
+          return false;
+        }
+
+        // Vérifier que l'écriture appartient à un exercice de l'entreprise sélectionnée
+        const exercice = exercices.find((ex) => ex.id === exerciceIdField);
+        if (!exercice) return false;
+
+        const entrepriseIdField = exercice.entrepriseId || exercice.entreprise_id;
+        if (entrepriseIdField !== selectedEntrepriseId) {
+          return false;
+        }
+
+        // Filtrer par date
+        const ecritureDate = new Date(e.dateEcriture || e.date_ecriture || e.date);
+        if (dateDebut && ecritureDate < new Date(dateDebut)) return false;
+        if (dateFin && ecritureDate > new Date(dateFin)) return false;
+
+        return true;
+      });
+
+      // Calculer la balance à partir des écritures
+      const comptesMap = new Map<string, LigneBalance>();
+
+      // Initialiser tous les comptes du plan comptable
+      allComptes.forEach((compte: Compte) => {
+        const numeroCompte = compte.numeroCompte || compte.numero_compte || '';
+        const libelle = compte.libelle || compte.nom || '';
+
+        // Filtrer par classe si spécifié
+        if (classesSelectionnees.length > 0) {
+          const classe = numeroCompte.charAt(0);
+          if (!classesSelectionnees.includes(classe)) return;
+        }
+
+        // Filtrer par plage de comptes
+        if (compteDebut && numeroCompte < compteDebut) return;
+        if (compteFin && numeroCompte > compteFin) return;
+
+        comptesMap.set(numeroCompte, {
+          numero_compte: numeroCompte,
+          libelle: libelle,
+          total_debit: 0,
+          total_credit: 0,
+          solde_debiteur: 0,
+          solde_crediteur: 0,
+        });
+      });
+
+      // Calculer les totaux à partir des écritures
+      ecrituresFiltrees.forEach((ecriture: Ecriture) => {
+        ecriture.lignes?.forEach((ligne: LigneEcriture) => {
+          const numeroCompte = ligne.numeroCompte || ligne.numero_compte || '';
+          const libelleCompte = ligne.libelleCompte || ligne.libelle_compte || '';
+
+          // Créer le compte s'il n'existe pas déjà
+          if (!comptesMap.has(numeroCompte)) {
+            // Filtrer par classe si spécifié
+            if (classesSelectionnees.length > 0) {
+              const classe = numeroCompte.charAt(0);
+              if (!classesSelectionnees.includes(classe)) return;
+            }
+
+            // Filtrer par plage de comptes
+            if (compteDebut && numeroCompte < compteDebut) return;
+            if (compteFin && numeroCompte > compteFin) return;
+
+            comptesMap.set(numeroCompte, {
+              numero_compte: numeroCompte,
+              libelle: libelleCompte,
+              total_debit: 0,
+              total_credit: 0,
+              solde_debiteur: 0,
+              solde_crediteur: 0,
+            });
+          }
+
+          const compteData = comptesMap.get(numeroCompte);
+          if (!compteData) return;
+
+          // Ajouter les montants
+          compteData.total_debit += ligne.debit || 0;
+          compteData.total_credit += ligne.credit || 0;
+        });
+      });
+
+      // Calculer les soldes débiteurs et créditeurs
+      comptesMap.forEach((compte) => {
+        const difference = compte.total_debit - compte.total_credit;
+        if (difference > 0) {
+          compte.solde_debiteur = difference;
+          compte.solde_crediteur = 0;
+        } else if (difference < 0) {
+          compte.solde_debiteur = 0;
+          compte.solde_crediteur = Math.abs(difference);
+        } else {
+          compte.solde_debiteur = 0;
+          compte.solde_crediteur = 0;
+        }
+      });
+
+      // Convertir en array et filtrer les comptes vides si nécessaire
+      let lignes = Array.from(comptesMap.values());
+
+      if (!inclureComptesVides) {
+        lignes = lignes.filter((ligne) => ligne.total_debit !== 0 || ligne.total_credit !== 0);
+      }
+
+      // Trier par numéro de compte
+      lignes.sort((a, b) => a.numero_compte.localeCompare(b.numero_compte));
+
+      setLignesBalance(lignes);
+    } catch (err) {
+      console.error('Erreur chargement balance:', err);
+      alert('Erreur lors du chargement de la balance');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleClasseToggle = (classe: string) => {
+    setClassesSelectionnees(prev =>
+      prev.includes(classe)
+        ? prev.filter(c => c !== classe)
+        : [...prev, classe]
+    );
+  };
+
+  const calculerTotaux = () => {
+    const totalDebit = lignesBalance.reduce((sum, ligne) => sum + ligne.total_debit, 0);
+    const totalCredit = lignesBalance.reduce((sum, ligne) => sum + ligne.total_credit, 0);
+    const totalSoldeDebiteur = lignesBalance.reduce((sum, ligne) => sum + ligne.solde_debiteur, 0);
+    const totalSoldeCrediteur = lignesBalance.reduce((sum, ligne) => sum + ligne.solde_crediteur, 0);
+
+    // Comptes de bilan (classes 1 à 5)
+    const comptesBilan = lignesBalance.filter(ligne => {
+      const classe = ligne.numero_compte.charAt(0);
+      return ['1', '2', '3', '4', '5'].includes(classe);
+    });
+    const totalBilanDebit = comptesBilan.reduce((sum, ligne) => sum + ligne.total_debit, 0);
+    const totalBilanCredit = comptesBilan.reduce((sum, ligne) => sum + ligne.total_credit, 0);
+    const totalBilanSoldeDebiteur = comptesBilan.reduce((sum, ligne) => sum + ligne.solde_debiteur, 0);
+    const totalBilanSoldeCrediteur = comptesBilan.reduce((sum, ligne) => sum + ligne.solde_crediteur, 0);
+
+    // Comptes de résultat (classes 6 et 7)
+    const comptesResultat = lignesBalance.filter(ligne => {
+      const classe = ligne.numero_compte.charAt(0);
+      return ['6', '7'].includes(classe);
+    });
+    const totalResultatDebit = comptesResultat.reduce((sum, ligne) => sum + ligne.total_debit, 0);
+    const totalResultatCredit = comptesResultat.reduce((sum, ligne) => sum + ligne.total_credit, 0);
+    const totalResultatSoldeDebiteur = comptesResultat.reduce((sum, ligne) => sum + ligne.solde_debiteur, 0);
+    const totalResultatSoldeCrediteur = comptesResultat.reduce((sum, ligne) => sum + ligne.solde_crediteur, 0);
+
+    return {
+      totalDebit,
+      totalCredit,
+      totalSoldeDebiteur,
+      totalSoldeCrediteur,
+      totalBilanDebit,
+      totalBilanCredit,
+      totalBilanSoldeDebiteur,
+      totalBilanSoldeCrediteur,
+      totalResultatDebit,
+      totalResultatCredit,
+      totalResultatSoldeDebiteur,
+      totalResultatSoldeCrediteur
+    };
+  };
+
+  const formatMontant = (montant: number) => {
+    return new Intl.NumberFormat('fr-FR', {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    }).format(montant);
+  };
+
+  const exporterCSV = () => {
+    if (lignesBalance.length === 0) {
+      alert('Aucune donnée à exporter. Veuillez d\'abord calculer la balance.');
+      return;
+    }
+
+    const selectedEntreprise = entreprises.find((e) => e.id === selectedEntrepriseId);
+
+    // En-tête CSV
+    const headers = [
+      'N° Compte',
+      'Libellé',
+      'Total Débit',
+      'Total Crédit',
+      'Solde Débiteur',
+      'Solde Créditeur'
+    ];
+
+    // Lignes de données
+    const rows = lignesBalance.map(ligne => [
+      ligne.numero_compte,
+      ligne.libelle,
+      ligne.total_debit.toFixed(2),
+      ligne.total_credit.toFixed(2),
+      ligne.solde_debiteur.toFixed(2),
+      ligne.solde_crediteur.toFixed(2)
+    ]);
+
+    // Ligne totaux
+    const totaux = calculerTotaux();
+    rows.push([
+      '',
+      'TOTAL GÉNÉRAL',
+      totaux.totalDebit.toFixed(2),
+      totaux.totalCredit.toFixed(2),
+      totaux.totalSoldeDebiteur.toFixed(2),
+      totaux.totalSoldeCrediteur.toFixed(2)
+    ]);
+
+    // Total Bilan
+    rows.push([
+      '',
+      'TOTAL BILAN (Classes 1-5)',
+      totaux.totalBilanDebit.toFixed(2),
+      totaux.totalBilanCredit.toFixed(2),
+      totaux.totalBilanSoldeDebiteur.toFixed(2),
+      totaux.totalBilanSoldeCrediteur.toFixed(2)
+    ]);
+
+    // Total Résultat
+    rows.push([
+      '',
+      'TOTAL RÉSULTAT (Classes 6-7)',
+      totaux.totalResultatDebit.toFixed(2),
+      totaux.totalResultatCredit.toFixed(2),
+      totaux.totalResultatSoldeDebiteur.toFixed(2),
+      totaux.totalResultatSoldeCrediteur.toFixed(2)
+    ]);
+
+    // Résultat Net
+    const resultatNet = totaux.totalResultatSoldeCrediteur - totaux.totalResultatSoldeDebiteur;
+    const estBenefice = resultatNet > 0;
+    const estPerte = resultatNet < 0;
+    rows.push([
+      '',
+      estBenefice ? 'BÉNÉFICE' : estPerte ? 'PERTE' : 'RÉSULTAT NUL',
+      '',
+      '',
+      '',
+      Math.abs(resultatNet).toFixed(2)
+    ]);
+
+    // Créer le contenu CSV
+    const csvContent = [
+      headers.join(';'),
+      ...rows.map(row => row.join(';'))
+    ].join('\n');
+
+    // Créer le fichier et déclencher le téléchargement
+    const blob = new Blob(['\uFEFF' + csvContent], { type: 'text/csv;charset=utf-8;' });
+    const link = document.createElement('a');
+    const url = URL.createObjectURL(blob);
+
+    const dateStr = new Date().toISOString().split('T')[0];
+    link.setAttribute('href', url);
+    link.setAttribute('download', `balance_comptable_${selectedEntreprise?.raison_sociale || selectedEntreprise?.nom || 'export'}_${dateStr}.csv`);
+    link.style.visibility = 'hidden';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+
+  const selectedEntreprise = entreprises.find((e) => e.id === selectedEntrepriseId);
+  const exercicesFiltres = exercices.filter((ex) => {
+    const entrepriseIdField = ex.entrepriseId || ex.entreprise_id;
+    return entrepriseIdField === selectedEntrepriseId;
+  });
+  const totaux = calculerTotaux();
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-blue-50">
+      <PWANavbar />
+      <div className="max-w-7xl mx-auto p-8 pt-24">
+        <div className="bg-white rounded-lg shadow-lg p-8">
+          <div className="mb-6">
+            <h2 className="text-2xl font-bold text-gray-900 mb-2">Balance Comptable</h2>
+
+            {/* Sélection entreprise */}
+            <div className="mb-4">
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Entreprise
+              </label>
+              <select
+                value={selectedEntrepriseId || ''}
+                onChange={(e) => setSelectedEntrepriseId(Number(e.target.value))}
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+              >
+                <option value="">Sélectionner une entreprise</option>
+                {entreprises.map((ent) => (
+                  <option key={ent.id} value={ent.id}>
+                    {ent.raison_sociale || ent.nom}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            {selectedEntreprise && (
+              <p className="text-gray-600">
+                Entreprise : <span className="font-semibold">{selectedEntreprise.raison_sociale || selectedEntreprise.nom}</span>
+              </p>
+            )}
+          </div>
+
+          {/* Filtres */}
+          <div className="mb-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Date de début
+              </label>
+              <input
+                type="date"
+                value={dateDebut}
+                onChange={(e) => setDateDebut(e.target.value)}
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+              />
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Date de fin
+              </label>
+              <input
+                type="date"
+                value={dateFin}
+                onChange={(e) => setDateFin(e.target.value)}
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+              />
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Exercice
+              </label>
+              <select
+                value={exerciceId || ''}
+                onChange={(e) => setExerciceId(e.target.value ? Number(e.target.value) : undefined)}
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+              >
+                <option value="">Tous les exercices</option>
+                {exercicesFiltres.map((ex) => (
+                  <option key={ex.id} value={ex.id}>
+                    Exercice {ex.annee}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Compte de début
+              </label>
+              <input
+                type="text"
+                value={compteDebut}
+                onChange={(e) => setCompteDebut(e.target.value)}
+                placeholder="Ex: 401000"
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 font-mono"
+              />
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Compte de fin
+              </label>
+              <input
+                type="text"
+                value={compteFin}
+                onChange={(e) => setCompteFin(e.target.value)}
+                placeholder="Ex: 409999"
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 font-mono"
+              />
+            </div>
+
+            <div className="flex items-end">
+              <label className="flex items-center gap-2 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={inclureComptesVides}
+                  onChange={(e) => setInclureComptesVides(e.target.checked)}
+                  className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-2 focus:ring-blue-500"
+                />
+                <span className="text-sm font-medium text-gray-700">
+                  Afficher comptes sans mouvement
+                </span>
+              </label>
+            </div>
+          </div>
+
+          {/* Classes */}
+          <div className="mb-6">
+            <label className="block text-sm font-medium text-gray-700 mb-2">
+              Classes de comptes
+            </label>
+            <div className="flex flex-wrap gap-2">
+              {['1', '2', '3', '4', '5', '6', '7'].map((classe) => (
+                <button
+                  key={classe}
+                  onClick={() => handleClasseToggle(classe)}
+                  className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
+                    classesSelectionnees.includes(classe)
+                      ? 'bg-blue-600 text-white'
+                      : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                  }`}
+                >
+                  Classe {classe}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Boutons Calculer et Exporter */}
+          <div className="mb-6 flex gap-3">
+            <button
+              onClick={loadBalance}
+              disabled={loading || !selectedEntrepriseId}
+              className="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:bg-gray-400 font-semibold"
+            >
+              {loading ? 'Calcul en cours...' : 'Calculer la balance'}
+            </button>
+            {lignesBalance.length > 0 && (
+              <button
+                onClick={exporterCSV}
+                className="px-6 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 font-semibold flex items-center gap-2"
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                  <path fillRule="evenodd" d="M3 17a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm3.293-7.707a1 1 0 011.414 0L9 10.586V3a1 1 0 112 0v7.586l1.293-1.293a1 1 0 111.414 1.414l-3 3a1 1 0 01-1.414 0l-3-3a1 1 0 010-1.414z" clipRule="evenodd" />
+                </svg>
+                Exporter CSV
+              </button>
+            )}
+          </div>
+
+          {/* Stats */}
+          {lignesBalance.length > 0 && (
+            <div className="mb-6 grid grid-cols-2 md:grid-cols-4 gap-4">
+              <div className="bg-blue-50 border border-blue-200 rounded-lg px-4 py-3">
+                <p className="text-xs text-blue-600 mb-1">Comptes</p>
+                <p className="text-xl font-bold text-blue-900">{lignesBalance.length}</p>
+              </div>
+              <div className="bg-green-50 border border-green-200 rounded-lg px-4 py-3">
+                <p className="text-xs text-green-600 mb-1">Total Débit</p>
+                <p className="text-xl font-bold text-green-900">{formatMontant(totaux.totalDebit)} €</p>
+              </div>
+              <div className="bg-orange-50 border border-orange-200 rounded-lg px-4 py-3">
+                <p className="text-xs text-orange-600 mb-1">Total Crédit</p>
+                <p className="text-xl font-bold text-orange-900">{formatMontant(totaux.totalCredit)} €</p>
+              </div>
+              <div className="bg-purple-50 border border-purple-200 rounded-lg px-4 py-3">
+                <p className="text-xs text-purple-600 mb-1">Équilibre</p>
+                <p className="text-xl font-bold text-purple-900">
+                  {formatMontant(Math.abs(totaux.totalDebit - totaux.totalCredit))} €
+                </p>
+              </div>
+            </div>
+          )}
+
+          {/* Table de la balance */}
+          {lignesBalance.length > 0 && (
+            <div className="overflow-x-auto">
+              <table className="w-full">
+                <thead>
+                  <tr className="bg-gradient-to-r from-blue-600 to-blue-700 text-white">
+                    <th className="px-4 py-3 text-left text-sm font-semibold">Numéro</th>
+                    <th className="px-4 py-3 text-left text-sm font-semibold">Libellé</th>
+                    <th className="px-4 py-3 text-right text-sm font-semibold">Total Débit</th>
+                    <th className="px-4 py-3 text-right text-sm font-semibold">Total Crédit</th>
+                    <th className="px-4 py-3 text-right text-sm font-semibold">Solde Débiteur</th>
+                    <th className="px-4 py-3 text-right text-sm font-semibold">Solde Créditeur</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-gray-200">
+                  {lignesBalance.map((ligne) => (
+                    <tr
+                      key={ligne.numero_compte}
+                      className="hover:bg-blue-50 transition-colors cursor-pointer"
+                      onClick={() => setCompteSelectionne({ numero: ligne.numero_compte, libelle: ligne.libelle })}
+                      title="Cliquer pour voir le détail du compte"
+                    >
+                      <td className="px-4 py-3 text-sm font-mono font-semibold text-blue-600">
+                        {ligne.numero_compte}
+                      </td>
+                      <td className="px-4 py-3 text-sm">
+                        {ligne.libelle}
+                      </td>
+                      <td className="px-4 py-3 text-sm text-right font-mono">
+                        {ligne.total_debit > 0 ? formatMontant(ligne.total_debit) : '-'}
+                      </td>
+                      <td className="px-4 py-3 text-sm text-right font-mono">
+                        {ligne.total_credit > 0 ? formatMontant(ligne.total_credit) : '-'}
+                      </td>
+                      <td className="px-4 py-3 text-sm text-right font-mono text-green-700">
+                        {ligne.solde_debiteur > 0 ? formatMontant(ligne.solde_debiteur) : '-'}
+                      </td>
+                      <td className="px-4 py-3 text-sm text-right font-mono text-orange-700">
+                        {ligne.solde_crediteur > 0 ? formatMontant(ligne.solde_crediteur) : '-'}
+                      </td>
+                    </tr>
+                  ))}
+
+                  {/* Ligne de totaux généraux */}
+                  <tr className="bg-gray-100 font-bold">
+                    <td className="px-4 py-3 text-sm" colSpan={2}>
+                      TOTAUX GÉNÉRAUX
+                    </td>
+                    <td className="px-4 py-3 text-sm text-right font-mono">
+                      {formatMontant(totaux.totalDebit)}
+                    </td>
+                    <td className="px-4 py-3 text-sm text-right font-mono">
+                      {formatMontant(totaux.totalCredit)}
+                    </td>
+                    <td className="px-4 py-3 text-sm text-right font-mono text-green-700">
+                      {formatMontant(totaux.totalSoldeDebiteur)}
+                    </td>
+                    <td className="px-4 py-3 text-sm text-right font-mono text-orange-700">
+                      {formatMontant(totaux.totalSoldeCrediteur)}
+                    </td>
+                  </tr>
+
+                  {/* Ligne de totaux BILAN */}
+                  <tr className="bg-blue-50 font-semibold border-t-2 border-blue-300">
+                    <td className="px-4 py-3 text-sm" colSpan={2}>
+                      TOTAUX BILAN (Classes 1-5)
+                    </td>
+                    <td className="px-4 py-3 text-sm text-right font-mono">
+                      {formatMontant(totaux.totalBilanDebit)}
+                    </td>
+                    <td className="px-4 py-3 text-sm text-right font-mono">
+                      {formatMontant(totaux.totalBilanCredit)}
+                    </td>
+                    <td className="px-4 py-3 text-sm text-right font-mono text-green-700">
+                      {formatMontant(totaux.totalBilanSoldeDebiteur)}
+                    </td>
+                    <td className="px-4 py-3 text-sm text-right font-mono text-orange-700">
+                      {formatMontant(totaux.totalBilanSoldeCrediteur)}
+                    </td>
+                  </tr>
+
+                  {/* Ligne de totaux RÉSULTAT */}
+                  <tr className="bg-green-50 font-semibold">
+                    <td className="px-4 py-3 text-sm" colSpan={2}>
+                      TOTAUX RÉSULTAT (Classes 6-7)
+                    </td>
+                    <td className="px-4 py-3 text-sm text-right font-mono">
+                      {formatMontant(totaux.totalResultatDebit)}
+                    </td>
+                    <td className="px-4 py-3 text-sm text-right font-mono">
+                      {formatMontant(totaux.totalResultatCredit)}
+                    </td>
+                    <td className="px-4 py-3 text-sm text-right font-mono text-green-700">
+                      {formatMontant(totaux.totalResultatSoldeDebiteur)}
+                    </td>
+                    <td className="px-4 py-3 text-sm text-right font-mono text-orange-700">
+                      {formatMontant(totaux.totalResultatSoldeCrediteur)}
+                    </td>
+                  </tr>
+
+                  {/* Ligne de résultat net (bénéfice ou perte) */}
+                  {(() => {
+                    const resultatNet = totaux.totalResultatSoldeCrediteur - totaux.totalResultatSoldeDebiteur;
+                    const estBenefice = resultatNet > 0;
+                    const estPerte = resultatNet < 0;
+
+                    return (
+                      <tr className={`font-bold border-t-2 ${estBenefice ? 'bg-green-100 border-green-400' : estPerte ? 'bg-red-100 border-red-400' : 'bg-gray-100 border-gray-400'}`}>
+                        <td className="px-4 py-3 text-sm" colSpan={2}>
+                          {estBenefice ? 'BÉNÉFICE' : estPerte ? 'PERTE' : 'RÉSULTAT NUL'}
+                        </td>
+                        <td className="px-4 py-3 text-sm text-right font-mono" colSpan={2}>
+                          {/* Vide */}
+                        </td>
+                        <td className={`px-4 py-3 text-sm text-right font-mono font-bold ${estBenefice ? 'text-green-700' : estPerte ? 'text-red-700' : 'text-gray-700'}`} colSpan={2}>
+                          {formatMontant(Math.abs(resultatNet))} €
+                        </td>
+                      </tr>
+                    );
+                  })()}
+                </tbody>
+              </table>
+            </div>
+          )}
+
+          {!loading && lignesBalance.length === 0 && (
+            <div className="text-center py-12">
+              <p className="text-gray-500">
+                {selectedEntrepriseId
+                  ? 'Cliquez sur "Calculer la balance" pour afficher les résultats'
+                  : 'Sélectionnez une entreprise pour continuer'
+                }
+              </p>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Simple modal for compte details (optional - could be enhanced later) */}
+      {compteSelectionne && (
+        <div
+          className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50"
+          onClick={() => setCompteSelectionne(null)}
+        >
+          <div
+            className="bg-white rounded-lg shadow-xl p-8 max-w-md w-full mx-4"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <h3 className="text-xl font-bold text-gray-900 mb-4">
+              Compte {compteSelectionne.numero}
+            </h3>
+            <p className="text-gray-700 mb-6">{compteSelectionne.libelle}</p>
+            <p className="text-sm text-gray-600 mb-6">
+              Fonctionnalité de grand livre à venir dans une prochaine version.
+            </p>
+            <button
+              onClick={() => setCompteSelectionne(null)}
+              className="w-full px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
+            >
+              Fermer
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

@@ -7,7 +7,7 @@ export default function PWANavbar() {
     { label: '🏠 Dashboard', path: '/pwa' },
     { label: '🏢 Entreprises', path: '/pwa/entreprises' },
     { label: '✍️ Saisie', path: '/pwa/ecritures' },
-    { label: '⚖️ Balance', path: '/pwa/balance' },
+    { label: '⚖️ Balance', path: '/pwa/balance-comptable' },
     { label: '📈 Balance Progressive', path: '/pwa/balance-progressive-comptable' },
     { label: '📥 Import FEC', path: '/pwa/fec' },
     { label: '📊 Import CSV', path: '/pwa/import-csv' },
