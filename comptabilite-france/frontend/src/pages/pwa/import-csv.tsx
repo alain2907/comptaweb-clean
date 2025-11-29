@@ -292,7 +292,7 @@ export default function ImportCSVPWA() {
                 >
                   {entreprises.map((e) => (
                     <option key={e.id} value={e.id}>
-                      {e.nom}
+                      {e.raison_sociale || e.nom}
                     </option>
                   ))}
                 </select>
