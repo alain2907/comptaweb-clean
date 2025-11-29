@@ -61,9 +61,10 @@ export default function PWADashboard() {
       localStorage.clear();
       sessionStorage.clear();
 
-      // Supprimer tous les cookies
+      // Supprimer uniquement les cookies de comptaweb.vercel.app
       document.cookie.split(";").forEach((c) => {
-        document.cookie = c.replace(/^ +/, "").replace(/=.*/, "=;expires=" + new Date().toUTCString() + ";path=/");
+        const name = c.trim().split("=")[0];
+        document.cookie = `${name}=;expires=Thu, 01 Jan 1970 00:00:00 UTC;path=/`;
       });
 
       router.push('/login-firebase');
@@ -79,9 +80,10 @@ export default function PWADashboard() {
       localStorage.clear();
       sessionStorage.clear();
 
-      // Supprimer tous les cookies
+      // Supprimer uniquement les cookies de comptaweb.vercel.app
       document.cookie.split(";").forEach((c) => {
-        document.cookie = c.replace(/^ +/, "").replace(/=.*/, "=;expires=" + new Date().toUTCString() + ";path=/");
+        const name = c.trim().split("=")[0];
+        document.cookie = `${name}=;expires=Thu, 01 Jan 1970 00:00:00 UTC;path=/`;
       });
 
       alert('✅ Sauvegarde réussie ! Vous pouvez ré-importer ce fichier plus tard.');
