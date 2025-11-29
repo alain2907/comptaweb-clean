@@ -58,8 +58,14 @@ export default function PWADashboard() {
   async function handleLogout() {
     if (!confirm('Voulez-vous sauvegarder vos données avant de vous déconnecter ?\n\nUn fichier FEC sera téléchargé automatiquement.')) {
       // Déconnexion sans export
-      localStorage.removeItem('firebase_user');
-      localStorage.removeItem('firebase_token');
+      localStorage.clear();
+      sessionStorage.clear();
+
+      // Supprimer tous les cookies
+      document.cookie.split(";").forEach((c) => {
+        document.cookie = c.replace(/^ +/, "").replace(/=.*/, "=;expires=" + new Date().toUTCString() + ";path=/");
+      });
+
       router.push('/login-firebase');
       return;
     }
@@ -69,9 +75,14 @@ export default function PWADashboard() {
       // Export automatique FEC
       await exportBeforeLogout();
 
-      // Déconnexion
-      localStorage.removeItem('firebase_user');
-      localStorage.removeItem('firebase_token');
+      // Déconnexion complète
+      localStorage.clear();
+      sessionStorage.clear();
+
+      // Supprimer tous les cookies
+      document.cookie.split(";").forEach((c) => {
+        document.cookie = c.replace(/^ +/, "").replace(/=.*/, "=;expires=" + new Date().toUTCString() + ";path=/");
+      });
 
       alert('✅ Sauvegarde réussie ! Vous pouvez ré-importer ce fichier plus tard.');
       router.push('/login-firebase');
