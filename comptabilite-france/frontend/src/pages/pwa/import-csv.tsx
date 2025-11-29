@@ -140,9 +140,26 @@ export default function ImportCSVPWA() {
   }
 
   function handleCompteChange(lineId: string, compte: string) {
+    const currentLine = csvLines.find(line => line.id === lineId);
+    if (!currentLine) return;
+
+    const currentLibelle = currentLine.libelle;
+
+    // Mettre à jour la ligne courante + toutes les lignes avec le même libellé
     setCsvLines((prev) =>
-      prev.map((line) => (line.id === lineId ? { ...line, compte } : line))
+      prev.map((line) =>
+        line.id === lineId || line.libelle === currentLibelle
+          ? { ...line, compte }
+          : line
+      )
     );
+
+    // Sauvegarder l'association libellé → compte
+    if (compte && compte.trim() !== '') {
+      const newMap = { ...libelleCompteMap, [currentLibelle]: compte };
+      setLibelleCompteMap(newMap);
+      saveMapToLocalStorage(newMap);
+    }
   }
 
   function handleSaveMapping(libelle: string, compte: string) {
