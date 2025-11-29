@@ -227,7 +227,23 @@ export async function deleteEntreprise(id: number) {
 
 export async function getAllExercices() {
   const db = await getDB();
-  return db.getAll('exercices');
+  const allExercices = await db.getAll('exercices');
+
+  // Nettoyer automatiquement les exercices avec ID invalide (0 ou undefined)
+  const invalidExercices = allExercices.filter((ex: any) => !ex.id || ex.id === 0);
+  if (invalidExercices.length > 0) {
+    console.warn(`[IndexedDB] Nettoyage de ${invalidExercices.length} exercice(s) invalide(s)`);
+    for (const ex of invalidExercices) {
+      try {
+        await db.delete('exercices', ex.id);
+      } catch (err) {
+        console.error('[IndexedDB] Erreur lors de la suppression de l\'exercice invalide:', err);
+      }
+    }
+  }
+
+  // Retourner uniquement les exercices valides
+  return allExercices.filter((ex: any) => ex.id && ex.id > 0);
 }
 
 export async function getExercicesByEntreprise(entrepriseId: number) {

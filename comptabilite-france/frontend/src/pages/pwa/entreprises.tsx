@@ -59,7 +59,17 @@ export default function EntreprisesPage() {
         getAllExercices()
       ]);
       setEntreprises(entreprisesData);
-      setExercices(exercicesData);
+
+      // Filtrer les exercices invalides (ID 0 ou undefined)
+      const validExercices = exercicesData.filter((ex: any) => ex.id && ex.id > 0);
+
+      // Si des exercices invalides ont été filtrés, afficher un avertissement
+      if (exercicesData.length !== validExercices.length) {
+        const invalidCount = exercicesData.length - validExercices.length;
+        console.warn(`${invalidCount} exercice(s) invalide(s) ignoré(s) (ID 0). Supprimez-les pour nettoyer la base.`);
+      }
+
+      setExercices(validExercices);
     } catch (error) {
       console.error('Erreur chargement données:', error);
       alert('Erreur lors du chargement des données');
