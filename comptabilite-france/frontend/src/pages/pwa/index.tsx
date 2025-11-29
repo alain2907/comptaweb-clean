@@ -22,9 +22,6 @@ export default function PWADashboard() {
     try {
       setLoading(true);
 
-      // Forcer base vide au démarrage
-      await resetDatabase();
-
       // Vérifier la licence Firebase
       const firebaseUser = localStorage.getItem('firebase_user');
       if (firebaseUser) {
