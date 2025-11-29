@@ -11,13 +11,22 @@ interface ComptaDB extends DBSchema {
     key: number;
     value: {
       id: number;
-      nom: string;
+      nom?: string; // Legacy field
+      raison_sociale?: string;
       siret?: string;
+      forme_juridique?: string;
+      code_naf?: string;
       adresse?: string;
-      codePostal?: string;
+      codePostal?: string; // Legacy field
+      code_postal?: string;
       ville?: string;
       telephone?: string;
       email?: string;
+      capital_social?: number;
+      numero_tva_intra?: string;
+      regime_fiscal?: string;
+      notes?: string;
+      actif?: boolean;
       createdAt: string;
       updatedAt: string;
     };

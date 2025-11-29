@@ -14,13 +14,20 @@ export default function EntreprisesPage() {
   const [showModal, setShowModal] = useState(false);
   const [editingEntreprise, setEditingEntreprise] = useState<any | null>(null);
   const [formData, setFormData] = useState({
-    nom: '',
+    raison_sociale: '',
     siret: '',
+    forme_juridique: '',
+    code_naf: '',
     adresse: '',
-    codePostal: '',
+    code_postal: '',
     ville: '',
     telephone: '',
     email: '',
+    capital_social: undefined as number | undefined,
+    numero_tva_intra: '',
+    regime_fiscal: 'Réel Normal',
+    notes: '',
+    actif: true,
   });
 
   useEffect(() => {
@@ -43,13 +50,20 @@ export default function EntreprisesPage() {
   function openCreateModal() {
     setEditingEntreprise(null);
     setFormData({
-      nom: '',
+      raison_sociale: '',
       siret: '',
+      forme_juridique: '',
+      code_naf: '',
       adresse: '',
-      codePostal: '',
+      code_postal: '',
       ville: '',
       telephone: '',
       email: '',
+      capital_social: undefined,
+      numero_tva_intra: '',
+      regime_fiscal: 'Réel Normal',
+      notes: '',
+      actif: true,
     });
     setShowModal(true);
   }
@@ -57,13 +71,20 @@ export default function EntreprisesPage() {
   function openEditModal(entreprise: any) {
     setEditingEntreprise(entreprise);
     setFormData({
-      nom: entreprise.nom || '',
+      raison_sociale: entreprise.raison_sociale || entreprise.nom || '',
       siret: entreprise.siret || '',
+      forme_juridique: entreprise.forme_juridique || '',
+      code_naf: entreprise.code_naf || '',
       adresse: entreprise.adresse || '',
-      codePostal: entreprise.codePostal || '',
+      code_postal: entreprise.code_postal || entreprise.codePostal || '',
       ville: entreprise.ville || '',
       telephone: entreprise.telephone || '',
       email: entreprise.email || '',
+      capital_social: entreprise.capital_social,
+      numero_tva_intra: entreprise.numero_tva_intra || '',
+      regime_fiscal: entreprise.regime_fiscal || 'Réel Normal',
+      notes: entreprise.notes || '',
+      actif: entreprise.actif !== undefined ? entreprise.actif : true,
     });
     setShowModal(true);
   }
@@ -178,17 +199,20 @@ export default function EntreprisesPage() {
               >
                 <div className="p-6">
                   <h3 className="text-xl font-semibold text-gray-900 mb-2">
-                    {entreprise.nom}
+                    {entreprise.raison_sociale || entreprise.nom}
                   </h3>
+                  {entreprise.forme_juridique && (
+                    <p className="text-sm text-gray-500 mb-1">{entreprise.forme_juridique}</p>
+                  )}
                   {entreprise.siret && (
                     <p className="text-sm text-gray-600 mb-1">SIRET: {entreprise.siret}</p>
                   )}
                   {entreprise.adresse && (
                     <p className="text-sm text-gray-600">{entreprise.adresse}</p>
                   )}
-                  {(entreprise.codePostal || entreprise.ville) && (
+                  {(entreprise.code_postal || entreprise.codePostal || entreprise.ville) && (
                     <p className="text-sm text-gray-600">
-                      {entreprise.codePostal} {entreprise.ville}
+                      {entreprise.code_postal || entreprise.codePostal} {entreprise.ville}
                     </p>
                   )}
                   {entreprise.telephone && (
@@ -196,6 +220,11 @@ export default function EntreprisesPage() {
                   )}
                   {entreprise.email && (
                     <p className="text-sm text-gray-600">✉️ {entreprise.email}</p>
+                  )}
+                  {entreprise.actif === false && (
+                    <span className="inline-block mt-2 px-2 py-1 text-xs font-semibold text-red-800 bg-red-100 rounded">
+                      Inactive
+                    </span>
                   )}
                 </div>
                 <div className="bg-gray-50 px-6 py-3 flex gap-2">
@@ -233,91 +262,227 @@ export default function EntreprisesPage() {
                 {editingEntreprise ? 'Modifier l\'entreprise' : 'Nouvelle entreprise'}
               </h2>
               <form onSubmit={handleSubmit}>
-                <div className="space-y-4">
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">
-                      Nom de l'entreprise *
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      value={formData.nom}
-                      onChange={(e) => setFormData({ ...formData, nom: e.target.value })}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                    />
+                <div className="space-y-6">
+                  {/* Section 1: Informations principales */}
+                  <div className="bg-blue-50 p-4 rounded-lg">
+                    <h3 className="text-lg font-semibold text-blue-900 mb-4 flex items-center gap-2">
+                      <span>📋</span> Informations principales
+                    </h3>
+                    <div className="space-y-4">
+                      <div>
+                        <label className="block text-sm font-medium text-gray-700 mb-1">
+                          Raison sociale *
+                        </label>
+                        <input
+                          type="text"
+                          required
+                          value={formData.raison_sociale}
+                          onChange={(e) => setFormData({ ...formData, raison_sociale: e.target.value })}
+                          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-sm font-medium text-gray-700 mb-1">
+                          Forme juridique
+                        </label>
+                        <select
+                          value={formData.forme_juridique}
+                          onChange={(e) => setFormData({ ...formData, forme_juridique: e.target.value })}
+                          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                        >
+                          <option value="">-- Sélectionner --</option>
+                          <option value="SARL">SARL</option>
+                          <option value="SAS">SAS</option>
+                          <option value="SASU">SASU</option>
+                          <option value="EURL">EURL</option>
+                          <option value="SA">SA</option>
+                          <option value="SNC">SNC</option>
+                          <option value="Auto-entrepreneur">Auto-entrepreneur</option>
+                          <option value="EI">EI</option>
+                          <option value="Association">Association</option>
+                        </select>
+                      </div>
+
+                      <div className="grid grid-cols-2 gap-4">
+                        <div>
+                          <label className="block text-sm font-medium text-gray-700 mb-1">
+                            SIRET
+                          </label>
+                          <input
+                            type="text"
+                            value={formData.siret}
+                            onChange={(e) => setFormData({ ...formData, siret: e.target.value })}
+                            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-sm font-medium text-gray-700 mb-1">
+                            Code NAF
+                          </label>
+                          <input
+                            type="text"
+                            value={formData.code_naf}
+                            onChange={(e) => setFormData({ ...formData, code_naf: e.target.value })}
+                            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                          />
+                        </div>
+                      </div>
+                    </div>
                   </div>
 
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">
-                      SIRET
-                    </label>
-                    <input
-                      type="text"
-                      value={formData.siret}
-                      onChange={(e) => setFormData({ ...formData, siret: e.target.value })}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                    />
+                  {/* Section 2: Coordonnées */}
+                  <div className="bg-green-50 p-4 rounded-lg">
+                    <h3 className="text-lg font-semibold text-green-900 mb-4 flex items-center gap-2">
+                      <span>📍</span> Coordonnées
+                    </h3>
+                    <div className="space-y-4">
+                      <div>
+                        <label className="block text-sm font-medium text-gray-700 mb-1">
+                          Adresse
+                        </label>
+                        <input
+                          type="text"
+                          value={formData.adresse}
+                          onChange={(e) => setFormData({ ...formData, adresse: e.target.value })}
+                          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                        />
+                      </div>
+
+                      <div className="grid grid-cols-2 gap-4">
+                        <div>
+                          <label className="block text-sm font-medium text-gray-700 mb-1">
+                            Code postal
+                          </label>
+                          <input
+                            type="text"
+                            value={formData.code_postal}
+                            onChange={(e) => setFormData({ ...formData, code_postal: e.target.value })}
+                            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-sm font-medium text-gray-700 mb-1">
+                            Ville
+                          </label>
+                          <input
+                            type="text"
+                            value={formData.ville}
+                            onChange={(e) => setFormData({ ...formData, ville: e.target.value })}
+                            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                          />
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-2 gap-4">
+                        <div>
+                          <label className="block text-sm font-medium text-gray-700 mb-1">
+                            Téléphone
+                          </label>
+                          <input
+                            type="tel"
+                            value={formData.telephone}
+                            onChange={(e) => setFormData({ ...formData, telephone: e.target.value })}
+                            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-sm font-medium text-gray-700 mb-1">
+                            Email
+                          </label>
+                          <input
+                            type="email"
+                            value={formData.email}
+                            onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                          />
+                        </div>
+                      </div>
+                    </div>
                   </div>
 
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">
-                      Adresse
-                    </label>
-                    <input
-                      type="text"
-                      value={formData.adresse}
-                      onChange={(e) => setFormData({ ...formData, adresse: e.target.value })}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                    />
+                  {/* Section 3: Informations fiscales */}
+                  <div className="bg-yellow-50 p-4 rounded-lg">
+                    <h3 className="text-lg font-semibold text-yellow-900 mb-4 flex items-center gap-2">
+                      <span>💰</span> Informations fiscales
+                    </h3>
+                    <div className="space-y-4">
+                      <div className="grid grid-cols-2 gap-4">
+                        <div>
+                          <label className="block text-sm font-medium text-gray-700 mb-1">
+                            Capital social (€)
+                          </label>
+                          <input
+                            type="number"
+                            step="0.01"
+                            value={formData.capital_social ?? ''}
+                            onChange={(e) => setFormData({
+                              ...formData,
+                              capital_social: e.target.value ? parseFloat(e.target.value) : undefined
+                            })}
+                            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-sm font-medium text-gray-700 mb-1">
+                            N° TVA Intracommunautaire
+                          </label>
+                          <input
+                            type="text"
+                            value={formData.numero_tva_intra}
+                            onChange={(e) => setFormData({ ...formData, numero_tva_intra: e.target.value })}
+                            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                          />
+                        </div>
+                      </div>
+
+                      <div>
+                        <label className="block text-sm font-medium text-gray-700 mb-1">
+                          Régime fiscal
+                        </label>
+                        <select
+                          value={formData.regime_fiscal}
+                          onChange={(e) => setFormData({ ...formData, regime_fiscal: e.target.value })}
+                          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                        >
+                          <option value="Réel Normal">Réel Normal</option>
+                          <option value="Réel Simplifié">Réel Simplifié</option>
+                          <option value="Micro-entreprise">Micro-entreprise</option>
+                          <option value="Micro-BIC">Micro-BIC</option>
+                          <option value="Micro-BNC">Micro-BNC</option>
+                        </select>
+                      </div>
+                    </div>
                   </div>
 
-                  <div className="grid grid-cols-2 gap-4">
+                  {/* Section 4: Notes */}
+                  <div className="bg-gray-50 p-4 rounded-lg">
+                    <h3 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
+                      <span>📝</span> Notes
+                    </h3>
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-1">
-                        Code postal
-                      </label>
-                      <input
-                        type="text"
-                        value={formData.codePostal}
-                        onChange={(e) => setFormData({ ...formData, codePostal: e.target.value })}
+                      <textarea
+                        value={formData.notes}
+                        onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
+                        rows={4}
                         className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                        placeholder="Notes internes..."
                       />
                     </div>
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-1">
-                        Ville
-                      </label>
-                      <input
-                        type="text"
-                        value={formData.ville}
-                        onChange={(e) => setFormData({ ...formData, ville: e.target.value })}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                      />
-                    </div>
                   </div>
 
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">
-                      Téléphone
-                    </label>
+                  {/* Actif checkbox */}
+                  <div className="flex items-center">
                     <input
-                      type="tel"
-                      value={formData.telephone}
-                      onChange={(e) => setFormData({ ...formData, telephone: e.target.value })}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                      type="checkbox"
+                      id="actif"
+                      checked={formData.actif}
+                      onChange={(e) => setFormData({ ...formData, actif: e.target.checked })}
+                      className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
                     />
-                  </div>
-
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">
-                      Email
+                    <label htmlFor="actif" className="ml-2 block text-sm font-medium text-gray-700">
+                      Entreprise active
                     </label>
-                    <input
-                      type="email"
-                      value={formData.email}
-                      onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                    />
                   </div>
                 </div>
 

@@ -270,7 +270,7 @@ export default function PWADashboard() {
                   <li
                     key={entreprise.id}
                     className="px-6 py-4 hover:bg-gray-50 cursor-pointer transition-colors"
-                    onClick={() => router.push(`/pwa/entreprises/${entreprise.id}`)}
+                    onClick={() => router.push('/pwa/entreprises')}
                   >
                     <div className="flex items-center justify-between">
                       <div className="flex-1">
