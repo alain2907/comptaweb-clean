@@ -94,6 +94,7 @@ export default function PWADashboardPage() {
       setEditedEntreprise(entrepriseData);
 
       const exercicesData = await getExercicesByEntreprise(Number(id));
+      console.log('[Dashboard] Exercices chargés:', exercicesData);
       setExercices(exercicesData);
     } catch (err) {
       console.error('Erreur chargement entreprise:', err);
@@ -418,7 +419,7 @@ export default function PWADashboardPage() {
                       Exercice {exerciceActuel.annee}
                     </h3>
                     <p className="text-sm text-gray-600 mt-1">
-                      {new Date(exerciceActuel.dateDebut).toLocaleDateString('fr-FR')} → {new Date(exerciceActuel.dateFin).toLocaleDateString('fr-FR')}
+                      {new Date(exerciceActuel.dateDebut || (exerciceActuel as any).date_debut).toLocaleDateString('fr-FR')} → {new Date(exerciceActuel.dateFin || (exerciceActuel as any).date_fin).toLocaleDateString('fr-FR')}
                     </p>
                     {exerciceActuel.cloture && (
                       <span className="inline-block mt-2 px-3 py-1 bg-red-100 text-red-700 text-xs font-medium rounded-full">
