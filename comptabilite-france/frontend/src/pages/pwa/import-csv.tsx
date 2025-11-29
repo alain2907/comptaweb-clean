@@ -244,16 +244,32 @@ export default function ImportCSVPWA() {
       {/* Header */}
       <div className="bg-white shadow">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-          <div className="flex items-center gap-4">
-            <button
-              onClick={() => router.push('/pwa')}
-              className="text-gray-600 hover:text-gray-900"
-            >
-              <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
-              </svg>
-            </button>
-            <h1 className="text-3xl font-bold text-gray-900">Import CSV</h1>
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-4">
+              <button
+                onClick={() => router.push('/pwa')}
+                className="text-gray-600 hover:text-gray-900"
+              >
+                <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+                </svg>
+              </button>
+              <h1 className="text-3xl font-bold text-gray-900">Import CSV</h1>
+            </div>
+            {selectedEntreprise && (
+              <div className="text-right">
+                <p className="text-sm text-gray-500">Entreprise active</p>
+                <p className="text-lg font-semibold text-gray-900">
+                  {entreprises.find(e => e.id === selectedEntreprise)?.raison_sociale ||
+                   entreprises.find(e => e.id === selectedEntreprise)?.nom}
+                </p>
+                {selectedExercice && (
+                  <p className="text-sm text-gray-600">
+                    Exercice {exercices.find(ex => ex.id === selectedExercice)?.annee}
+                  </p>
+                )}
+              </div>
+            )}
           </div>
         </div>
       </div>
