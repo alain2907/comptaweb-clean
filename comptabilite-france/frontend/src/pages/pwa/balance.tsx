@@ -54,7 +54,14 @@ export default function BalancePWA() {
 
   async function loadExercices(entrepriseId: number) {
     const data = await getExercicesByEntreprise(entrepriseId);
-    setExercices(data);
+    console.log('[Balance PWA] Exercices chargés:', data);
+
+    // Dédoublonner par ID (garder le premier de chaque ID)
+    const uniqueExercices = data.filter((ex: any, index: number, self: any[]) =>
+      index === self.findIndex((e: any) => e.id === ex.id)
+    );
+
+    setExercices(uniqueExercices);
   }
 
   async function loadBalance() {

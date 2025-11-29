@@ -92,7 +92,13 @@ export default function BalanceProgressiveComptablePWA() {
       setEntreprises(allEntreprises);
 
       const allExercices = await getAllExercices();
-      setExercices(allExercices);
+
+      // Dédoublonner par ID
+      const uniqueExercices = allExercices.filter((ex: any, index: number, self: any[]) =>
+        index === self.findIndex((e: any) => e.id === ex.id)
+      );
+
+      setExercices(uniqueExercices);
 
       // Sélectionner la première entreprise par défaut
       if (allEntreprises.length > 0) {
