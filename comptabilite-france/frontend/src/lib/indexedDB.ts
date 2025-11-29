@@ -248,7 +248,13 @@ export async function getAllExercices() {
 
 export async function getExercicesByEntreprise(entrepriseId: number) {
   const db = await getDB();
-  return db.getAllFromIndex('exercices', 'by-entreprise', entrepriseId);
+  const allExercices = await db.getAll('exercices');
+
+  // Filtrer manuellement pour supporter à la fois entrepriseId et entreprise_id
+  return allExercices.filter((ex: any) => {
+    const exEntrepriseId = ex.entrepriseId || ex.entreprise_id;
+    return exEntrepriseId === entrepriseId && ex.id && ex.id > 0;
+  });
 }
 
 export async function getExercice(id: number) {
