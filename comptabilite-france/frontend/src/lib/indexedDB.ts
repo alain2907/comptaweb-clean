@@ -81,12 +81,45 @@ const DB_VERSION = 3;
 let dbInstance: IDBPDatabase<ComptaDB> | null = null;
 
 /**
+ * Vérifie si la base existante a des index corrompus
+ * Si oui, force sa suppression
+ */
+async function checkAndCleanCorruptedDB(): Promise<void> {
+  try {
+    // Ouvrir la base existante sans upgrade pour vérifier
+    const existingDB = await indexedDB.databases();
+    const comptaDB = existingDB.find(db => db.name === DB_NAME);
+
+    if (!comptaDB) {
+      // Pas de base existante, OK
+      return;
+    }
+
+    // Si version < 3, forcer la suppression pour recréer proprement
+    if (comptaDB.version && comptaDB.version < 3) {
+      console.warn('[IndexedDB] Version < 3 détectée, suppression forcée pour migration propre');
+      await indexedDB.deleteDatabase(DB_NAME);
+
+      // Attendre un peu pour que la suppression soit effective
+      await new Promise(resolve => setTimeout(resolve, 100));
+    }
+  } catch (error) {
+    console.error('[IndexedDB] Erreur vérification base corrompue:', error);
+    // En cas d'erreur, on supprime par précaution
+    await indexedDB.deleteDatabase(DB_NAME);
+  }
+}
+
+/**
  * Initialise et retourne la base de données IndexedDB
  */
 export async function getDB(): Promise<IDBPDatabase<ComptaDB>> {
   if (dbInstance) {
     return dbInstance;
   }
+
+  // Vérifier et nettoyer base corrompue avant ouverture
+  await checkAndCleanCorruptedDB();
 
   dbInstance = await openDB<ComptaDB>(DB_NAME, DB_VERSION, {
     upgrade(db, oldVersion, newVersion, transaction) {
