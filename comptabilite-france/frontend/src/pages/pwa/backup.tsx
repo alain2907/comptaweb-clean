@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/router';
-import { exportAllData, importAllData, deleteDB } from '../../lib/indexedDB';
+import { exportAllData, importAllData } from '../../lib/storageAdapter';
+import { deleteDB } from '../../lib/indexedDB';
 
 export default function BackupPage() {
   const router = useRouter();
