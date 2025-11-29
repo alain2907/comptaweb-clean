@@ -2,9 +2,13 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/router';
 import {
   getAllEntreprises,
+  getAllExercices,
   createEntreprise,
   updateEntreprise,
   deleteEntreprise,
+  createExercice,
+  updateExercice,
+  deleteExercice,
 } from '../../lib/storageAdapter';
 import { deleteDB } from '../../lib/indexedDB';
 import PWANavbar from '../../components/PWANavbar';
@@ -12,9 +16,13 @@ import PWANavbar from '../../components/PWANavbar';
 export default function EntreprisesPage() {
   const router = useRouter();
   const [entreprises, setEntreprises] = useState<any[]>([]);
+  const [exercices, setExercices] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [showModal, setShowModal] = useState(false);
+  const [showExerciceModal, setShowExerciceModal] = useState(false);
   const [editingEntreprise, setEditingEntreprise] = useState<any | null>(null);
+  const [selectedEntrepriseForExercice, setSelectedEntrepriseForExercice] = useState<any | null>(null);
+  const [editingExercice, setEditingExercice] = useState<any | null>(null);
   const [formData, setFormData] = useState({
     raison_sociale: '',
     siret: '',
@@ -32,18 +40,29 @@ export default function EntreprisesPage() {
     actif: true,
   });
 
+  const [exerciceFormData, setExerciceFormData] = useState({
+    annee: new Date().getFullYear(),
+    dateDebut: `${new Date().getFullYear()}-01-01`,
+    dateFin: `${new Date().getFullYear()}-12-31`,
+    cloture: false,
+  });
+
   useEffect(() => {
-    loadEntreprises();
+    loadData();
   }, []);
 
-  async function loadEntreprises() {
+  async function loadData() {
     try {
       setLoading(true);
-      const data = await getAllEntreprises();
-      setEntreprises(data);
+      const [entreprisesData, exercicesData] = await Promise.all([
+        getAllEntreprises(),
+        getAllExercices()
+      ]);
+      setEntreprises(entreprisesData);
+      setExercices(exercicesData);
     } catch (error) {
-      console.error('Erreur chargement entreprises:', error);
-      alert('Erreur lors du chargement des entreprises');
+      console.error('Erreur chargement données:', error);
+      alert('Erreur lors du chargement des données');
     } finally {
       setLoading(false);
     }
@@ -96,14 +115,12 @@ export default function EntreprisesPage() {
 
     try {
       if (editingEntreprise) {
-        // Update
         await updateEntreprise(editingEntreprise.id, formData);
       } else {
-        // Create
         await createEntreprise(formData);
       }
       setShowModal(false);
-      loadEntreprises();
+      loadData();
     } catch (error) {
       console.error('Erreur sauvegarde entreprise:', error);
       alert('Erreur lors de la sauvegarde');
@@ -117,10 +134,66 @@ export default function EntreprisesPage() {
 
     try {
       await deleteEntreprise(id);
-      loadEntreprises();
+      loadData();
     } catch (error) {
       console.error('Erreur suppression entreprise:', error);
       alert('Erreur lors de la suppression');
+    }
+  }
+
+  function openExerciceModal(entreprise: any, exercice?: any) {
+    setSelectedEntrepriseForExercice(entreprise);
+    setEditingExercice(exercice || null);
+    if (exercice) {
+      setExerciceFormData({
+        annee: exercice.annee,
+        dateDebut: exercice.dateDebut || exercice.date_debut,
+        dateFin: exercice.dateFin || exercice.date_fin,
+        cloture: exercice.cloture,
+      });
+    } else {
+      setExerciceFormData({
+        annee: new Date().getFullYear(),
+        dateDebut: `${new Date().getFullYear()}-01-01`,
+        dateFin: `${new Date().getFullYear()}-12-31`,
+        cloture: false,
+      });
+    }
+    setShowExerciceModal(true);
+  }
+
+  async function handleExerciceSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    if (!selectedEntrepriseForExercice) return;
+
+    try {
+      if (editingExercice) {
+        await updateExercice(editingExercice.id, exerciceFormData);
+      } else {
+        await createExercice({
+          ...exerciceFormData,
+          entrepriseId: selectedEntrepriseForExercice.id,
+        });
+      }
+      setShowExerciceModal(false);
+      loadData();
+    } catch (error) {
+      console.error('Erreur sauvegarde exercice:', error);
+      alert('Erreur lors de la sauvegarde de l\'exercice');
+    }
+  }
+
+  async function handleExerciceDelete(id: number) {
+    if (!confirm('Supprimer cet exercice ? Toutes les écritures associées seront supprimées.')) {
+      return;
+    }
+
+    try {
+      await deleteExercice(id);
+      loadData();
+    } catch (error) {
+      console.error('Erreur suppression exercice:', error);
+      alert('Erreur lors de la suppression de l\'exercice');
     }
   }
 
@@ -195,64 +268,131 @@ export default function EntreprisesPage() {
             </div>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {entreprises.map((entreprise) => (
-              <div
-                key={entreprise.id}
-                className="bg-white rounded-lg shadow hover:shadow-lg transition-shadow overflow-hidden"
-              >
-                <div className="p-6">
-                  <h3 className="text-xl font-semibold text-gray-900 mb-2">
-                    {entreprise.raison_sociale || entreprise.nom}
-                  </h3>
-                  {entreprise.forme_juridique && (
-                    <p className="text-sm text-gray-500 mb-1">{entreprise.forme_juridique}</p>
-                  )}
-                  {entreprise.siret && (
-                    <p className="text-sm text-gray-600 mb-1">SIRET: {entreprise.siret}</p>
-                  )}
-                  {entreprise.adresse && (
-                    <p className="text-sm text-gray-600">{entreprise.adresse}</p>
-                  )}
-                  {(entreprise.code_postal || entreprise.codePostal || entreprise.ville) && (
-                    <p className="text-sm text-gray-600">
-                      {entreprise.code_postal || entreprise.codePostal} {entreprise.ville}
-                    </p>
-                  )}
-                  {entreprise.telephone && (
-                    <p className="text-sm text-gray-600 mt-2">📞 {entreprise.telephone}</p>
-                  )}
-                  {entreprise.email && (
-                    <p className="text-sm text-gray-600">✉️ {entreprise.email}</p>
-                  )}
-                  {entreprise.actif === false && (
-                    <span className="inline-block mt-2 px-2 py-1 text-xs font-semibold text-red-800 bg-red-100 rounded">
-                      Inactive
-                    </span>
-                  )}
+          <div className="space-y-6">
+            {entreprises.map((entreprise) => {
+              const entrepriseExercices = exercices.filter(
+                (ex) => (ex.entrepriseId || ex.entreprise_id) === entreprise.id
+              );
+
+              return (
+                <div
+                  key={entreprise.id}
+                  className="bg-white rounded-lg shadow hover:shadow-lg transition-shadow overflow-hidden"
+                >
+                  <div className="p-6">
+                    <div className="flex justify-between items-start mb-4">
+                      <div className="flex-1">
+                        <h3 className="text-xl font-semibold text-gray-900 mb-2">
+                          {entreprise.raison_sociale || entreprise.nom}
+                        </h3>
+                        {entreprise.forme_juridique && (
+                          <p className="text-sm text-gray-500 mb-1">{entreprise.forme_juridique}</p>
+                        )}
+                        {entreprise.siret && (
+                          <p className="text-sm text-gray-600 mb-1">SIRET: {entreprise.siret}</p>
+                        )}
+                        {entreprise.adresse && (
+                          <p className="text-sm text-gray-600">{entreprise.adresse}</p>
+                        )}
+                        {(entreprise.code_postal || entreprise.codePostal || entreprise.ville) && (
+                          <p className="text-sm text-gray-600">
+                            {entreprise.code_postal || entreprise.codePostal} {entreprise.ville}
+                          </p>
+                        )}
+                        {entreprise.telephone && (
+                          <p className="text-sm text-gray-600 mt-2">📞 {entreprise.telephone}</p>
+                        )}
+                        {entreprise.email && (
+                          <p className="text-sm text-gray-600">✉️ {entreprise.email}</p>
+                        )}
+                      </div>
+                      {entreprise.actif === false && (
+                        <span className="px-2 py-1 text-xs font-semibold text-red-800 bg-red-100 rounded">
+                          Inactive
+                        </span>
+                      )}
+                    </div>
+
+                    {/* Exercices */}
+                    <div className="mt-4 pt-4 border-t border-gray-200">
+                      <div className="flex justify-between items-center mb-3">
+                        <h4 className="text-sm font-semibold text-gray-700">Exercices comptables</h4>
+                        <button
+                          onClick={() => openExerciceModal(entreprise)}
+                          className="px-3 py-1 bg-blue-100 text-blue-700 text-xs rounded hover:bg-blue-200 transition-colors"
+                        >
+                          + Nouvel exercice
+                        </button>
+                      </div>
+                      {entrepriseExercices.length === 0 ? (
+                        <p className="text-sm text-gray-400 italic">Aucun exercice</p>
+                      ) : (
+                        <div className="space-y-2">
+                          {entrepriseExercices.map((exercice) => {
+                            const dateDebut = new Date(exercice.dateDebut || exercice.date_debut).toLocaleDateString('fr-FR');
+                            const dateFin = new Date(exercice.dateFin || exercice.date_fin).toLocaleDateString('fr-FR');
+
+                            return (
+                              <div
+                                key={exercice.id}
+                                className="flex items-center justify-between bg-gray-50 p-3 rounded"
+                              >
+                                <div className="flex-1">
+                                  <p className="text-sm font-medium text-gray-900">
+                                    Exercice {exercice.annee}
+                                    {exercice.cloture && (
+                                      <span className="ml-2 px-2 py-0.5 bg-red-100 text-red-800 text-xs rounded">
+                                        Clôturé
+                                      </span>
+                                    )}
+                                  </p>
+                                  <p className="text-xs text-gray-500">{dateDebut} → {dateFin}</p>
+                                </div>
+                                <div className="flex gap-1">
+                                  <button
+                                    onClick={() => openExerciceModal(entreprise, exercice)}
+                                    className="px-2 py-1 bg-blue-600 text-white text-xs rounded hover:bg-blue-700"
+                                  >
+                                    Modifier
+                                  </button>
+                                  <button
+                                    onClick={() => handleExerciceDelete(exercice.id)}
+                                    className="px-2 py-1 bg-red-100 text-red-700 text-xs rounded hover:bg-red-200"
+                                  >
+                                    Supprimer
+                                  </button>
+                                </div>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="bg-gray-50 px-6 py-3 flex gap-2">
+                    <button
+                      onClick={() => router.push(`/pwa/dashboard/${entreprise.id}`)}
+                      className="flex-1 px-3 py-2 bg-green-600 text-white text-sm rounded hover:bg-green-700 transition-colors"
+                    >
+                      Ouvrir
+                    </button>
+                    <button
+                      onClick={() => openEditModal(entreprise)}
+                      className="flex-1 px-3 py-2 bg-blue-600 text-white text-sm rounded hover:bg-blue-700 transition-colors"
+                    >
+                      Modifier
+                    </button>
+                    <button
+                      onClick={() => handleDelete(entreprise.id)}
+                      className="px-3 py-2 bg-red-100 text-red-700 text-sm rounded hover:bg-red-200 transition-colors"
+                    >
+                      Supprimer
+                    </button>
+                  </div>
                 </div>
-                <div className="bg-gray-50 px-6 py-3 flex gap-2">
-                  <button
-                    onClick={() => router.push(`/pwa/dashboard/${entreprise.id}`)}
-                    className="flex-1 px-3 py-2 bg-green-600 text-white text-sm rounded hover:bg-green-700 transition-colors"
-                  >
-                    Ouvrir
-                  </button>
-                  <button
-                    onClick={() => openEditModal(entreprise)}
-                    className="flex-1 px-3 py-2 bg-blue-600 text-white text-sm rounded hover:bg-blue-700 transition-colors"
-                  >
-                    Modifier
-                  </button>
-                  <button
-                    onClick={() => handleDelete(entreprise.id)}
-                    className="px-3 py-2 bg-red-100 text-red-700 text-sm rounded hover:bg-red-200 transition-colors"
-                  >
-                    Supprimer
-                  </button>
-                </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         )}
       </div>
@@ -503,6 +643,97 @@ export default function EntreprisesPage() {
                     className="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-colors"
                   >
                     Annuler
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Modal Exercice */}
+      {showExerciceModal && selectedEntrepriseForExercice && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50 overflow-y-auto">
+          <div className="bg-white rounded-lg shadow-xl max-w-2xl w-full my-8">
+            <div className="p-6">
+              <h2 className="text-2xl font-bold text-gray-900 mb-2">
+                {editingExercice ? 'Modifier l\'exercice' : 'Nouvel exercice'}
+              </h2>
+              <p className="text-sm text-gray-600 mb-6">
+                Entreprise : {selectedEntrepriseForExercice.raison_sociale || selectedEntrepriseForExercice.nom}
+              </p>
+
+              <form onSubmit={handleExerciceSubmit} className="space-y-4">
+                {/* Année */}
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                    Année <span className="text-red-500">*</span>
+                  </label>
+                  <input
+                    type="number"
+                    value={exerciceFormData.annee}
+                    onChange={(e) => setExerciceFormData({ ...exerciceFormData, annee: parseInt(e.target.value) })}
+                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500"
+                    required
+                  />
+                </div>
+
+                {/* Date début */}
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                    Date de début <span className="text-red-500">*</span>
+                  </label>
+                  <input
+                    type="date"
+                    value={exerciceFormData.dateDebut}
+                    onChange={(e) => setExerciceFormData({ ...exerciceFormData, dateDebut: e.target.value })}
+                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500"
+                    required
+                  />
+                </div>
+
+                {/* Date fin */}
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                    Date de fin <span className="text-red-500">*</span>
+                  </label>
+                  <input
+                    type="date"
+                    value={exerciceFormData.dateFin}
+                    onChange={(e) => setExerciceFormData({ ...exerciceFormData, dateFin: e.target.value })}
+                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500"
+                    required
+                  />
+                </div>
+
+                {/* Clôturé */}
+                <div className="flex items-center">
+                  <input
+                    type="checkbox"
+                    id="cloture"
+                    checked={exerciceFormData.cloture}
+                    onChange={(e) => setExerciceFormData({ ...exerciceFormData, cloture: e.target.checked })}
+                    className="h-4 w-4 text-blue-600 border-gray-300 rounded focus:ring-2 focus:ring-blue-500"
+                  />
+                  <label htmlFor="cloture" className="ml-2 text-sm text-gray-700">
+                    Exercice clôturé
+                  </label>
+                </div>
+
+                {/* Boutons */}
+                <div className="flex justify-end gap-3 pt-4 border-t">
+                  <button
+                    type="button"
+                    onClick={() => setShowExerciceModal(false)}
+                    className="px-4 py-2 border border-gray-300 rounded-md text-gray-700 hover:bg-gray-50"
+                  >
+                    Annuler
+                  </button>
+                  <button
+                    type="submit"
+                    className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700"
+                  >
+                    {editingExercice ? 'Modifier' : 'Créer'}
                   </button>
                 </div>
               </form>

@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/router';
 import {
   getAllEntreprises,
+  getAllExercices,
   getExercicesByEntreprise,
   createExercice,
   updateExercice,
@@ -61,9 +62,8 @@ export default function ExercicesPWA() {
     try {
       const data = await getAllEntreprises();
       setEntreprises(data);
-      if (data.length > 0) {
-        setSelectedEntreprise(data[0].id);
-      }
+      // Par défaut, afficher tous les exercices
+      setSelectedEntreprise(-1);
     } catch (error) {
       console.error('Erreur chargement entreprises:', error);
     } finally {
@@ -72,10 +72,16 @@ export default function ExercicesPWA() {
   }
 
   async function loadExercices() {
-    if (!selectedEntreprise) return;
-
     try {
-      const data = await getExercicesByEntreprise(selectedEntreprise);
+      let data;
+      if (selectedEntreprise === -1) {
+        // Toutes les entreprises
+        data = await getAllExercices();
+      } else if (selectedEntreprise) {
+        data = await getExercicesByEntreprise(selectedEntreprise);
+      } else {
+        data = [];
+      }
       setExercices(data);
     } catch (error) {
       console.error('Erreur chargement exercices:', error);
@@ -210,6 +216,7 @@ export default function ExercicesPWA() {
             onChange={(e) => setSelectedEntreprise(parseInt(e.target.value))}
             className="w-full px-3 py-2 border border-gray-300 rounded-md"
           >
+            <option value="-1">Toutes les entreprises</option>
             {entreprises.map((ent) => (
               <option key={ent.id} value={ent.id}>
                 {ent.raison_sociale} ({ent.siren})
