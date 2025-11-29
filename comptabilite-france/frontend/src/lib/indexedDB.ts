@@ -301,6 +301,13 @@ export async function getAllEcritures() {
   return db.getAll('ecritures');
 }
 
+// Vider uniquement la table écritures (garde entreprises et exercices)
+export async function clearEcritures() {
+  const db = await getDB();
+  await db.clear('ecritures');
+  console.log('[IndexedDB] Table écritures vidée');
+}
+
 export async function getEcrituresByExercice(exerciceId: number) {
   const db = await getDB();
   return db.getAllFromIndex('ecritures', 'by-exercice', exerciceId);
