@@ -77,7 +77,7 @@ interface ComptaDB extends DBSchema {
 }
 
 const DB_NAME = 'ComptabiliteFrance';
-const DB_VERSION = 1;
+const DB_VERSION = 2;
 
 let dbInstance: IDBPDatabase<ComptaDB> | null = null;
 
@@ -90,14 +90,17 @@ export async function getDB(): Promise<IDBPDatabase<ComptaDB>> {
   }
 
   dbInstance = await openDB<ComptaDB>(DB_NAME, DB_VERSION, {
-    upgrade(db) {
+    upgrade(db, oldVersion) {
       // Store Entreprises
       if (!db.objectStoreNames.contains('entreprises')) {
         const entrepriseStore = db.createObjectStore('entreprises', {
           keyPath: 'id',
           autoIncrement: true,
         });
-        entrepriseStore.createIndex('by-nom', 'nom');
+        entrepriseStore.createIndex('by-nom', 'nom', { unique: false });
+      } else if (oldVersion < 2) {
+        // Migration v1 -> v2: L'index by-nom existe déjà, pas besoin de le recréer
+        // Les nouveaux champs sont optionnels donc compatibles
       }
 
       // Store Exercices
@@ -168,12 +171,21 @@ export async function getEntreprise(id: number) {
 export async function createEntreprise(data: Omit<ComptaDB['entreprises']['value'], 'id' | 'createdAt' | 'updatedAt'>) {
   const db = await getDB();
   const now = new Date().toISOString();
-  const id = await db.add('entreprises', {
+
+  // Assurer compatibilité avec index by-nom
+  const entrepriseData: any = {
     ...data,
     id: 0, // Sera auto-incrémenté
     createdAt: now,
     updatedAt: now,
-  });
+  };
+
+  // Copier raison_sociale vers nom pour compatibilité index
+  if (!entrepriseData.nom && entrepriseData.raison_sociale) {
+    entrepriseData.nom = entrepriseData.raison_sociale;
+  }
+
+  const id = await db.add('entreprises', entrepriseData);
   return db.get('entreprises', id);
 }
 
@@ -182,12 +194,18 @@ export async function updateEntreprise(id: number, data: Partial<ComptaDB['entre
   const existing = await db.get('entreprises', id);
   if (!existing) throw new Error(`Entreprise ${id} not found`);
 
-  const updated = {
+  const updated: any = {
     ...existing,
     ...data,
     id,
     updatedAt: new Date().toISOString(),
   };
+
+  // Copier raison_sociale vers nom pour compatibilité index
+  if (!updated.nom && updated.raison_sociale) {
+    updated.nom = updated.raison_sociale;
+  }
+
   await db.put('entreprises', updated);
   return updated;
 }
