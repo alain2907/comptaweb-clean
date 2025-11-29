@@ -79,62 +79,23 @@ async function generateFECContent(): Promise<string> {
 }
 
 /**
- * Déclenche le téléchargement d'un fichier FEC dans Documents/ComptaWeb
+ * Déclenche le téléchargement automatique d'un fichier (dans Downloads)
  */
 async function downloadFEC(content: string, filename: string) {
   if (!content) return;
 
-  try {
-    // Vérifier si File System Access API est disponible
-    if ('showDirectoryPicker' in window) {
-      // Demander l'accès au dossier Documents/ComptaWeb
-      // Note: Le navigateur demandera la permission la première fois
-      const dirHandle = await (window as any).showDirectoryPicker({
-        id: 'comptaweb-backups',
-        mode: 'readwrite',
-        startIn: 'documents'
-      });
+  // Téléchargement automatique dans le dossier Downloads
+  const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  URL.revokeObjectURL(url);
 
-      // Créer ou récupérer le sous-dossier ComptaWeb
-      const comptawebDir = await dirHandle.getDirectoryHandle('ComptaWeb', { create: true });
-
-      // Créer le fichier dans ce dossier
-      const fileHandle = await comptawebDir.getFileHandle(filename, { create: true });
-      const writable = await fileHandle.createWritable();
-      await writable.write(content);
-      await writable.close();
-
-      console.log(`[Auto Export FEC] Fichier sauvegardé dans Documents/ComptaWeb/${filename}`);
-    } else {
-      // Fallback: téléchargement classique navigateur
-      const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = filename;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      URL.revokeObjectURL(url);
-
-      console.log('[Auto Export FEC] Téléchargement classique (File System Access API non disponible)');
-    }
-  } catch (error) {
-    console.error('[Auto Export FEC] Erreur lors de la sauvegarde:', error);
-
-    // Fallback en cas d'erreur (permission refusée, etc.)
-    const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = filename;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    URL.revokeObjectURL(url);
-
-    console.log('[Auto Export FEC] Téléchargement classique (fallback après erreur)');
-  }
+  console.log(`[Auto Export] Fichier téléchargé: ${filename}`);
 }
 
 /**
