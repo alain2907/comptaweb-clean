@@ -245,7 +245,7 @@ export async function createExercice(data: Omit<ComptaDB['exercices']['value'], 
   const now = new Date().toISOString();
   const id = await db.add('exercices', {
     ...data,
-    id: 0,
+    // Ne PAS définir id, il sera auto-incrémenté par IndexedDB
     createdAt: now,
     updatedAt: now,
   });
@@ -294,7 +294,7 @@ export async function createEcriture(data: Omit<ComptaDB['ecritures']['value'], 
   const now = new Date().toISOString();
   const id = await db.add('ecritures', {
     ...data,
-    id: 0,
+    // Ne PAS définir id, il sera auto-incrémenté par IndexedDB
     createdAt: now,
     updatedAt: now,
   });
