@@ -30,7 +30,6 @@ interface ComptaDB extends DBSchema {
       createdAt: string;
       updatedAt: string;
     };
-    indexes: { 'by-nom': string };
   };
   exercices: {
     key: number;
@@ -77,7 +76,7 @@ interface ComptaDB extends DBSchema {
 }
 
 const DB_NAME = 'ComptabiliteFrance';
-const DB_VERSION = 2;
+const DB_VERSION = 3;
 
 let dbInstance: IDBPDatabase<ComptaDB> | null = null;
 
@@ -99,20 +98,16 @@ export async function getDB(): Promise<IDBPDatabase<ComptaDB>> {
           keyPath: 'id',
           autoIncrement: true,
         });
-        entrepriseStore.createIndex('by-nom', 'nom', { unique: false });
-      } else if (oldVersion < 2) {
-        // Migration v1 -> v2: Supprimer et recréer l'index by-nom en mode non-unique
+        // Pas d'index by-nom, inutile et source de problèmes
+      } else if (oldVersion < 3) {
+        // Migration v1/v2 -> v3: Supprimer complètement l'index by-nom
         const entrepriseStore = transaction.objectStore('entreprises');
 
-        // Supprimer l'ancien index s'il existe
+        // Supprimer l'index by-nom s'il existe
         if (entrepriseStore.indexNames.contains('by-nom')) {
           entrepriseStore.deleteIndex('by-nom');
+          console.log('[IndexedDB] Migration v→v3: Index by-nom supprimé (inutilisé)');
         }
-
-        // Recréer l'index en mode non-unique
-        entrepriseStore.createIndex('by-nom', 'nom', { unique: false });
-
-        console.log('[IndexedDB] Migration v1→v2: Index by-nom recréé en mode non-unique');
       }
 
       // Store Exercices
