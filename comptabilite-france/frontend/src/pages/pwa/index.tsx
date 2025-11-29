@@ -4,7 +4,7 @@ import { getStorageMode } from '../../lib/storageAdapter';
 import { getAllEntreprises, getAllExercices } from '../../lib/storageAdapter';
 import { checkLicenseWithCache, type LicenseCheckResult } from '../../lib/licenseCheck';
 import { exportBeforeLogout } from '../../lib/autoExportFEC';
-import { resetDatabase } from '../../lib/indexedDB';
+import { resetDatabase, deleteDB } from '../../lib/indexedDB';
 import PWANavbar from '../../components/PWANavbar';
 
 export default function PWADashboard() {
@@ -59,6 +59,9 @@ export default function PWADashboard() {
       localStorage.clear();
       sessionStorage.clear();
 
+      // Supprimer IndexedDB
+      await deleteDB();
+
       // Supprimer uniquement les cookies de comptaweb.vercel.app
       document.cookie.split(";").forEach((c) => {
         const name = c.trim().split("=")[0];
@@ -71,12 +74,15 @@ export default function PWADashboard() {
 
     setLoading(true);
     try {
-      // Export automatique FEC
+      // Export automatique FEC + DB
       await exportBeforeLogout();
 
       // Déconnexion complète
       localStorage.clear();
       sessionStorage.clear();
+
+      // Supprimer IndexedDB
+      await deleteDB();
 
       // Supprimer uniquement les cookies de comptaweb.vercel.app
       document.cookie.split(";").forEach((c) => {
