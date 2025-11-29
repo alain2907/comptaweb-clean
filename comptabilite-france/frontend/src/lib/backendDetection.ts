@@ -17,6 +17,12 @@ let detectionPromise: Promise<BackendMode> | null = null;
  * Teste si le backend local est accessible
  */
 async function isLocalBackendAvailable(): Promise<boolean> {
+  // Pages PWA : toujours mode cloud (IndexedDB uniquement)
+  if (typeof window !== 'undefined' && window.location.pathname.startsWith('/pwa')) {
+    console.log('[Backend Detection] Page PWA, mode cloud forcé (IndexedDB)');
+    return false;
+  }
+
   // Si on n'est pas en localhost, pas de backend local possible
   if (typeof window !== 'undefined' && !window.location.hostname.includes('localhost')) {
     console.log('[Backend Detection] Pas en localhost, mode cloud forcé');
