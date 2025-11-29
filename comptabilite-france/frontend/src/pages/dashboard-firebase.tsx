@@ -87,7 +87,7 @@ export default function DashboardFirebase() {
       }
 
       // PRIORITÉ 2: Appeler Koyeb pour vérifier l'état du backend local via WebSocket
-      const cloudApiUrl = process.env.NEXT_PUBLIC_CLOUD_API_URL || 'https://actual-mariya-comptabilite-68bab61c.koyeb.app/api';
+      const cloudApiUrl = process.env.NEXT_PUBLIC_CLOUD_API_URL || 'https://violent-karon-gestion3008-free-e7089456.koyeb.app/api';
       const statusResponse = await fetch(`${cloudApiUrl}/proxy/backend/status?userId=${firebaseUid}`, {
         method: 'GET',
         signal: AbortSignal.timeout(35000), // Timeout 35 secondes (backend timeout = 30s)

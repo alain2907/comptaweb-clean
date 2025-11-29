@@ -109,7 +109,7 @@ cat > "$PLIST_FILE" <<EOF
         <key>DB_PATH</key>
         <string>$DATA_DIR/database.sqlite</string>
         <key>CLOUD_API_URL</key>
-        <string>https://actual-mariya-comptabilite-68bab61c.koyeb.app/api</string>
+        <string>https://violent-karon-gestion3008-free-e7089456.koyeb.app/api</string>
         <key>EXPORTS_DIR</key>
         <string>$DATA_DIR/exports</string>
         <key>UPLOADS_DIR</key>

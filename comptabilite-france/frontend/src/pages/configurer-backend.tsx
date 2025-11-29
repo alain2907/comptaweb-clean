@@ -57,7 +57,7 @@ echo "================================================"
 echo ""
 
 PLIST_FILE="$HOME/Library/LaunchAgents/com.comptabilite.france.backend.plist"
-CLOUD_API_URL="https://actual-mariya-comptabilite-68bab61c.koyeb.app/api"
+CLOUD_API_URL="https://violent-karon-gestion3008-free-e7089456.koyeb.app/api"
 USER_ID="${user?.uid || ''}"
 MACHINE_KEY="${machineKey}"
 

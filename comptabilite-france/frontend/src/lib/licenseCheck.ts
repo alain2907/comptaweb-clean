@@ -2,7 +2,7 @@
  * Vérification de licence via Koyeb
  */
 
-const CLOUD_API_URL = process.env.NEXT_PUBLIC_CLOUD_API_URL || 'https://actual-mariya-comptabilite-68bab61c.koyeb.app/api';
+const CLOUD_API_URL = process.env.NEXT_PUBLIC_CLOUD_API_URL || 'https://violent-karon-gestion3008-free-e7089456.koyeb.app/api';
 
 export interface LicenseCheckResult {
   valid: boolean;

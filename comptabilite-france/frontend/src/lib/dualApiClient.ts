@@ -4,7 +4,7 @@ import { detectBackendMode, type BackendMode } from './backendDetection';
 // URLs des backends
 const isDev = process.env.NODE_ENV !== 'production';
 const LOCAL_API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api';
-const CLOUD_API_URL = process.env.NEXT_PUBLIC_CLOUD_API_URL || 'https://actual-mariya-comptabilite-68bab61c.koyeb.app/api';
+const CLOUD_API_URL = process.env.NEXT_PUBLIC_CLOUD_API_URL || 'https://violent-karon-gestion3008-free-e7089456.koyeb.app/api';
 
 // Mode de fonctionnement : 'local', 'cloud' ou 'auto'
 // - 'local': accès direct au backend SQLite (localhost:3001)
