@@ -229,14 +229,8 @@ export default function EntreprisesPage() {
                 </div>
                 <div className="bg-gray-50 px-6 py-3 flex gap-2">
                   <button
-                    onClick={() => router.push(`/pwa/entreprises/${entreprise.id}`)}
-                    className="flex-1 px-3 py-2 bg-blue-600 text-white text-sm rounded hover:bg-blue-700 transition-colors"
-                  >
-                    Ouvrir
-                  </button>
-                  <button
                     onClick={() => openEditModal(entreprise)}
-                    className="px-3 py-2 bg-gray-200 text-gray-700 text-sm rounded hover:bg-gray-300 transition-colors"
+                    className="flex-1 px-3 py-2 bg-blue-600 text-white text-sm rounded hover:bg-blue-700 transition-colors"
                   >
                     Modifier
                   </button>
