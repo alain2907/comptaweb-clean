@@ -4,6 +4,7 @@ import { getStorageMode } from '../../lib/storageAdapter';
 import { getAllEntreprises, getAllExercices } from '../../lib/storageAdapter';
 import { checkLicenseWithCache, type LicenseCheckResult } from '../../lib/licenseCheck';
 import { exportBeforeLogout } from '../../lib/autoExportFEC';
+import { resetDatabase } from '../../lib/indexedDB';
 
 export default function PWADashboard() {
   const router = useRouter();
@@ -20,6 +21,9 @@ export default function PWADashboard() {
   async function loadData() {
     try {
       setLoading(true);
+
+      // Forcer base vide au démarrage
+      await resetDatabase();
 
       // Vérifier la licence Firebase
       const firebaseUser = localStorage.getItem('firebase_user');

@@ -81,10 +81,12 @@ const DB_VERSION = 3;
 let dbInstance: IDBPDatabase<ComptaDB> | null = null;
 
 /**
- * Force une base vide à chaque connexion (démarrage session)
+ * Réinitialise complètement la base de données
+ * À appeler lors de la connexion utilisateur pour garantir une base vierge
  */
-async function forceEmptyDatabase(): Promise<void> {
-  console.log('[IndexedDB] Force suppression base pour démarrage vierge');
+export async function resetDatabase(): Promise<void> {
+  console.log('[IndexedDB] Réinitialisation base pour nouvelle session');
+  closeDB();
   await indexedDB.deleteDatabase(DB_NAME);
   // Attendre que la suppression soit effective
   await new Promise(resolve => setTimeout(resolve, 100));
@@ -97,9 +99,6 @@ export async function getDB(): Promise<IDBPDatabase<ComptaDB>> {
   if (dbInstance) {
     return dbInstance;
   }
-
-  // Forcer base vide à chaque démarrage
-  await forceEmptyDatabase();
 
   dbInstance = await openDB<ComptaDB>(DB_NAME, DB_VERSION, {
     upgrade(db, oldVersion, newVersion, transaction) {
