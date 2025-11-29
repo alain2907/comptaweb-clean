@@ -179,18 +179,12 @@ export async function createEntreprise(data: Omit<ComptaDB['entreprises']['value
   const db = await getDB();
   const now = new Date().toISOString();
 
-  // Assurer compatibilité avec index by-nom
   const entrepriseData: any = {
     ...data,
     id: 0, // Sera auto-incrémenté
     createdAt: now,
     updatedAt: now,
   };
-
-  // Copier raison_sociale vers nom pour compatibilité index
-  if (!entrepriseData.nom && entrepriseData.raison_sociale) {
-    entrepriseData.nom = entrepriseData.raison_sociale;
-  }
 
   const id = await db.add('entreprises', entrepriseData);
   return db.get('entreprises', id);
@@ -207,11 +201,6 @@ export async function updateEntreprise(id: number, data: Partial<ComptaDB['entre
     id,
     updatedAt: new Date().toISOString(),
   };
-
-  // Copier raison_sociale vers nom pour compatibilité index
-  if (!updated.nom && updated.raison_sociale) {
-    updated.nom = updated.raison_sociale;
-  }
 
   await db.put('entreprises', updated);
   return updated;

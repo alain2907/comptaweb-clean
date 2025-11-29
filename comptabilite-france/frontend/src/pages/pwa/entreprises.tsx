@@ -6,6 +6,7 @@ import {
   updateEntreprise,
   deleteEntreprise,
 } from '../../lib/storageAdapter';
+import { deleteDB } from '../../lib/indexedDB';
 
 export default function EntreprisesPage() {
   const router = useRouter();
