@@ -73,6 +73,14 @@ export default function PWADashboardPage() {
     resultatExploitation: 0,
     resultatNet: 0,
   });
+  const [balanceLines, setBalanceLines] = useState<Array<{
+    numeroCompte: string;
+    libelle: string;
+    debit: number;
+    credit: number;
+    solde: number;
+    totalMouvement: number;
+  }>>([]);
 
   useEffect(() => {
     if (id) {
@@ -121,6 +129,7 @@ export default function PWADashboardPage() {
       const ecrituresFiltered = data.filter(e => e.exerciceId === exerciceActuel.id);
       setEcritures(ecrituresFiltered);
       calculerSoldes(ecrituresFiltered);
+      calculerBalance(ecrituresFiltered);
     } catch (err) {
       console.error('[Dashboard PWA] Erreur chargement écritures:', err);
     }
@@ -176,6 +185,52 @@ export default function PWADashboardPage() {
       resultatExploitation,
       resultatNet,
     });
+  };
+
+  const calculerBalance = (ecritures: Ecriture[]) => {
+    // Group ecritures by account number
+    const comptes = new Map<string, { debit: number; credit: number; libelle: string }>();
+
+    ecritures.forEach(ecriture => {
+      // Support both field names: compteNumero, compte_numero, numeroCompte, numero_compte
+      const numeroCompte = ecriture.compteNumero || (ecriture as any).compte_numero ||
+                          (ecriture as any).numeroCompte || (ecriture as any).numero_compte || '';
+      const debit = ecriture.debit || (ecriture as any).debit || 0;
+      const credit = ecriture.credit || (ecriture as any).credit || 0;
+      const libelle = ecriture.libelle || (ecriture as any).libelle || '';
+
+      if (!numeroCompte) return;
+
+      if (!comptes.has(numeroCompte)) {
+        comptes.set(numeroCompte, { debit: 0, credit: 0, libelle });
+      }
+
+      const compte = comptes.get(numeroCompte)!;
+      compte.debit += debit;
+      compte.credit += credit;
+      // Keep the first non-empty libelle
+      if (!compte.libelle && libelle) {
+        compte.libelle = libelle;
+      }
+    });
+
+    // Convert to array and calculate solde
+    const balanceArray = Array.from(comptes.entries()).map(([numeroCompte, data]) => ({
+      numeroCompte,
+      libelle: data.libelle || `Compte ${numeroCompte}`,
+      debit: data.debit,
+      credit: data.credit,
+      solde: data.debit - data.credit,
+      totalMouvement: data.debit + data.credit,
+    }));
+
+    // Filter out accounts with no movements and sort by total movement
+    const balanceFiltered = balanceArray
+      .filter(line => line.totalMouvement > 0)
+      .sort((a, b) => b.totalMouvement - a.totalMouvement);
+
+    // Keep top 20 accounts
+    setBalanceLines(balanceFiltered.slice(0, 20));
   };
 
   const handleEdit = () => {
@@ -492,65 +547,95 @@ export default function PWADashboardPage() {
             </div>
           </div>
 
-          {/* Soldes intermédiaires de gestion */}
+          {/* Balance Comptable */}
           <div className="mb-8">
-            <h3 className="text-xl font-semibold mb-4">Soldes Intermédiaires de Gestion (SIG)</h3>
+            <div className="flex justify-between items-center mb-4">
+              <h3 className="text-xl font-semibold">Balance Comptable</h3>
+              {exerciceActuel && (
+                <button
+                  onClick={() => router.push(`/pwa/balance-comptable?entreprise=${entreprise.id}&exercice=${exerciceActuel.id}`)}
+                  className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm font-medium transition"
+                >
+                  Voir balance complète
+                </button>
+              )}
+            </div>
             <div className="overflow-x-auto">
               <table className="min-w-full bg-white border border-gray-200">
                 <thead className="bg-gray-50">
                   <tr>
+                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider border-b">
+                      Numéro compte
+                    </th>
                     <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider border-b">
-                      Indicateur
+                      Libellé
                     </th>
                     <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider border-b">
-                      Montant (€)
+                      Débit (€)
+                    </th>
+                    <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider border-b">
+                      Crédit (€)
+                    </th>
+                    <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider border-b">
+                      Solde (€)
                     </th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-200">
-                  <tr className="hover:bg-gray-50">
-                    <td className="px-6 py-4 text-sm text-gray-900">Ventes de marchandises</td>
-                    <td className="px-6 py-4 text-sm text-right text-gray-900 font-mono">{soldes.ventesMarchandises.toFixed(2)}</td>
-                  </tr>
-                  <tr className="hover:bg-gray-50">
-                    <td className="px-6 py-4 text-sm text-gray-900">- Coût d'achat des marchandises vendues</td>
-                    <td className="px-6 py-4 text-sm text-right text-gray-900 font-mono">{soldes.coutAchat.toFixed(2)}</td>
-                  </tr>
-                  <tr className="bg-blue-50 font-semibold">
-                    <td className="px-6 py-4 text-sm text-blue-900">= Marge commerciale</td>
-                    <td className="px-6 py-4 text-sm text-right text-blue-900 font-mono">{soldes.margeCommerciale.toFixed(2)}</td>
-                  </tr>
-                  <tr className="hover:bg-gray-50">
-                    <td className="px-6 py-4 text-sm text-gray-900">Production vendue</td>
-                    <td className="px-6 py-4 text-sm text-right text-gray-900 font-mono">{soldes.productionVendue.toFixed(2)}</td>
-                  </tr>
-                  <tr className="bg-green-50 font-semibold">
-                    <td className="px-6 py-4 text-sm text-green-900">= Valeur ajoutée</td>
-                    <td className="px-6 py-4 text-sm text-right text-green-900 font-mono">{soldes.valeurAjoutee.toFixed(2)}</td>
-                  </tr>
-                  <tr className="bg-blue-50 font-semibold">
-                    <td className="px-6 py-4 text-sm text-blue-900">= Excédent brut d'exploitation (EBE)</td>
-                    <td className="px-6 py-4 text-sm text-right text-blue-900 font-mono">{soldes.ebe.toFixed(2)}</td>
-                  </tr>
-                  <tr className="bg-green-50 font-bold">
-                    <td className="px-6 py-4 text-sm text-green-900">= Résultat d'exploitation</td>
-                    <td className="px-6 py-4 text-sm text-right text-green-900 font-mono">{soldes.resultatExploitation.toFixed(2)}</td>
-                  </tr>
-                  <tr className={`bg-gradient-to-r font-bold text-lg ${
-                    soldes.resultatNet >= 0
-                      ? 'from-green-100 to-green-50'
-                      : 'from-red-100 to-red-50'
-                  }`}>
-                    <td className={`px-6 py-4 ${soldes.resultatNet >= 0 ? 'text-green-900' : 'text-red-900'}`}>
-                      = Résultat net
-                    </td>
-                    <td className={`px-6 py-4 text-right font-mono ${soldes.resultatNet >= 0 ? 'text-green-900' : 'text-red-900'}`}>
-                      {soldes.resultatNet.toFixed(2)}
-                    </td>
-                  </tr>
+                  {balanceLines.length === 0 ? (
+                    <tr>
+                      <td colSpan={5} className="px-6 py-8 text-center text-gray-500">
+                        Aucune écriture comptable pour cet exercice
+                      </td>
+                    </tr>
+                  ) : (
+                    <>
+                      {balanceLines.map((line, index) => (
+                        <tr key={index} className="hover:bg-gray-50">
+                          <td className="px-4 py-3 text-sm text-gray-900 font-mono font-semibold">
+                            {line.numeroCompte}
+                          </td>
+                          <td className="px-6 py-3 text-sm text-gray-900">
+                            {line.libelle}
+                          </td>
+                          <td className="px-6 py-3 text-sm text-right text-gray-900 font-mono">
+                            {line.debit.toFixed(2)}
+                          </td>
+                          <td className="px-6 py-3 text-sm text-right text-gray-900 font-mono">
+                            {line.credit.toFixed(2)}
+                          </td>
+                          <td className={`px-6 py-3 text-sm text-right font-mono font-semibold ${
+                            line.solde >= 0 ? 'text-green-700' : 'text-red-700'
+                          }`}>
+                            {line.solde.toFixed(2)}
+                          </td>
+                        </tr>
+                      ))}
+                      {/* Totals row */}
+                      <tr className="bg-blue-50 font-bold border-t-2 border-blue-300">
+                        <td className="px-4 py-3 text-sm text-blue-900" colSpan={2}>
+                          TOTAUX
+                        </td>
+                        <td className="px-6 py-3 text-sm text-right text-blue-900 font-mono">
+                          {balanceLines.reduce((sum, line) => sum + line.debit, 0).toFixed(2)}
+                        </td>
+                        <td className="px-6 py-3 text-sm text-right text-blue-900 font-mono">
+                          {balanceLines.reduce((sum, line) => sum + line.credit, 0).toFixed(2)}
+                        </td>
+                        <td className="px-6 py-3 text-sm text-right text-blue-900 font-mono">
+                          {balanceLines.reduce((sum, line) => sum + line.solde, 0).toFixed(2)}
+                        </td>
+                      </tr>
+                    </>
+                  )}
                 </tbody>
               </table>
             </div>
+            {balanceLines.length > 0 && (
+              <p className="mt-2 text-xs text-gray-500 italic">
+                Affichage des 20 comptes avec le plus de mouvements
+              </p>
+            )}
           </div>
 
           {/* Boutons d'actions rapides */}
