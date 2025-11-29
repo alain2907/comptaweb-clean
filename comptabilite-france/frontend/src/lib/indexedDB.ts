@@ -90,7 +90,9 @@ export async function getDB(): Promise<IDBPDatabase<ComptaDB>> {
   }
 
   dbInstance = await openDB<ComptaDB>(DB_NAME, DB_VERSION, {
-    upgrade(db, oldVersion) {
+    upgrade(db, oldVersion, newVersion, transaction) {
+      console.log(`[IndexedDB] Upgrade de v${oldVersion} vers v${newVersion}`);
+
       // Store Entreprises
       if (!db.objectStoreNames.contains('entreprises')) {
         const entrepriseStore = db.createObjectStore('entreprises', {
@@ -99,8 +101,18 @@ export async function getDB(): Promise<IDBPDatabase<ComptaDB>> {
         });
         entrepriseStore.createIndex('by-nom', 'nom', { unique: false });
       } else if (oldVersion < 2) {
-        // Migration v1 -> v2: L'index by-nom existe déjà, pas besoin de le recréer
-        // Les nouveaux champs sont optionnels donc compatibles
+        // Migration v1 -> v2: Supprimer et recréer l'index by-nom en mode non-unique
+        const entrepriseStore = transaction.objectStore('entreprises');
+
+        // Supprimer l'ancien index s'il existe
+        if (entrepriseStore.indexNames.contains('by-nom')) {
+          entrepriseStore.deleteIndex('by-nom');
+        }
+
+        // Recréer l'index en mode non-unique
+        entrepriseStore.createIndex('by-nom', 'nom', { unique: false });
+
+        console.log('[IndexedDB] Migration v1→v2: Index by-nom recréé en mode non-unique');
       }
 
       // Store Exercices
