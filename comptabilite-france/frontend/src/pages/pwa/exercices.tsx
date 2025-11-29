@@ -97,8 +97,8 @@ export default function ExercicesPWA() {
     setEditingExercice(exercice);
     setFormData({
       annee: exercice.annee,
-      dateDebut: exercice.date_debut,
-      dateFin: exercice.date_fin,
+      dateDebut: exercice.dateDebut || exercice.date_debut,
+      dateFin: exercice.dateFin || exercice.date_fin,
       cloture: exercice.cloture,
     });
     setShowModal(true);
@@ -232,8 +232,8 @@ export default function ExercicesPWA() {
         ) : (
           <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
             {exercices.map((exercice) => {
-              const dateDebut = new Date(exercice.date_debut).toLocaleDateString('fr-FR');
-              const dateFin = new Date(exercice.date_fin).toLocaleDateString('fr-FR');
+              const dateDebut = new Date(exercice.dateDebut || exercice.date_debut).toLocaleDateString('fr-FR');
+              const dateFin = new Date(exercice.dateFin || exercice.date_fin).toLocaleDateString('fr-FR');
 
               return (
                 <div
