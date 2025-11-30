@@ -30,18 +30,11 @@ interface Ecriture {
   exercice_id?: number;
   exerciceId?: number;
   date: string;
-  date_ecriture?: string;
-  dateEcriture?: string;
-  lignes: LigneEcriture[];
-}
-
-interface LigneEcriture {
-  numero_compte?: string;
-  numeroCompte?: string;
-  libelle_compte?: string;
-  libelleCompte?: string;
-  debit: number;
-  credit: number;
+  debit?: number;
+  credit?: number;
+  compteNumero?: string;
+  compte_numero?: string;
+  libelle?: string;
 }
 
 interface Compte {
@@ -228,50 +221,47 @@ export default function BalanceProgressiveComptablePWA() {
 
       // Calculer les mouvements par période
       ecrituresFiltrees.forEach((ecriture: Ecriture) => {
-        const ecritureDate = new Date(ecriture.dateEcriture || ecriture.date_ecriture || ecriture.date);
+        const ecritureDate = new Date(ecriture.date);
+        const numeroCompte = ecriture.compteNumero || ecriture.compte_numero || '';
+        const libelleCompte = ecriture.libelle || '';
 
-        ecriture.lignes?.forEach((ligne: LigneEcriture) => {
-          const numeroCompte = ligne.numeroCompte || ligne.numero_compte || '';
-          const libelleCompte = ligne.libelleCompte || ligne.libelle_compte || '';
-
-          // Créer le compte s'il n'existe pas déjà
-          if (!comptesMap.has(numeroCompte)) {
-            // Filtrer par classe si spécifié
-            if (classesSelectionnees.length > 0) {
-              const classe = numeroCompte.charAt(0);
-              if (!classesSelectionnees.includes(classe)) return;
-            }
-
-            // Filtrer par plage de comptes
-            if (compteDebut && numeroCompte < compteDebut) return;
-            if (compteFin && numeroCompte > compteFin) return;
-
-            comptesMap.set(numeroCompte, {
-              numero_compte: numeroCompte,
-              libelle: libelleCompte,
-              soldes_par_periode: new Array(periodes.length).fill(0),
-              solde_total: 0,
-            });
+        // Créer le compte s'il n'existe pas déjà
+        if (!comptesMap.has(numeroCompte)) {
+          // Filtrer par classe si spécifié
+          if (classesSelectionnees.length > 0) {
+            const classe = numeroCompte.charAt(0);
+            if (!classesSelectionnees.includes(classe)) return;
           }
 
-          const compteData = comptesMap.get(numeroCompte);
-          if (!compteData) return;
+          // Filtrer par plage de comptes
+          if (compteDebut && numeroCompte < compteDebut) return;
+          if (compteFin && numeroCompte > compteFin) return;
 
-          const mouvement = (ligne.debit || 0) - (ligne.credit || 0);
+          comptesMap.set(numeroCompte, {
+            numero_compte: numeroCompte,
+            libelle: libelleCompte,
+            soldes_par_periode: new Array(periodes.length).fill(0),
+            solde_total: 0,
+          });
+        }
 
-          // Trouver la période de cette écriture
-          const periodeIndex = periodes.findIndex(
-            (p) => ecritureDate >= p.debut && ecritureDate <= p.fin
-          );
+        const compteData = comptesMap.get(numeroCompte);
+        if (!compteData) return;
 
-          if (periodeIndex !== -1) {
-            // Ajouter le mouvement à cette période ET à toutes les périodes suivantes (progressif)
-            for (let i = periodeIndex; i < periodes.length; i++) {
-              compteData.soldes_par_periode[i] += mouvement;
-            }
-            compteData.solde_total += mouvement;
+        const mouvement = (ecriture.debit || 0) - (ecriture.credit || 0);
+
+        // Trouver la période de cette écriture
+        const periodeIndex = periodes.findIndex(
+          (p) => ecritureDate >= p.debut && ecritureDate <= p.fin
+        );
+
+        if (periodeIndex !== -1) {
+          // Ajouter le mouvement à cette période ET à toutes les périodes suivantes (progressif)
+          for (let i = periodeIndex; i < periodes.length; i++) {
+            compteData.soldes_par_periode[i] += mouvement;
           }
-        });
+          compteData.solde_total += mouvement;
+        }
       });
 
       // Convertir en array et filtrer les comptes vides si nécessaire

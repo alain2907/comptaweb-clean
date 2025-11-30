@@ -30,18 +30,11 @@ interface Ecriture {
   exercice_id?: number;
   exerciceId?: number;
   date: string;
-  date_ecriture?: string;
-  dateEcriture?: string;
-  lignes: LigneEcriture[];
-}
-
-interface LigneEcriture {
-  numero_compte?: string;
-  numeroCompte?: string;
-  libelle_compte?: string;
-  libelleCompte?: string;
-  debit: number;
-  credit: number;
+  debit?: number;
+  credit?: number;
+  compteNumero?: string;
+  compte_numero?: string;
+  libelle?: string;
 }
 
 interface Compte {
@@ -220,39 +213,37 @@ export default function BalanceComptablePWA() {
 
       // Calculer les totaux à partir des écritures
       ecrituresFiltrees.forEach((ecriture: Ecriture) => {
-        ecriture.lignes?.forEach((ligne: LigneEcriture) => {
-          const numeroCompte = ligne.numeroCompte || ligne.numero_compte || '';
-          const libelleCompte = ligne.libelleCompte || ligne.libelle_compte || '';
+        const numeroCompte = ecriture.compteNumero || ecriture.compte_numero || '';
+        const libelleCompte = ecriture.libelle || '';
 
-          // Créer le compte s'il n'existe pas déjà
-          if (!comptesMap.has(numeroCompte)) {
-            // Filtrer par classe si spécifié
-            if (classesSelectionnees.length > 0) {
-              const classe = numeroCompte.charAt(0);
-              if (!classesSelectionnees.includes(classe)) return;
-            }
-
-            // Filtrer par plage de comptes
-            if (compteDebut && numeroCompte < compteDebut) return;
-            if (compteFin && numeroCompte > compteFin) return;
-
-            comptesMap.set(numeroCompte, {
-              numero_compte: numeroCompte,
-              libelle: libelleCompte,
-              total_debit: 0,
-              total_credit: 0,
-              solde_debiteur: 0,
-              solde_crediteur: 0,
-            });
+        // Créer le compte s'il n'existe pas déjà
+        if (!comptesMap.has(numeroCompte)) {
+          // Filtrer par classe si spécifié
+          if (classesSelectionnees.length > 0) {
+            const classe = numeroCompte.charAt(0);
+            if (!classesSelectionnees.includes(classe)) return;
           }
 
-          const compteData = comptesMap.get(numeroCompte);
-          if (!compteData) return;
+          // Filtrer par plage de comptes
+          if (compteDebut && numeroCompte < compteDebut) return;
+          if (compteFin && numeroCompte > compteFin) return;
 
-          // Ajouter les montants
-          compteData.total_debit += ligne.debit || 0;
-          compteData.total_credit += ligne.credit || 0;
-        });
+          comptesMap.set(numeroCompte, {
+            numero_compte: numeroCompte,
+            libelle: libelleCompte,
+            total_debit: 0,
+            total_credit: 0,
+            solde_debiteur: 0,
+            solde_crediteur: 0,
+          });
+        }
+
+        const compteData = comptesMap.get(numeroCompte);
+        if (!compteData) return;
+
+        // Ajouter les montants
+        compteData.total_debit += ecriture.debit || 0;
+        compteData.total_credit += ecriture.credit || 0;
       });
 
       // Calculer les soldes débiteurs et créditeurs
