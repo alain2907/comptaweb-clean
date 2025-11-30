@@ -12,6 +12,7 @@ export default function PWANavbar() {
       label: '⚙️ Paramétrage',
       submenu: [
         { label: '📖 Plan Comptable', path: '/pwa/plan-comptable' },
+        { label: '🔍 Vérifier Comptes', path: '/pwa/verifier-comptes' },
         { label: '🔢 Comptes', path: '/pwa/comptes' },
         { label: '📔 Journaux', path: '/pwa/journaux' },
       ]
