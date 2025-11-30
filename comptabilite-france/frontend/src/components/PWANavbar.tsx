@@ -15,6 +15,7 @@ export default function PWANavbar() {
         { label: '📋 Gestion Écritures', path: '/pwa/gestion-ecritures' },
         { label: '⚖️ Balance', path: '/pwa/balance-comptable' },
         { label: '📈 Balance Progressive', path: '/pwa/balance-progressive-comptable' },
+        { label: '📘 Grand Livre', path: '/pwa/grand-livre-comptable' },
       ]
     },
     {
