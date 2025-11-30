@@ -30,7 +30,7 @@ export default function PlanComptablePage() {
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
   const [filterClasse, setFilterClasse] = useState<string>('');
-  const [editingId, setEditingId] = useState<number | null>(null);
+  const [editingId, setEditingId] = useState<string | null>(null);
   const [editLibelle, setEditLibelle] = useState('');
   const [editTauxTva, setEditTauxTva] = useState<string>('');
   const [editCompteCharge, setEditCompteCharge] = useState<string>('');
@@ -110,7 +110,8 @@ export default function PlanComptablePage() {
   };
 
   const handleEdit = (compte: Compte) => {
-    setEditingId(compte.id!);
+    const numeroCompte = compte.numeroCompte || compte.numero_compte || compte.numero || '';
+    setEditingId(numeroCompte);
     setEditLibelle(compte.libelle || compte.nom || '');
     const taux = compte.tauxTva ?? compte.taux_tva;
     setEditTauxTva(taux?.toString() || '');
@@ -118,27 +119,24 @@ export default function PlanComptablePage() {
     setEditCompteTva(compte.compteTva || compte.compte_tva || '');
   };
 
-  const handleSave = async (id: number) => {
+  const handleSave = async (numeroCompte: string) => {
     if (!entrepriseActiveId) return;
     try {
       const db = await getDB();
-      const compte = await db.get('comptes', id);
-      if (!compte) return;
+      const compte = await db.get('comptes', numeroCompte);
+      if (!compte) {
+        console.error('Compte non trouvé:', numeroCompte);
+        return;
+      }
 
       const updated = {
         ...compte,
         nom: editLibelle,
-        libelle: editLibelle,
         tauxTva: editTauxTva ? parseFloat(editTauxTva) : null,
         compteCharge: editCompteCharge || null,
         compteTva: editCompteTva || null,
         updatedAt: new Date().toISOString(),
       };
-
-      // Remove snake_case duplicates
-      delete (updated as any).taux_tva;
-      delete (updated as any).compte_charge;
-      delete (updated as any).compte_tva;
 
       await db.put('comptes', updated);
       setEditingId(null);
@@ -301,14 +299,14 @@ export default function PlanComptablePage() {
 
                   return (
                     <tr
-                      key={compte.id}
+                      key={numeroCompte}
                       className="hover:bg-blue-50 transition-colors"
                     >
                       <td className="px-4 py-3 text-sm font-mono font-semibold text-blue-600">
                         {numeroCompte}
                       </td>
                       <td className="px-4 py-3 text-sm">
-                        {editingId === compte.id ? (
+                        {editingId === numeroCompte ? (
                           <input
                             type="text"
                             value={editLibelle}
@@ -327,7 +325,7 @@ export default function PlanComptablePage() {
                         </span>
                       </td>
                       <td className="px-4 py-3 text-sm">
-                        {editingId === compte.id ? (
+                        {editingId === numeroCompte ? (
                           <select
                             value={editTauxTva}
                             onChange={(e) => setEditTauxTva(e.target.value)}
@@ -346,7 +344,7 @@ export default function PlanComptablePage() {
                         )}
                       </td>
                       <td className="px-4 py-3 text-sm">
-                        {editingId === compte.id ? (
+                        {editingId === numeroCompte ? (
                           <input
                             type="text"
                             value={editCompteCharge}
@@ -360,7 +358,7 @@ export default function PlanComptablePage() {
                         )}
                       </td>
                       <td className="px-4 py-3 text-sm">
-                        {editingId === compte.id ? (
+                        {editingId === numeroCompte ? (
                           <input
                             type="text"
                             value={editCompteTva}
@@ -374,10 +372,10 @@ export default function PlanComptablePage() {
                         )}
                       </td>
                       <td className="px-4 py-3 text-sm">
-                        {editingId === compte.id ? (
+                        {editingId === numeroCompte ? (
                           <div className="flex gap-2" onClick={(e) => e.stopPropagation()}>
                             <button
-                              onClick={() => handleSave(compte.id!)}
+                              onClick={() => handleSave(numeroCompte)}
                               className="px-3 py-1 bg-green-600 text-white rounded hover:bg-green-700 text-xs"
                             >
                               ✓ Enregistrer
