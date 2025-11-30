@@ -82,6 +82,13 @@ export default function BalanceComptablePWA() {
     loadInitialData();
   }, []);
 
+  // Charger la balance automatiquement quand l'entreprise est sélectionnée
+  useEffect(() => {
+    if (selectedEntrepriseId) {
+      loadBalance();
+    }
+  }, [selectedEntrepriseId, exerciceId, dateDebut, dateFin, classesSelectionnees, compteDebut, compteFin, inclureComptesVides]);
+
   const loadInitialData = async () => {
     try {
       const allEntreprises = await getAllEntreprises();
