@@ -31,7 +31,7 @@ export default function CorrigerAccents() {
       'Å"': 'œ',
       'Ã¦': 'æ',
       'Ã': 'Œ',
-      '�': '',
+      '�': 'é',
     };
 
     let result = text;

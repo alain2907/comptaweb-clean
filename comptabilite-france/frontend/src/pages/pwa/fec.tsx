@@ -90,23 +90,8 @@ export default function FECPWA() {
     return `${year}-${month}-${day}`;
   }
 
-  function parseFrenchDecimal(value: string): number {
-    if (!value || value === '') return 0;
-    return parseFloat(value.replace(',', '.'));
-  }
-
   function fixEncoding(text: string): string {
-    // Si le texte contient des � (caractère de remplacement), on essaie de décoder
-    if (text.includes('�')) {
-      try {
-        // Convertir en bytes puis redécoder en UTF-8
-        const bytes = new Uint8Array(text.split('').map(c => c.charCodeAt(0)));
-        const decoder = new TextDecoder('utf-8', { fatal: false });
-        text = decoder.decode(bytes);
-      } catch (e) {
-        // Si ça échoue, on continue avec les remplacements
-      }
-    }
+    if (!text) return text;
 
     const replacements: { [key: string]: string } = {
       'Ã©': 'é',
@@ -125,9 +110,10 @@ export default function FECPWA() {
       'Ã‰': 'É',
       'Ã€': 'À',
       'Ã‡': 'Ç',
-      'Ã´': 'ô',
-      'Ã¨': 'è',
-      '�': '', // Supprimer les caractères de remplacement restants
+      'Å"': 'œ',
+      'Ã¦': 'æ',
+      'Ã': 'Œ',
+      '�': 'é',
     };
 
     let result = text;
@@ -135,6 +121,11 @@ export default function FECPWA() {
       result = result.replace(new RegExp(bad, 'g'), good);
     }
     return result;
+  }
+
+  function parseFrenchDecimal(value: string): number {
+    if (!value || value === '') return 0;
+    return parseFloat(value.replace(',', '.'));
   }
 
   async function handleImportFEC() {
@@ -147,17 +138,9 @@ export default function FECPWA() {
     setResult(null);
 
     try {
-      // Lire le fichier avec l'encodage correct (ISO-8859-1 ou UTF-8)
+      // Lire le fichier avec l'encodage Windows-1252 (utilisé par les logiciels comptables français)
       const arrayBuffer = await file.arrayBuffer();
-      let content: string;
-
-      try {
-        // Essayer d'abord UTF-8
-        content = new TextDecoder('utf-8').decode(arrayBuffer);
-      } catch (e) {
-        // Sinon essayer ISO-8859-1 (Latin-1)
-        content = new TextDecoder('iso-8859-1').decode(arrayBuffer);
-      }
+      const content = new TextDecoder('windows-1252').decode(arrayBuffer);
       const lines = content.split('\n').filter((line) => line.trim() !== '');
 
       // Skip header
@@ -200,10 +183,20 @@ export default function FECPWA() {
 
       for (const numero of comptesACreer) {
         const fecLine = fecLines.find((l) => l.CompteNum === numero);
+        let type = 'autre';
+        if (numero.startsWith('1')) type = 'capitaux';
+        else if (numero.startsWith('2')) type = 'immobilisation';
+        else if (numero.startsWith('3')) type = 'stock';
+        else if (numero.startsWith('4')) type = 'tiers';
+        else if (numero.startsWith('5')) type = 'financier';
+        else if (numero.startsWith('6')) type = 'charge';
+        else if (numero.startsWith('7')) type = 'produit';
+        else if (numero.startsWith('8')) type = 'special';
+
         await createCompte({
           numero,
           nom: fecLine?.CompteLib || `Compte ${numero}`,
-          type: numero.startsWith('6') ? 'charge' : numero.startsWith('7') ? 'produit' : 'autre',
+          type,
         });
       }
 
