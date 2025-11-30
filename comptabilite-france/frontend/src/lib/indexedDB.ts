@@ -173,6 +173,9 @@ export async function getDB(): Promise<IDBPDatabase<ComptaDB>> {
   // Initialiser les journaux par défaut après l'ouverture
   await initJournauxDefautInternal(dbInstance);
 
+  // Normaliser les données (supprimer les doublons snake_case)
+  await normalizeDataInternal(dbInstance);
+
   return dbInstance;
 }
 
@@ -489,4 +492,84 @@ async function initJournauxDefautInternal(db: IDBPDatabase<ComptaDB>) {
 export async function initJournauxDefaut() {
   const db = await getDB();
   await initJournauxDefautInternal(db);
+}
+
+// ============= Migration / Nettoyage =============
+
+/**
+ * Normalise toutes les données (version interne - appelée au démarrage)
+ */
+async function normalizeDataInternal(db: IDBPDatabase<ComptaDB>) {
+  // Normaliser exercices
+  const allExercices = await db.getAll('exercices');
+  let cleanedEx = 0;
+  for (const exercice of allExercices) {
+    const hasSnakeCase = 'entreprise_id' in exercice || 'date_debut' in exercice || 'date_fin' in exercice;
+
+    if (hasSnakeCase) {
+      // Créer version nettoyée avec uniquement camelCase
+      const cleaned_exercice: any = {
+        id: exercice.id,
+        entrepriseId: exercice.entrepriseId || (exercice as any).entreprise_id,
+        annee: exercice.annee,
+        dateDebut: exercice.dateDebut || (exercice as any).date_debut,
+        dateFin: exercice.dateFin || (exercice as any).date_fin,
+        cloture: exercice.cloture,
+        createdAt: exercice.createdAt,
+        updatedAt: exercice.updatedAt,
+      };
+
+      await db.put('exercices', cleaned_exercice);
+      cleanedEx++;
+    }
+  }
+  if (cleanedEx > 0) {
+    console.log(`[IndexedDB] ${cleanedEx} exercice(s) normalisé(s) en camelCase`);
+  }
+
+  // Normaliser écritures
+  const allEcritures = await db.getAll('ecritures');
+  let cleanedEcr = 0;
+  for (const ecriture of allEcritures) {
+    const hasSnakeCase = 'exercice_id' in ecriture || 'compte_numero' in ecriture;
+
+    if (hasSnakeCase) {
+      // Créer version nettoyée
+      const cleaned_ecriture: any = {
+        id: ecriture.id,
+        exerciceId: ecriture.exerciceId || (ecriture as any).exercice_id,
+        date: ecriture.date,
+        journal: ecriture.journal,
+        pieceRef: ecriture.pieceRef,
+        libelle: ecriture.libelle,
+        debit: ecriture.debit,
+        credit: ecriture.credit,
+        compteNumero: ecriture.compteNumero || (ecriture as any).compte_numero,
+        createdAt: ecriture.createdAt,
+        updatedAt: ecriture.updatedAt,
+      };
+
+      await db.put('ecritures', cleaned_ecriture);
+      cleanedEcr++;
+    }
+  }
+  if (cleanedEcr > 0) {
+    console.log(`[IndexedDB] ${cleanedEcr} écriture(s) normalisée(s) en camelCase`);
+  }
+}
+
+/**
+ * Normalise les exercices pour utiliser uniquement camelCase (version publique)
+ */
+export async function normalizeExercices() {
+  const db = await getDB();
+  await normalizeDataInternal(db);
+}
+
+/**
+ * Normalise les écritures pour utiliser uniquement camelCase (version publique)
+ */
+export async function normalizeEcritures() {
+  const db = await getDB();
+  await normalizeDataInternal(db);
 }
