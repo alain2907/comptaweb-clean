@@ -7,7 +7,10 @@ interface Compte {
   id?: number;
   numero_compte?: string;
   numeroCompte?: string;
-  libelle: string;
+  numero?: string;
+  libelle?: string;
+  nom?: string;
+  type?: string;
   taux_tva?: number | null;
   tauxTva?: number | null;
   compte_charge?: string | null;
@@ -16,6 +19,8 @@ interface Compte {
   compteTva?: string | null;
   entreprise_id?: number;
   entrepriseId?: number;
+  createdAt?: string;
+  updatedAt?: string;
 }
 
 export default function PlanComptablePage() {
@@ -66,11 +71,8 @@ export default function PlanComptablePage() {
     try {
       const db = await getDB();
       const allComptes = await db.getAll('comptes');
-      const filtered = allComptes.filter((c: any) => {
-        const entId = c.entrepriseId || c.entreprise_id;
-        return entId === id;
-      });
-      setComptes(filtered);
+      // Les comptes dans la base n'ont pas d'entrepriseId, on les affiche tous
+      setComptes(allComptes);
     } catch (err) {
       console.error('Erreur chargement comptes:', err);
     } finally {
@@ -83,24 +85,25 @@ export default function PlanComptablePage() {
 
     if (searchTerm) {
       filtered = filtered.filter(c => {
-        const numero = c.numeroCompte || c.numero_compte || '';
+        const numero = c.numeroCompte || c.numero_compte || c.numero || '';
+        const libelle = c.libelle || c.nom || '';
         return (
           numero.toLowerCase().includes(searchTerm.toLowerCase()) ||
-          c.libelle.toLowerCase().includes(searchTerm.toLowerCase())
+          libelle.toLowerCase().includes(searchTerm.toLowerCase())
         );
       });
     }
 
     if (filterClasse) {
       filtered = filtered.filter(c => {
-        const numero = c.numeroCompte || c.numero_compte || '';
+        const numero = c.numeroCompte || c.numero_compte || c.numero || '';
         return numero.startsWith(filterClasse);
       });
     }
 
     filtered.sort((a, b) => {
-      const numA = a.numeroCompte || a.numero_compte || '';
-      const numB = b.numeroCompte || b.numero_compte || '';
+      const numA = a.numeroCompte || a.numero_compte || a.numero || '';
+      const numB = b.numeroCompte || b.numero_compte || b.numero || '';
       return numA.localeCompare(numB);
     });
     setFilteredComptes(filtered);
@@ -108,7 +111,7 @@ export default function PlanComptablePage() {
 
   const handleEdit = (compte: Compte) => {
     setEditingId(compte.id!);
-    setEditLibelle(compte.libelle);
+    setEditLibelle(compte.libelle || compte.nom || '');
     const taux = compte.tauxTva ?? compte.taux_tva;
     setEditTauxTva(taux?.toString() || '');
     setEditCompteCharge(compte.compteCharge || compte.compte_charge || '');
@@ -289,7 +292,8 @@ export default function PlanComptablePage() {
               </thead>
               <tbody className="divide-y divide-gray-200">
                 {filteredComptes.map((compte) => {
-                  const numeroCompte = compte.numeroCompte || compte.numero_compte || '';
+                  const numeroCompte = compte.numeroCompte || compte.numero_compte || compte.numero || '';
+                  const libelle = compte.libelle || compte.nom || '';
                   const tauxTva = compte.tauxTva ?? compte.taux_tva;
                   const compteCharge = compte.compteCharge || compte.compte_charge;
                   const compteTva = compte.compteTva || compte.compte_tva;
@@ -313,7 +317,7 @@ export default function PlanComptablePage() {
                             autoFocus
                           />
                         ) : (
-                          compte.libelle
+                          libelle
                         )}
                       </td>
                       <td className="px-4 py-3 text-sm text-gray-600">
