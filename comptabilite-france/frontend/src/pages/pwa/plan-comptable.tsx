@@ -127,6 +127,7 @@ export default function PlanComptablePage() {
 
       const updated = {
         ...compte,
+        nom: editLibelle,
         libelle: editLibelle,
         tauxTva: editTauxTva ? parseFloat(editTauxTva) : null,
         compteCharge: editCompteCharge || null,
