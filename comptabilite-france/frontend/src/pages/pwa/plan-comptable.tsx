@@ -155,6 +155,62 @@ export default function PlanComptablePage() {
     setEditCompteTva('');
   };
 
+  const recalculerTypes = async () => {
+    if (!confirm('Voulez-vous recalculer automatiquement le type de tous les comptes selon leur numéro ?')) {
+      return;
+    }
+
+    setLoading(true);
+    try {
+      const db = await getDB();
+      const allComptes = await db.getAll('comptes');
+      let nbModifies = 0;
+
+      for (const compte of allComptes) {
+        const numero = compte.numero || '';
+        let nouveauType = 'autre';
+
+        if (numero.startsWith('1')) {
+          nouveauType = 'capitaux';
+        } else if (numero.startsWith('2')) {
+          nouveauType = 'immobilisation';
+        } else if (numero.startsWith('3')) {
+          nouveauType = 'stock';
+        } else if (numero.startsWith('4')) {
+          nouveauType = 'tiers';
+        } else if (numero.startsWith('5')) {
+          nouveauType = 'financier';
+        } else if (numero.startsWith('6')) {
+          nouveauType = 'charge';
+        } else if (numero.startsWith('7')) {
+          nouveauType = 'produit';
+        } else if (numero.startsWith('8')) {
+          nouveauType = 'special';
+        }
+
+        if (compte.type !== nouveauType) {
+          const updated = {
+            ...compte,
+            type: nouveauType,
+            updatedAt: new Date().toISOString(),
+          };
+          await db.put('comptes', updated);
+          nbModifies++;
+        }
+      }
+
+      alert(`✓ ${nbModifies} compte(s) mis à jour`);
+      if (entrepriseActiveId) {
+        loadComptes(entrepriseActiveId);
+      }
+    } catch (err) {
+      console.error('Erreur recalcul types:', err);
+      alert('Erreur lors du recalcul des types');
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const getClasseName = (numero: string) => {
     const classe = numero[0];
     const classNames: { [key: string]: string } = {
@@ -228,6 +284,12 @@ export default function PlanComptablePage() {
                 Entreprise : <span className="font-semibold">{entrepriseNom}</span>
               </p>
             </div>
+            <button
+              onClick={recalculerTypes}
+              className="px-4 py-2 bg-purple-600 text-white rounded-md hover:bg-purple-700 flex items-center gap-2"
+            >
+              🔄 Recalculer types
+            </button>
           </div>
 
           {/* Filtres */}

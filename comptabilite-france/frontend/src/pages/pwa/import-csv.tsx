@@ -270,10 +270,29 @@ export default function ImportCSVPWA() {
       });
 
       for (const numeroCompte of comptesACreer) {
+        let type = 'autre';
+        if (numeroCompte.startsWith('1')) {
+          type = 'capitaux';
+        } else if (numeroCompte.startsWith('2')) {
+          type = 'immobilisation';
+        } else if (numeroCompte.startsWith('3')) {
+          type = 'stock';
+        } else if (numeroCompte.startsWith('4')) {
+          type = 'tiers';
+        } else if (numeroCompte.startsWith('5')) {
+          type = 'financier';
+        } else if (numeroCompte.startsWith('6')) {
+          type = 'charge';
+        } else if (numeroCompte.startsWith('7')) {
+          type = 'produit';
+        } else if (numeroCompte.startsWith('8')) {
+          type = 'special';
+        }
+
         await createCompte({
           numero: numeroCompte,
           nom: `Compte ${numeroCompte}`,
-          type: numeroCompte.startsWith('6') ? 'charge' : 'produit',
+          type: type,
         });
       }
 
