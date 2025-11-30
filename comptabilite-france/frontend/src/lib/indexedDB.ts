@@ -73,10 +73,20 @@ interface ComptaDB extends DBSchema {
     };
     indexes: { 'by-type': string };
   };
+  journaux: {
+    key: string;
+    value: {
+      code: string;
+      libelle: string;
+      type: string;
+      createdAt: string;
+      updatedAt: string;
+    };
+  };
 }
 
 const DB_NAME = 'ComptabiliteFrance';
-const DB_VERSION = 3;
+const DB_VERSION = 4;
 
 let dbInstance: IDBPDatabase<ComptaDB> | null = null;
 
@@ -150,8 +160,18 @@ export async function getDB(): Promise<IDBPDatabase<ComptaDB>> {
         });
         compteStore.createIndex('by-type', 'type');
       }
+
+      // Store Journaux
+      if (!db.objectStoreNames.contains('journaux')) {
+        db.createObjectStore('journaux', {
+          keyPath: 'code',
+        });
+      }
     },
   });
+
+  // Initialiser les journaux par défaut après l'ouverture
+  await initJournauxDefautInternal(dbInstance);
 
   return dbInstance;
 }
@@ -391,4 +411,82 @@ export async function updateCompte(numero: string, data: Partial<ComptaDB['compt
 export async function deleteCompte(numero: string) {
   const db = await getDB();
   await db.delete('comptes', numero);
+}
+
+// ============= CRUD Journaux =============
+
+export async function getAllJournaux() {
+  const db = await getDB();
+  return db.getAll('journaux');
+}
+
+export async function getJournal(code: string) {
+  const db = await getDB();
+  return db.get('journaux', code);
+}
+
+export async function createJournal(data: Omit<ComptaDB['journaux']['value'], 'createdAt' | 'updatedAt'>) {
+  const db = await getDB();
+  const now = new Date().toISOString();
+
+  const journalData: ComptaDB['journaux']['value'] = {
+    ...data,
+    createdAt: now,
+    updatedAt: now,
+  };
+
+  await db.add('journaux', journalData);
+  return journalData;
+}
+
+export async function updateJournal(code: string, data: Partial<ComptaDB['journaux']['value']>) {
+  const db = await getDB();
+  const existing = await db.get('journaux', code);
+  if (!existing) throw new Error(`Journal ${code} not found`);
+
+  const updated: ComptaDB['journaux']['value'] = {
+    ...existing,
+    ...data,
+    code,
+    updatedAt: new Date().toISOString(),
+  };
+
+  await db.put('journaux', updated);
+  return updated;
+}
+
+export async function deleteJournal(code: string) {
+  const db = await getDB();
+  await db.delete('journaux', code);
+}
+
+// Initialiser les journaux par défaut (version interne)
+async function initJournauxDefautInternal(db: IDBPDatabase<ComptaDB>) {
+  const existingJournaux = await db.getAll('journaux');
+
+  if (existingJournaux.length === 0) {
+    const journauxDefaut = [
+      { code: 'AC', libelle: 'Achats', type: 'achats' },
+      { code: 'VE', libelle: 'Ventes', type: 'ventes' },
+      { code: 'BQ', libelle: 'Banque', type: 'tresorerie' },
+      { code: 'CA', libelle: 'Caisse', type: 'tresorerie' },
+      { code: 'OD', libelle: 'Opérations Diverses', type: 'operations_diverses' },
+    ];
+
+    const now = new Date().toISOString();
+    for (const journal of journauxDefaut) {
+      await db.add('journaux', {
+        ...journal,
+        createdAt: now,
+        updatedAt: now,
+      });
+    }
+    console.log('[IndexedDB] 5 journaux par défaut créés');
+  }
+}
+
+// Initialiser les journaux par défaut (version publique)
+export async function initJournauxDefaut() {
+  const db = await getDB();
+  await initJournauxDefautInternal(db);
 }
