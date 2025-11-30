@@ -25,6 +25,7 @@ export default function PWANavbar() {
         { label: '⚖️ Balance', path: '/pwa/balance-comptable' },
         { label: '📈 Balance Progressive', path: '/pwa/balance-progressive-comptable' },
         { label: '📘 Grand Livre', path: '/pwa/grand-livre-comptable' },
+        { label: '📊 Compte Résultat CERFA', path: '/pwa/compte-resultat-cerfa' },
       ]
     },
     {
