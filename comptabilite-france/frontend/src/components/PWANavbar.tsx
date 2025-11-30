@@ -41,8 +41,14 @@ export default function PWANavbar() {
         { label: '📄 Factures Auto', path: '/pwa/generation-factures-auto' },
       ]
     },
-    { label: '💾 Backup', path: '/pwa/backup' },
-    { label: '🗄️ Database', path: '/pwa/database' },
+    {
+      label: '🛠️ Outils',
+      submenu: [
+        { label: '💾 Backup', path: '/pwa/backup' },
+        { label: '🗄️ Database', path: '/pwa/database' },
+        { label: '🔧 Corriger Accents', path: '/pwa/corriger-accents' },
+      ]
+    },
   ];
 
   const handleMenuClick = (item: any) => {
