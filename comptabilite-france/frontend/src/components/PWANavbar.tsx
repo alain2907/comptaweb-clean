@@ -13,6 +13,7 @@ export default function PWANavbar() {
       submenu: [
         { label: '✍️ Saisie', path: '/pwa/ecritures' },
         { label: '📋 Gestion Écritures', path: '/pwa/gestion-ecritures' },
+        { label: '📖 Plan Comptable', path: '/pwa/plan-comptable' },
         { label: '⚖️ Balance', path: '/pwa/balance-comptable' },
         { label: '📈 Balance Progressive', path: '/pwa/balance-progressive-comptable' },
         { label: '📘 Grand Livre', path: '/pwa/grand-livre-comptable' },
