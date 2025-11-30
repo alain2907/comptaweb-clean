@@ -24,6 +24,12 @@ export default function PWANavbar() {
         { label: '📊 Import CSV', path: '/pwa/import-csv' },
       ]
     },
+    {
+      label: '⚡ Génération',
+      submenu: [
+        { label: '📄 Factures Auto', path: '/pwa/generation-factures-auto' },
+      ]
+    },
     { label: '💾 Backup', path: '/pwa/backup' },
     { label: '🗄️ Database', path: '/pwa/database' },
   ];
