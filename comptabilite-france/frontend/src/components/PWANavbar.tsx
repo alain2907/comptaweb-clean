@@ -9,11 +9,18 @@ export default function PWANavbar() {
     { label: '🏠 Dashboard', path: '/pwa' },
     { label: '🏢 Entreprises', path: '/pwa/entreprises' },
     {
+      label: '⚙️ Paramétrage',
+      submenu: [
+        { label: '📖 Plan Comptable', path: '/pwa/plan-comptable' },
+        { label: '🔢 Comptes', path: '/pwa/comptes' },
+        { label: '📔 Journaux', path: '/pwa/journaux' },
+      ]
+    },
+    {
       label: '📊 États',
       submenu: [
         { label: '✍️ Saisie', path: '/pwa/ecritures' },
         { label: '📋 Gestion Écritures', path: '/pwa/gestion-ecritures' },
-        { label: '📖 Plan Comptable', path: '/pwa/plan-comptable' },
         { label: '⚖️ Balance', path: '/pwa/balance-comptable' },
         { label: '📈 Balance Progressive', path: '/pwa/balance-progressive-comptable' },
         { label: '📘 Grand Livre', path: '/pwa/grand-livre-comptable' },
