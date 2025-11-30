@@ -56,7 +56,17 @@ export default function FECPWA() {
   async function loadData() {
     const data = await getAllEntreprises();
     setEntreprises(data);
-    if (data.length > 0) {
+
+    // Récupérer l'entreprise et l'exercice actifs depuis localStorage
+    const entrepriseActiveId = localStorage.getItem('pwa_entreprise_active_id');
+    const exerciceActiveId = localStorage.getItem('pwa_exercice_actif_id');
+
+    if (entrepriseActiveId) {
+      setSelectedEntreprise(Number(entrepriseActiveId));
+      if (exerciceActiveId) {
+        setSelectedExercice(Number(exerciceActiveId));
+      }
+    } else if (data.length > 0) {
       setSelectedEntreprise(data[0].id);
     }
   }
