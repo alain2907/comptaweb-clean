@@ -25,6 +25,7 @@ export default function PWANavbar() {
       ]
     },
     { label: '💾 Backup', path: '/pwa/backup' },
+    { label: '🗄️ Database', path: '/pwa/database' },
   ];
 
   const handleMenuClick = (item: any) => {
