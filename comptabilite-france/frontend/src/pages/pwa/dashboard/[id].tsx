@@ -101,9 +101,25 @@ export default function PWADashboardPage() {
       setEntreprise(entrepriseData);
       setEditedEntreprise(entrepriseData);
 
+      // Enregistrer l'entreprise active dans localStorage pour les autres pages PWA
+      localStorage.setItem('pwa_entreprise_active_id', String(id));
+
       const exercicesData = await getExercicesByEntreprise(Number(id));
       console.log('[Dashboard] Exercices chargés:', exercicesData);
       setExercices(exercicesData);
+
+      // Si un exercice est spécifié dans l'URL, l'enregistrer aussi
+      if (exercice) {
+        localStorage.setItem('pwa_exercice_actif_id', String(exercice));
+      } else if (exercicesData.length > 0) {
+        // Sinon, prendre le plus récent non clôturé
+        const exerciceEnCours = exercicesData
+          .sort((a: any, b: any) => b.annee - a.annee)
+          .find((ex: any) => !ex.cloture) || exercicesData[0];
+        if (exerciceEnCours) {
+          localStorage.setItem('pwa_exercice_actif_id', String(exerciceEnCours.id));
+        }
+      }
     } catch (err) {
       console.error('Erreur chargement entreprise:', err);
     } finally {

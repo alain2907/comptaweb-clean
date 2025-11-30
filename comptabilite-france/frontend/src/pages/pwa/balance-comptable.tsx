@@ -103,9 +103,52 @@ export default function BalanceComptablePWA() {
 
       setExercices(uniqueExercices);
 
-      // Sélectionner la première entreprise par défaut
-      if (allEntreprises.length > 0) {
-        setSelectedEntrepriseId(allEntreprises[0].id);
+      // Récupérer l'entreprise et l'exercice depuis localStorage (défini par le dashboard)
+      const entrepriseActiveId = localStorage.getItem('pwa_entreprise_active_id');
+      const exerciceActiveId = localStorage.getItem('pwa_exercice_actif_id');
+
+      if (entrepriseActiveId) {
+        setSelectedEntrepriseId(Number(entrepriseActiveId));
+
+        if (exerciceActiveId) {
+          setExerciceId(Number(exerciceActiveId));
+        } else {
+          // Trouver l'exercice en cours de cette entreprise (le plus récent non clôturé)
+          const exercicesEntreprise = uniqueExercices.filter((ex: any) => {
+            const entId = ex.entrepriseId || ex.entreprise_id;
+            return entId === Number(entrepriseActiveId);
+          });
+
+          // Trier par année décroissante et prendre le premier non clôturé
+          const exerciceEnCours = exercicesEntreprise
+            .sort((a: any, b: any) => b.annee - a.annee)
+            .find((ex: any) => !ex.cloture) || exercicesEntreprise[0];
+
+          if (exerciceEnCours) {
+            setExerciceId(exerciceEnCours.id);
+          }
+        }
+      } else {
+        // Fallback : sélectionner l'entreprise active (celle marquée comme active) ou la première
+        const entrepriseActive = allEntreprises.find((e: any) => e.actif === true) || allEntreprises[0];
+
+        if (entrepriseActive) {
+          setSelectedEntrepriseId(entrepriseActive.id);
+
+          // Trouver l'exercice en cours
+          const exercicesEntreprise = uniqueExercices.filter((ex: any) => {
+            const entId = ex.entrepriseId || ex.entreprise_id;
+            return entId === entrepriseActive.id;
+          });
+
+          const exerciceEnCours = exercicesEntreprise
+            .sort((a: any, b: any) => b.annee - a.annee)
+            .find((ex: any) => !ex.cloture) || exercicesEntreprise[0];
+
+          if (exerciceEnCours) {
+            setExerciceId(exerciceEnCours.id);
+          }
+        }
       }
     } catch (err) {
       console.error('Erreur chargement données:', err);
@@ -409,25 +452,6 @@ export default function BalanceComptablePWA() {
         <div className="bg-white rounded-lg shadow-lg p-8">
           <div className="mb-6">
             <h2 className="text-2xl font-bold text-gray-900 mb-2">Balance Comptable</h2>
-
-            {/* Sélection entreprise */}
-            <div className="mb-4">
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                Entreprise
-              </label>
-              <select
-                value={selectedEntrepriseId || ''}
-                onChange={(e) => setSelectedEntrepriseId(Number(e.target.value))}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
-              >
-                <option value="">Sélectionner une entreprise</option>
-                {entreprises.map((ent) => (
-                  <option key={ent.id} value={ent.id}>
-                    {ent.raison_sociale || ent.nom}
-                  </option>
-                ))}
-              </select>
-            </div>
 
             {selectedEntreprise && (
               <p className="text-gray-600">
