@@ -96,6 +96,18 @@ export default function FECPWA() {
   }
 
   function fixEncoding(text: string): string {
+    // Si le texte contient des � (caractère de remplacement), on essaie de décoder
+    if (text.includes('�')) {
+      try {
+        // Convertir en bytes puis redécoder en UTF-8
+        const bytes = new Uint8Array(text.split('').map(c => c.charCodeAt(0)));
+        const decoder = new TextDecoder('utf-8', { fatal: false });
+        text = decoder.decode(bytes);
+      } catch (e) {
+        // Si ça échoue, on continue avec les remplacements
+      }
+    }
+
     const replacements: { [key: string]: string } = {
       'Ã©': 'é',
       'Ã¨': 'è',
@@ -113,6 +125,9 @@ export default function FECPWA() {
       'Ã‰': 'É',
       'Ã€': 'À',
       'Ã‡': 'Ç',
+      'Ã´': 'ô',
+      'Ã¨': 'è',
+      '�': '', // Supprimer les caractères de remplacement restants
     };
 
     let result = text;
@@ -132,7 +147,17 @@ export default function FECPWA() {
     setResult(null);
 
     try {
-      const content = await file.text();
+      // Lire le fichier avec l'encodage correct (ISO-8859-1 ou UTF-8)
+      const arrayBuffer = await file.arrayBuffer();
+      let content: string;
+
+      try {
+        // Essayer d'abord UTF-8
+        content = new TextDecoder('utf-8').decode(arrayBuffer);
+      } catch (e) {
+        // Sinon essayer ISO-8859-1 (Latin-1)
+        content = new TextDecoder('iso-8859-1').decode(arrayBuffer);
+      }
       const lines = content.split('\n').filter((line) => line.trim() !== '');
 
       // Skip header
