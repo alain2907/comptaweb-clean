@@ -49,6 +49,11 @@ export default function GestionEcrituresPWA() {
     setLoading(true);
     try {
       const allEcritures = await getAllEcritures();
+      console.log('[Gestion Écritures] Total écritures dans IndexedDB:', allEcritures.length);
+      console.log('[Gestion Écritures] Première écriture (structure):', allEcritures[0]);
+      console.log('[Gestion Écritures] Entreprise sélectionnée:', selectedEntrepriseId);
+      console.log('[Gestion Écritures] Exercice sélectionné:', selectedExerciceId);
+      console.log('[Gestion Écritures] Exercices disponibles:', exercices);
 
       // Filtrer par entreprise/exercice
       let filtered = allEcritures;
@@ -56,6 +61,7 @@ export default function GestionEcrituresPWA() {
       if (selectedExerciceId) {
         filtered = filtered.filter((e: any) => {
           const exId = e.exerciceId || e.exercice_id;
+          console.log(`  Écriture ${e.id}: exerciceId=${exId}, match=${exId === selectedExerciceId}`);
           return exId === selectedExerciceId;
         });
       } else if (selectedEntrepriseId) {
@@ -65,12 +71,17 @@ export default function GestionEcrituresPWA() {
           return entId === selectedEntrepriseId;
         });
         const exerciceIds = exercicesEntreprise.map((ex: any) => ex.id);
+        console.log('[Gestion Écritures] Exercices de l\'entreprise:', exerciceIds);
 
         filtered = filtered.filter((e: any) => {
           const exId = e.exerciceId || e.exercice_id;
-          return exerciceIds.includes(exId);
+          const match = exerciceIds.includes(exId);
+          console.log(`  Écriture ${e.id}: exerciceId=${exId}, match=${match}`);
+          return match;
         });
       }
+
+      console.log('[Gestion Écritures] Écritures après filtrage:', filtered.length);
 
       // Trier par date décroissante
       filtered.sort((a: any, b: any) => {
