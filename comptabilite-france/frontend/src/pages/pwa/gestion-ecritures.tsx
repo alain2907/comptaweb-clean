@@ -208,7 +208,7 @@ export default function GestionEcrituresPWA() {
             </button>
           </div>
 
-          {/* Liste des écritures */}
+          {/* Liste des écritures - Vue Excel complète */}
           {loading ? (
             <div className="text-center py-12">
               <p className="text-gray-500">Chargement...</p>
@@ -218,64 +218,134 @@ export default function GestionEcrituresPWA() {
               <p className="text-gray-500">Aucune écriture trouvée</p>
             </div>
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full">
+            <div className="overflow-x-auto border border-gray-300 rounded-lg">
+              <table className="w-full text-xs border-collapse" style={{ minWidth: '1800px' }}>
                 <thead>
                   <tr className="bg-gradient-to-r from-blue-600 to-blue-700 text-white">
-                    <th className="px-4 py-3 text-left text-sm font-semibold">ID</th>
-                    <th className="px-4 py-3 text-left text-sm font-semibold">Date</th>
-                    <th className="px-4 py-3 text-left text-sm font-semibold">Libellé</th>
-                    <th className="px-4 py-3 text-left text-sm font-semibold">Compte</th>
-                    <th className="px-4 py-3 text-right text-sm font-semibold">Débit</th>
-                    <th className="px-4 py-3 text-right text-sm font-semibold">Crédit</th>
-                    <th className="px-4 py-3 text-center text-sm font-semibold">Journal</th>
-                    <th className="px-4 py-3 text-center text-sm font-semibold">N° Pièce</th>
-                    <th className="px-4 py-3 text-center text-sm font-semibold">Actions</th>
+                    <th className="px-2 py-2 text-left font-semibold border-r border-blue-500 sticky left-0 bg-blue-600 z-10">ID</th>
+                    <th className="px-2 py-2 text-left font-semibold border-r border-blue-500">Exercice ID</th>
+                    <th className="px-2 py-2 text-left font-semibold border-r border-blue-500">Date</th>
+                    <th className="px-2 py-2 text-left font-semibold border-r border-blue-500">Journal</th>
+                    <th className="px-2 py-2 text-left font-semibold border-r border-blue-500">N° Pièce</th>
+                    <th className="px-2 py-2 text-left font-semibold border-r border-blue-500 min-w-[200px]">Libellé</th>
+                    <th className="px-2 py-2 text-left font-semibold border-r border-blue-500">Compte</th>
+                    <th className="px-2 py-2 text-left font-semibold border-r border-blue-500 min-w-[150px]">Libellé Compte</th>
+                    <th className="px-2 py-2 text-right font-semibold border-r border-blue-500">Débit</th>
+                    <th className="px-2 py-2 text-right font-semibold border-r border-blue-500">Crédit</th>
+                    <th className="px-2 py-2 text-right font-semibold border-r border-blue-500">Montant</th>
+                    <th className="px-2 py-2 text-left font-semibold border-r border-blue-500">Type TVA</th>
+                    <th className="px-2 py-2 text-right font-semibold border-r border-blue-500">Taux TVA</th>
+                    <th className="px-2 py-2 text-right font-semibold border-r border-blue-500">Montant HT</th>
+                    <th className="px-2 py-2 text-right font-semibold border-r border-blue-500">Montant TVA</th>
+                    <th className="px-2 py-2 text-right font-semibold border-r border-blue-500">Montant TTC</th>
+                    <th className="px-2 py-2 text-left font-semibold border-r border-blue-500">Sens</th>
+                    <th className="px-2 py-2 text-left font-semibold border-r border-blue-500">Lettrage</th>
+                    <th className="px-2 py-2 text-left font-semibold border-r border-blue-500">Date Création</th>
+                    <th className="px-2 py-2 text-center font-semibold">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-gray-200">
-                  {ecritures.map((ecriture) => {
-                    const date = new Date(ecriture.dateEcriture || ecriture.date_ecriture || ecriture.date);
-                    const compte = ecriture.compteNumero || ecriture.compte_numero || ecriture.numeroCompte || ecriture.numero_compte || '-';
-                    const debit = ecriture.debit || 0;
-                    const credit = ecriture.credit || 0;
+                <tbody className="bg-white">
+                  {ecritures.map((ecriture, idx) => {
+                    // Support both camelCase and snake_case
+                    const id = ecriture.id;
+                    const exerciceId = ecriture.exerciceId || ecriture.exercice_id || '-';
+                    const date = ecriture.dateEcriture || ecriture.date_ecriture || ecriture.date || '';
                     const journal = ecriture.journalCode || ecriture.journal_code || ecriture.journal || '-';
                     const numeroPiece = ecriture.numeroPiece || ecriture.numero_piece || ecriture.pieceRef || '-';
+                    const libelle = ecriture.libelle || '-';
+                    const compte = ecriture.compteNumero || ecriture.compte_numero || ecriture.numeroCompte || ecriture.numero_compte || '-';
+                    const libelleCompte = ecriture.libelleCompte || ecriture.libelle_compte || '-';
+                    const debit = ecriture.debit || 0;
+                    const credit = ecriture.credit || 0;
+                    const montant = ecriture.montant || debit || credit || 0;
+                    const typeTva = ecriture.typeTva || ecriture.type_tva || '-';
+                    const tauxTva = ecriture.tauxTva || ecriture.taux_tva || 0;
+                    const montantHT = ecriture.montantHT || ecriture.montant_ht || 0;
+                    const montantTVA = ecriture.montantTVA || ecriture.montant_tva || 0;
+                    const montantTTC = ecriture.montantTTC || ecriture.montant_ttc || 0;
+                    const sens = ecriture.sens || (debit > 0 ? 'D' : credit > 0 ? 'C' : '-');
+                    const lettrage = ecriture.lettrage || '-';
+                    const dateCreation = ecriture.dateCreation || ecriture.date_creation || ecriture.createdAt || '-';
+
+                    const rowBg = idx % 2 === 0 ? 'bg-white' : 'bg-gray-50';
 
                     return (
-                      <tr key={ecriture.id} className="hover:bg-blue-50 transition-colors">
-                        <td className="px-4 py-3 text-sm text-gray-600 font-mono">
-                          {ecriture.id}
+                      <tr key={id} className={`${rowBg} hover:bg-blue-50 border-b border-gray-200`}>
+                        <td className="px-2 py-2 font-mono text-gray-700 border-r border-gray-200 sticky left-0 bg-inherit font-semibold">
+                          {id}
                         </td>
-                        <td className="px-4 py-3 text-sm">
-                          {date.toLocaleDateString('fr-FR')}
+                        <td className="px-2 py-2 font-mono text-gray-600 border-r border-gray-200">
+                          {exerciceId}
                         </td>
-                        <td className="px-4 py-3 text-sm">
-                          {ecriture.libelle || '-'}
+                        <td className="px-2 py-2 whitespace-nowrap border-r border-gray-200">
+                          {date ? new Date(date).toLocaleDateString('fr-FR') : '-'}
                         </td>
-                        <td className="px-4 py-3 text-sm font-mono text-blue-600">
-                          {compte}
-                        </td>
-                        <td className="px-4 py-3 text-sm text-right font-mono text-green-700">
-                          {debit > 0 ? debit.toFixed(2) : '-'}
-                        </td>
-                        <td className="px-4 py-3 text-sm text-right font-mono text-red-700">
-                          {credit > 0 ? credit.toFixed(2) : '-'}
-                        </td>
-                        <td className="px-4 py-3 text-sm text-center">
-                          <span className="px-2 py-1 bg-gray-100 text-gray-700 text-xs rounded">
+                        <td className="px-2 py-2 border-r border-gray-200">
+                          <span className="px-1.5 py-0.5 bg-blue-100 text-blue-800 rounded font-mono">
                             {journal}
                           </span>
                         </td>
-                        <td className="px-4 py-3 text-sm text-center font-mono text-gray-600">
+                        <td className="px-2 py-2 font-mono text-gray-600 border-r border-gray-200">
                           {numeroPiece}
                         </td>
-                        <td className="px-4 py-3 text-center">
+                        <td className="px-2 py-2 border-r border-gray-200 text-gray-800">
+                          {libelle}
+                        </td>
+                        <td className="px-2 py-2 font-mono text-blue-600 font-semibold border-r border-gray-200">
+                          {compte}
+                        </td>
+                        <td className="px-2 py-2 text-gray-700 border-r border-gray-200">
+                          {libelleCompte}
+                        </td>
+                        <td className="px-2 py-2 text-right font-mono border-r border-gray-200">
+                          {debit > 0 ? <span className="text-green-700 font-semibold">{debit.toFixed(2)} €</span> : '-'}
+                        </td>
+                        <td className="px-2 py-2 text-right font-mono border-r border-gray-200">
+                          {credit > 0 ? <span className="text-red-700 font-semibold">{credit.toFixed(2)} €</span> : '-'}
+                        </td>
+                        <td className="px-2 py-2 text-right font-mono text-gray-700 border-r border-gray-200">
+                          {montant > 0 ? `${montant.toFixed(2)} €` : '-'}
+                        </td>
+                        <td className="px-2 py-2 border-r border-gray-200">
+                          {typeTva !== '-' ? (
+                            <span className="px-1.5 py-0.5 bg-purple-100 text-purple-800 rounded text-xs">
+                              {typeTva}
+                            </span>
+                          ) : '-'}
+                        </td>
+                        <td className="px-2 py-2 text-right font-mono text-gray-600 border-r border-gray-200">
+                          {tauxTva > 0 ? `${tauxTva}%` : '-'}
+                        </td>
+                        <td className="px-2 py-2 text-right font-mono text-gray-600 border-r border-gray-200">
+                          {montantHT > 0 ? `${montantHT.toFixed(2)} €` : '-'}
+                        </td>
+                        <td className="px-2 py-2 text-right font-mono text-gray-600 border-r border-gray-200">
+                          {montantTVA > 0 ? `${montantTVA.toFixed(2)} €` : '-'}
+                        </td>
+                        <td className="px-2 py-2 text-right font-mono text-gray-600 border-r border-gray-200">
+                          {montantTTC > 0 ? `${montantTTC.toFixed(2)} €` : '-'}
+                        </td>
+                        <td className="px-2 py-2 text-center font-mono border-r border-gray-200">
+                          <span className={`px-2 py-0.5 rounded font-semibold ${
+                            sens === 'D' ? 'bg-green-100 text-green-800' :
+                            sens === 'C' ? 'bg-red-100 text-red-800' :
+                            'bg-gray-100 text-gray-600'
+                          }`}>
+                            {sens}
+                          </span>
+                        </td>
+                        <td className="px-2 py-2 font-mono text-gray-600 border-r border-gray-200">
+                          {lettrage}
+                        </td>
+                        <td className="px-2 py-2 text-xs text-gray-500 whitespace-nowrap border-r border-gray-200">
+                          {dateCreation !== '-' ? new Date(dateCreation).toLocaleString('fr-FR') : '-'}
+                        </td>
+                        <td className="px-2 py-2 text-center">
                           <button
-                            onClick={() => handleDelete(ecriture.id)}
-                            className="px-3 py-1 bg-red-100 text-red-700 text-xs rounded hover:bg-red-200"
+                            onClick={() => handleDelete(id)}
+                            className="px-2 py-1 bg-red-100 text-red-700 text-xs rounded hover:bg-red-200 font-semibold"
                           >
-                            Supprimer
+                            ✕
                           </button>
                         </td>
                       </tr>
