@@ -354,39 +354,6 @@ export default function FECPWA() {
         </div>
 
         <div className="bg-white rounded-lg shadow p-6">
-          {/* Selection commune */}
-          <div className="space-y-4 mb-6">
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Entreprise</label>
-              <select
-                value={selectedEntreprise || ''}
-                onChange={(e) => setSelectedEntreprise(Number(e.target.value))}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
-              >
-                {entreprises.map((e) => (
-                  <option key={e.id} value={e.id}>
-                    {e.nom}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Exercice</label>
-              <select
-                value={selectedExercice || ''}
-                onChange={(e) => setSelectedExercice(Number(e.target.value))}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
-              >
-                {exercices.map((ex) => (
-                  <option key={ex.id} value={ex.id}>
-                    Exercice {ex.annee}
-                  </option>
-                ))}
-              </select>
-            </div>
-          </div>
-
           {/* Import */}
           {mode === 'import' && (
             <div className="space-y-4">
