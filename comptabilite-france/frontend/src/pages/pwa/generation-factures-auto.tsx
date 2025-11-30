@@ -6,6 +6,7 @@ import {
   getAllExercices,
   getAllEcritures,
   getAllComptes,
+  createCompte,
   createEcriture,
 } from '../../lib/storageAdapter';
 
@@ -234,6 +235,43 @@ export default function GenerationFacturesAutoPWA() {
 
     setLoading(true);
     try {
+      // 1. Collecter tous les comptes utilisés
+      const comptesUtilises = new Set<string>();
+      factures.forEach(facture => {
+        comptesUtilises.add(facture.compteClient);
+        comptesUtilises.add(facture.compteProduit);
+        if (facture.tauxTVA > 0) {
+          comptesUtilises.add(facture.compteTVA);
+        }
+      });
+
+      // 2. Vérifier quels comptes existent déjà
+      const comptesExistants = await getAllComptes();
+      const numerosExistants = new Set(comptesExistants.map((c: any) => c.numero || c.numeroCompte || c.numero_compte));
+
+      // 3. Créer les comptes manquants
+      for (const numeroCompte of comptesUtilises) {
+        if (!numerosExistants.has(numeroCompte)) {
+          let type = 'produit';
+          if (numeroCompte.startsWith('6')) {
+            type = 'charge';
+          } else if (numeroCompte.startsWith('4')) {
+            type = 'tiers';
+          } else if (numeroCompte.startsWith('5')) {
+            type = 'financier';
+          } else if (numeroCompte.startsWith('7')) {
+            type = 'produit';
+          }
+
+          await createCompte({
+            numero: numeroCompte,
+            nom: `Compte ${numeroCompte}`,
+            type: type,
+          });
+          console.log(`[GenFactures] Compte créé: ${numeroCompte}`);
+        }
+      }
+
       let nbCreees = 0;
 
       for (const facture of factures) {
