@@ -84,7 +84,7 @@ export default function DatabaseViewer() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-blue-50">
       <PWANavbar />
-      <div className="max-w-full mx-auto p-4 pt-20">
+      <div className="max-w-full mx-auto p-4 pt-24">
         <div className="bg-white rounded-lg shadow-lg p-6">
           <div className="mb-6">
             <h2 className="text-2xl font-bold text-gray-900">🗄️ Navigateur IndexedDB</h2>

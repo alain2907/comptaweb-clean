@@ -112,7 +112,7 @@ export default function GestionEcrituresPWA() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-blue-50">
       <PWANavbar />
-      <div className="max-w-full mx-auto p-4 pt-20">
+      <div className="max-w-full mx-auto p-4 pt-24">
         <div className="bg-white rounded-lg shadow-lg p-6">
           <h2 className="text-2xl font-bold text-gray-900 mb-6">Vue Base de Données IndexedDB</h2>
 
