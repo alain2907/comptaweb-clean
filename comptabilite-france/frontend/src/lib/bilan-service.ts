@@ -161,6 +161,22 @@ async function calculerBalanceParCompte(
     );
   }
 
+  // Debug: afficher les soldes des classes 1-7
+  console.log('\n[BALANCE DEBUG] Récapitulatif par classe:');
+  const recapClasses = new Map<string, number>();
+  for (const [compte, solde] of balance.entries()) {
+    const classe = compte.charAt(0);
+    const currentTotal = recapClasses.get(classe) || 0;
+    recapClasses.set(classe, currentTotal + solde);
+  }
+
+  for (let i = 1; i <= 7; i++) {
+    const classe = i.toString();
+    const total = recapClasses.get(classe) || 0;
+    console.log(`Classe ${classe}: ${total.toFixed(2)} €`);
+  }
+  console.log('');
+
   return balance;
 }
 
