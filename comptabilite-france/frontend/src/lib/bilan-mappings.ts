@@ -902,7 +902,7 @@ export const BILAN_MAPPINGS: BilanMapping[] = [
     ordre_affichage: 150,
     compte_debut: null,
     compte_fin: null,
-    comptes_specifiques: null,
+    comptes_specifiques: '{"type":"somme_lignes","codes":["BL","BN","BP","BR","BT","BV","BX","BZ","CB","CD","CF","CH"]}',
     actif: true,
   },
   {
