@@ -62,9 +62,6 @@ export async function calculerCompteResultat(params: {
   // Construire les lignes du compte de résultat
   const lignes: LigneCompteResultat[] = [];
 
-  console.log('📊 Calcul des lignes du compte de résultat:');
-  console.log('  - Nombre de mappings actifs:', mappings.length);
-
   for (const mapping of mappings) {
     const montant_n = calculerMontantLigne(mapping, balance, mappings);
 
@@ -79,11 +76,6 @@ export async function calculerCompteResultat(params: {
       categorie: mapping.categorie || '',
     });
   }
-
-  // Log quelques lignes avec montants
-  const lignesAvecMontant = lignes.filter(l => l.montant_n !== 0);
-  console.log('  - Lignes avec montant non-zéro:', lignesAvecMontant.length);
-  console.log('  - Exemples:', lignesAvecMontant.slice(0, 5));
 
   // Séparer par catégorie
   const produits_exploitation = lignes.filter(
@@ -164,21 +156,12 @@ async function calculerBalanceParCompte(
 
   // Récupérer toutes les écritures dans la période
   const allEcritures = await db.getAll('ecritures');
-
-  console.log('🔍 Debug calculerBalanceParCompte:');
-  console.log('  - Exercice recherché:', exercice_id);
-  console.log('  - Période:', date_debut, 'au', date_fin);
-  console.log('  - Total écritures en base:', allEcritures.length);
-  console.log('  - Exemple d\'écriture:', allEcritures[0]);
-
   const ecritures = allEcritures.filter((e: any) => {
     const ecritureExerciceId = e.exerciceId || e.exercice_id;
     if (ecritureExerciceId !== exercice_id) return false;
     if (e.date < date_debut || e.date > date_fin) return false;
     return true;
   });
-
-  console.log('  - Écritures filtrées:', ecritures.length);
 
   // Calculer le solde par compte
   const balance = new Map<string, number>();
@@ -194,9 +177,6 @@ async function calculerBalanceParCompte(
     // Pour le CR : crédit - débit (les produits sont au crédit, les charges au débit)
     balance.set(numeroCompte, solde + credit - debit);
   }
-
-  console.log('  - Comptes dans la balance:', balance.size);
-  console.log('  - Premiers comptes:', Array.from(balance.entries()).slice(0, 10));
 
   return balance;
 }
