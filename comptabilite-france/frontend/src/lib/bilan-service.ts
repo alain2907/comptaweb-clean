@@ -41,6 +41,9 @@ export interface DetailLigneBilan {
   comptes_specifiques: string | null;
 }
 
+// Cache pour éviter les calculs redondants et la récursion infinie
+let calculCache = new Map<string, number>();
+
 /**
  * Calculer le bilan
  */
@@ -58,6 +61,9 @@ export async function calculerBilan(params: {
     exercice_id_n_1,
     date_cloture_n_1,
   } = params;
+
+  // Réinitialiser le cache de calcul pour chaque nouveau calcul
+  calculCache.clear();
 
   // Récupérer le mapping du bilan
   const mappings = BILAN_MAPPINGS.filter(m => m.actif);
@@ -171,6 +177,15 @@ function calculerMontantLigne(
   balance: Map<string, number>,
   allMappings: BilanMapping[],
 ): number {
+  // Vérifier le cache pour éviter la récursion infinie
+  const cacheKey = mapping.code_poste;
+  if (calculCache.has(cacheKey)) {
+    return calculCache.get(cacheKey)!;
+  }
+
+  // Mettre 0 temporairement dans le cache pour détecter les boucles
+  calculCache.set(cacheKey, 0);
+
   // Cas spécial : Résultat de l'exercice = Produits (classe 7) - Charges (classe 6)
   if (mapping.comptes_specifiques) {
     try {
@@ -196,6 +211,7 @@ function calculerMontantLigne(
         // La ligne DI affiche toujours le résultat (bénéfice ou perte)
         // En comptabilité française, le résultat apparaît au PASSIF (bénéfice positif, perte négative)
         console.log(`[RESULTAT DI] Montant final: ${resultat}`);
+        calculCache.set(cacheKey, resultat);
         return resultat;
       }
 
@@ -208,6 +224,7 @@ function calculerMontantLigne(
             somme += calculerMontantLigne(ligneMapping, balance, allMappings);
           }
         }
+        calculCache.set(cacheKey, somme);
         return somme;
       }
 
@@ -225,6 +242,7 @@ function calculerMontantLigne(
 
         console.log(`[DIFFERENCE] ${mapping.code_cerfa}: ${comptesSpec.base}(${baseValue}) - |${comptesSpec.soustrait}|(${Math.abs(soustraitValue)}) = ${result}`);
 
+        calculCache.set(cacheKey, result);
         return result;
       }
     } catch (e) {
@@ -312,5 +330,7 @@ function calculerMontantLigne(
     }
   }
 
+  // Mettre en cache et retourner
+  calculCache.set(cacheKey, montant);
   return montant;
 }
