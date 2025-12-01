@@ -156,12 +156,21 @@ async function calculerBalanceParCompte(
 
   // Récupérer toutes les écritures dans la période
   const allEcritures = await db.getAll('ecritures');
+
+  console.log('🔍 Debug calculerBalanceParCompte:');
+  console.log('  - Exercice recherché:', exercice_id);
+  console.log('  - Période:', date_debut, 'au', date_fin);
+  console.log('  - Total écritures en base:', allEcritures.length);
+  console.log('  - Exemple d\'écriture:', allEcritures[0]);
+
   const ecritures = allEcritures.filter((e: any) => {
     const ecritureExerciceId = e.exerciceId || e.exercice_id;
     if (ecritureExerciceId !== exercice_id) return false;
     if (e.date < date_debut || e.date > date_fin) return false;
     return true;
   });
+
+  console.log('  - Écritures filtrées:', ecritures.length);
 
   // Calculer le solde par compte
   const balance = new Map<string, number>();
