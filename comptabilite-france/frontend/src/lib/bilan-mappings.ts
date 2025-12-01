@@ -902,7 +902,7 @@ export const BILAN_MAPPINGS: BilanMapping[] = [
     ordre_affichage: 150,
     compte_debut: null,
     compte_fin: null,
-    comptes_specifiques: null,
+    comptes_specifiques: '{"type":"somme_lignes","codes":["BL","BN","BP","BR","BT","BV","BX","BZ","CB","CD","CF","CH"]}',
     actif: true,
   },
   {
@@ -1190,7 +1190,7 @@ export const BILAN_MAPPINGS: BilanMapping[] = [
     ordre_affichage: 340,
     compte_debut: null,
     compte_fin: null,
-    comptes_specifiques: null,
+    comptes_specifiques: '{"type":"somme_lignes","codes":["DM","DN"]}',
     actif: true,
   },
 
@@ -1240,7 +1240,7 @@ export const BILAN_MAPPINGS: BilanMapping[] = [
     ordre_affichage: 360,
     compte_debut: null,
     compte_fin: null,
-    comptes_specifiques: null,
+    comptes_specifiques: '{"type":"somme_lignes","codes":["DP","DQ"]}',
     actif: true,
   },
 
@@ -1386,7 +1386,7 @@ export const BILAN_MAPPINGS: BilanMapping[] = [
     ordre_affichage: 390,
     compte_debut: null,
     compte_fin: null,
-    comptes_specifiques: null,
+    comptes_specifiques: '{"type":"somme_lignes","codes":["DS","DT","DU","DV","DW","DX","DY","DZ","EA","EB"]}',
     actif: true,
   },
 
@@ -1414,7 +1414,7 @@ export const BILAN_MAPPINGS: BilanMapping[] = [
     ordre_affichage: 500,
     compte_debut: null,
     compte_fin: null,
-    comptes_specifiques: null,
+    comptes_specifiques: '{"type":"somme_lignes","codes":["DL","DO","DR","EC","ED"]}',
     actif: true,
   },
 
