@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/router';
 import PWANavbar from '../../components/PWANavbar';
-import { calculerBilan, LigneBilan, ResultatBilan } from '../../lib/bilan-service';
+import { calculerBilan, LigneBilan, ResultatBilan, getDetailLigne, DetailLigneBilan } from '../../lib/bilan-service';
 import { getDB } from '../../lib/indexedDB';
 
 export default function BilanPassifPWA() {
@@ -13,6 +13,7 @@ export default function BilanPassifPWA() {
   const [exerciceLibelle, setExerciceLibelle] = useState('');
   const [dateCloture, setDateCloture] = useState('');
   const [exerciceId, setExerciceId] = useState<number | null>(null);
+  const [detailLigne, setDetailLigne] = useState<DetailLigneBilan | null>(null);
 
   useEffect(() => {
     loadData();
@@ -78,6 +79,26 @@ export default function BilanPassifPWA() {
     } finally {
       setLoading(false);
     }
+  };
+
+  const handleLigneClick = async (ligne: LigneBilan) => {
+    if (!exerciceId || !dateCloture) return;
+
+    try {
+      const detail = await getDetailLigne({
+        code_poste: ligne.code_poste,
+        exercice_id: exerciceId,
+        date_cloture: dateCloture,
+      });
+      setDetailLigne(detail);
+    } catch (err: any) {
+      console.error('Erreur chargement détail:', err);
+      setError(err.message || 'Erreur lors du chargement du détail');
+    }
+  };
+
+  const fermerDetail = () => {
+    setDetailLigne(null);
   };
 
   const formaterMontant = (montant: number) => {
@@ -211,14 +232,15 @@ export default function BilanPassifPWA() {
               {lignesPassif.map((ligne, index) => (
                 <tr
                   key={`passif-${index}`}
-                  className={getLigneStyle(ligne.niveau, ligne.montant_n)}
+                  className={`${getLigneStyle(ligne.niveau, ligne.montant_n)} cursor-pointer hover:bg-purple-100`}
+                  onClick={() => handleLigneClick(ligne)}
                 >
                   <td className="px-4 py-2">{ligne.ligne_libelle}</td>
                   <td className="px-4 py-2 text-center text-xs text-gray-500">
                     {ligne.code_poste}
                   </td>
                   <td className="px-4 py-2 text-right font-mono">
-                    {formaterMontant(ligne.montant_n)}
+                    {ligne.montant_n !== 0 ? formaterMontant(ligne.montant_n) : '-'}
                   </td>
                 </tr>
               ))}
@@ -270,6 +292,68 @@ export default function BilanPassifPWA() {
           </button>
         </div>
       </div>
+
+      {/* Modal détail comptes */}
+      {detailLigne && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
+          <div className="bg-white rounded-lg shadow-xl max-w-4xl w-full max-h-[90vh] overflow-hidden">
+            <div className="bg-purple-600 text-white p-4">
+              <div className="flex justify-between items-start mb-2">
+                <div>
+                  <h3 className="text-xl font-bold">{detailLigne.ligne_libelle}</h3>
+                  <p className="text-sm opacity-90">Code: {detailLigne.code_poste}</p>
+                </div>
+                <button
+                  onClick={fermerDetail}
+                  className="text-white hover:text-gray-200 text-2xl font-bold"
+                >
+                  ×
+                </button>
+              </div>
+              <p className="text-sm opacity-90">
+                Plage de comptes: {detailLigne.compte_debut === detailLigne.compte_fin
+                  ? `${detailLigne.compte_debut}*`
+                  : `${detailLigne.compte_debut || '?'} à ${detailLigne.compte_fin || '?'}`}
+              </p>
+            </div>
+
+            <div className="p-6 overflow-y-auto max-h-[calc(90vh-8rem)]">
+              <table className="w-full">
+                <thead className="bg-gray-100 sticky top-0">
+                  <tr>
+                    <th className="text-left p-3 font-semibold">N° Compte</th>
+                    <th className="text-left p-3 font-semibold">Libellé</th>
+                    <th className="text-right p-3 font-semibold">Solde</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {detailLigne.comptes.map((compte) => (
+                    <tr key={compte.numero_compte} className="border-b hover:bg-gray-50">
+                      <td className="p-3 font-mono">{compte.numero_compte}</td>
+                      <td className="p-3">{compte.libelle}</td>
+                      <td className="p-3 text-right font-mono">{formaterMontant(compte.solde)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+                <tfoot className="bg-gray-100 font-bold">
+                  <tr>
+                    <td colSpan={2} className="p-3 text-right">Total:</td>
+                    <td className="p-3 text-right font-mono">{formaterMontant(detailLigne.total)}</td>
+                  </tr>
+                </tfoot>
+              </table>
+
+              {detailLigne.comptes.length === 0 && (
+                <div className="text-center py-8">
+                  <p className="text-gray-500 mb-4">
+                    Aucun compte trouvé pour cette ligne
+                  </p>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
 
       <style jsx global>{`
         @media print {

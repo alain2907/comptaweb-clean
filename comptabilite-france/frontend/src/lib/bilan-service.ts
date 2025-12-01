@@ -338,3 +338,135 @@ function calculerMontantLigne(
 
   return montant;
 }
+
+/**
+ * Obtenir le détail des comptes pour une ligne du bilan
+ */
+export async function getDetailLigne(params: {
+  code_poste: string;
+  exercice_id: number;
+  date_cloture: string;
+}): Promise<DetailLigneBilan> {
+  // Trouver le mapping
+  const mapping = BILAN_MAPPINGS.find(m => m.code_poste === params.code_poste);
+  if (!mapping) {
+    throw new Error(`Ligne bilan non trouvée: ${params.code_poste}`);
+  }
+
+  // Calculer la balance
+  const balance = await calculerBalanceParCompte(
+    params.exercice_id,
+    params.date_cloture,
+  );
+
+  // Construire la liste des comptes avec leurs soldes
+  const comptes: DetailCompte[] = [];
+  let total = 0;
+
+  // Vérifier si c'est le résultat de l'exercice
+  let isResultatExercice = false;
+  if (mapping.comptes_specifiques) {
+    try {
+      const comptesSpec = JSON.parse(mapping.comptes_specifiques);
+      isResultatExercice = comptesSpec?.type === 'resultat_exercice';
+    } catch (e) {
+      // Ignore
+    }
+  }
+
+  // Parcourir la balance et filtrer les comptes qui correspondent au mapping
+  for (const [numeroCompte, solde] of balance.entries()) {
+    let correspondance = false;
+
+    // Vérifier si le compte correspond au mapping
+    if (mapping.comptes_specifiques) {
+      try {
+        const comptesSpec = JSON.parse(mapping.comptes_specifiques);
+        if (Array.isArray(comptesSpec)) {
+          correspondance = comptesSpec.some(prefix =>
+            numeroCompte === prefix || numeroCompte.startsWith(prefix)
+          );
+        } else if (isResultatExercice) {
+          correspondance = numeroCompte.startsWith('6') || numeroCompte.startsWith('7');
+        }
+      } catch (e) {
+        // Ignore
+      }
+    } else if (mapping.compte_debut && mapping.compte_fin) {
+      if (mapping.compte_debut === mapping.compte_fin) {
+        correspondance = numeroCompte.startsWith(mapping.compte_debut);
+      } else {
+        // Plage de comptes
+        const prefixLength = mapping.compte_debut.length;
+        const debutNum = parseInt(mapping.compte_debut);
+        const finNum = parseInt(mapping.compte_fin);
+
+        for (let prefix = debutNum; prefix <= finNum; prefix++) {
+          const prefixStr = prefix.toString().padStart(prefixLength, '0');
+          if (numeroCompte.startsWith(prefixStr)) {
+            correspondance = true;
+            break;
+          }
+        }
+      }
+    }
+
+    if (!correspondance) continue;
+
+    // Calculer le montant selon la section
+    let montant = 0;
+
+    if (isResultatExercice) {
+      if (numeroCompte.startsWith('6')) {
+        // Charges : débiteurs (positifs)
+        montant = solde > 0 ? solde : 0;
+      } else if (numeroCompte.startsWith('7')) {
+        // Produits : créditeurs (négatifs) en valeur absolue
+        montant = solde < 0 ? Math.abs(solde) : 0;
+      }
+    } else if (mapping.section === 'ACTIF') {
+      const estCompteDeductif = numeroCompte.startsWith('28') || numeroCompte.startsWith('29') ||
+                                 numeroCompte.startsWith('39') || numeroCompte.startsWith('49');
+
+      if (estCompteDeductif) {
+        montant = solde < 0 ? solde : 0;
+      } else {
+        montant = solde > 0 ? solde : 0;
+      }
+    } else if (mapping.section === 'PASSIF') {
+      montant = solde < 0 ? Math.abs(solde) : 0;
+    }
+
+    if (montant !== 0) {
+      // Récupérer le libellé du compte depuis IndexedDB
+      const db = await getDB();
+      const allComptes = await db.getAll('comptes');
+      const compte = allComptes.find((c: any) => c.numeroCompte === numeroCompte || c.numero_compte === numeroCompte);
+
+      comptes.push({
+        numero_compte: numeroCompte,
+        libelle: compte?.libelle || numeroCompte,
+        solde: montant,
+      });
+
+      // Pour le résultat : Produits - Charges
+      if (isResultatExercice && numeroCompte.startsWith('7')) {
+        total += montant;
+      } else if (isResultatExercice && numeroCompte.startsWith('6')) {
+        total -= montant;
+      } else {
+        total += montant;
+      }
+    }
+  }
+
+  return {
+    ligne_libelle: mapping.ligne_libelle,
+    code_poste: mapping.code_poste || '',
+    comptes,
+    total,
+    compte_debut: mapping.compte_debut,
+    compte_fin: mapping.compte_fin,
+    comptes_specifiques: mapping.comptes_specifiques,
+  };
+}
