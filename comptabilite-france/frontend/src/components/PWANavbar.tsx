@@ -26,6 +26,8 @@ export default function PWANavbar() {
         { label: '📈 Balance Progressive', path: '/pwa/balance-progressive-comptable' },
         { label: '📘 Grand Livre', path: '/pwa/grand-livre-comptable' },
         { label: '📊 Compte Résultat CERFA', path: '/pwa/compte-resultat-cerfa' },
+        { label: '📄 Bilan Actif', path: '/pwa/bilan-actif' },
+        { label: '📄 Bilan Passif', path: '/pwa/bilan-passif' },
       ]
     },
     {
