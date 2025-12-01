@@ -218,7 +218,7 @@ export default function BilanActifPWA() {
                     {ligne.code_poste}
                   </td>
                   <td className="px-4 py-2 text-right font-mono">
-                    {ligne.niveau > 0 && formaterMontant(ligne.montant_n)}
+                    {formaterMontant(ligne.montant_n)}
                   </td>
                 </tr>
               ))}
