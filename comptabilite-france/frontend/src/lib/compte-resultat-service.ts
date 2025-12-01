@@ -62,6 +62,9 @@ export async function calculerCompteResultat(params: {
   // Construire les lignes du compte de résultat
   const lignes: LigneCompteResultat[] = [];
 
+  console.log('📊 Calcul des lignes du compte de résultat:');
+  console.log('  - Nombre de mappings actifs:', mappings.length);
+
   for (const mapping of mappings) {
     const montant_n = calculerMontantLigne(mapping, balance, mappings);
 
@@ -76,6 +79,11 @@ export async function calculerCompteResultat(params: {
       categorie: mapping.categorie || '',
     });
   }
+
+  // Log quelques lignes avec montants
+  const lignesAvecMontant = lignes.filter(l => l.montant_n !== 0);
+  console.log('  - Lignes avec montant non-zéro:', lignesAvecMontant.length);
+  console.log('  - Exemples:', lignesAvecMontant.slice(0, 5));
 
   // Séparer par catégorie
   const produits_exploitation = lignes.filter(
@@ -186,6 +194,9 @@ async function calculerBalanceParCompte(
     // Pour le CR : crédit - débit (les produits sont au crédit, les charges au débit)
     balance.set(numeroCompte, solde + credit - debit);
   }
+
+  console.log('  - Comptes dans la balance:', balance.size);
+  console.log('  - Premiers comptes:', Array.from(balance.entries()).slice(0, 10));
 
   return balance;
 }
