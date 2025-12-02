@@ -350,17 +350,25 @@ export default function BilanPassifPWA() {
 
               {!editMode ? (
                 <div className="flex items-center gap-4">
-                  <p className="text-sm opacity-90">
-                    Plage de comptes: {detailLigne.compte_debut === detailLigne.compte_fin
-                      ? `${detailLigne.compte_debut}*`
-                      : `${detailLigne.compte_debut || '?'} à ${detailLigne.compte_fin || '?'}`}
-                  </p>
-                  <button
-                    onClick={() => setEditMode(true)}
-                    className="text-xs px-3 py-1 bg-white text-purple-600 rounded hover:bg-gray-100"
-                  >
-                    Modifier
-                  </button>
+                  {detailLigne.comptes_specifiques ? (
+                    <p className="text-sm opacity-90">
+                      Formule: {detailLigne.comptes_specifiques.substring(0, 100)}...
+                    </p>
+                  ) : (
+                    <>
+                      <p className="text-sm opacity-90">
+                        Plage de comptes: {detailLigne.compte_debut === detailLigne.compte_fin
+                          ? `${detailLigne.compte_debut}*`
+                          : `${detailLigne.compte_debut || '?'} à ${detailLigne.compte_fin || '?'}`}
+                      </p>
+                      <button
+                        onClick={() => setEditMode(true)}
+                        className="text-xs px-3 py-1 bg-white text-purple-600 rounded hover:bg-gray-100"
+                      >
+                        Modifier
+                      </button>
+                    </>
+                  )}
                 </div>
               ) : (
                 <div className="flex items-center gap-2">
