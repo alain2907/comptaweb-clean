@@ -470,3 +470,50 @@ export async function getDetailLigne(params: {
     comptes_specifiques: mapping.comptes_specifiques,
   };
 }
+
+/**
+ * Met à jour le mapping d'une ligne bilan (plage de comptes)
+ */
+export async function updateMapping(
+  codePoste: string,
+  compteDebut: string,
+  compteFin: string,
+): Promise<void> {
+  const db = await getDB();
+
+  // Trouver le mapping dans la liste
+  const mappingIndex = BILAN_MAPPINGS.findIndex(m => m.code_poste === codePoste);
+  if (mappingIndex === -1) {
+    throw new Error(`Mapping non trouvé pour le code poste: ${codePoste}`);
+  }
+
+  // Mettre à jour le mapping en mémoire
+  BILAN_MAPPINGS[mappingIndex] = {
+    ...BILAN_MAPPINGS[mappingIndex],
+    compte_debut: compteDebut,
+    compte_fin: compteFin,
+  };
+
+  // Sauvegarder dans IndexedDB pour persistance
+  const tx = db.transaction('bilan_mappings', 'readwrite');
+  const store = tx.objectStore('bilan_mappings');
+
+  // Vérifier si le mapping existe déjà
+  const existing = await store.get(codePoste);
+  if (existing) {
+    await store.put({
+      ...existing,
+      compte_debut: compteDebut,
+      compte_fin: compteFin,
+    });
+  } else {
+    await store.put({
+      code_poste: codePoste,
+      compte_debut: compteDebut,
+      compte_fin: compteFin,
+      ...BILAN_MAPPINGS[mappingIndex],
+    });
+  }
+
+  await tx.done;
+}
