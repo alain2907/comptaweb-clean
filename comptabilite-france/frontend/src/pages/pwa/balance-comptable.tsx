@@ -62,6 +62,8 @@ export default function BalanceComptablePWA() {
   const [loading, setLoading] = useState(false);
   const [compteSelectionne, setCompteSelectionne] = useState<{ numero: string; libelle: string } | null>(null);
   const [ecrituresCompte, setEcrituresCompte] = useState<any[]>([]);
+  const [ecritureDetaillee, setEcritureDetaillee] = useState<any>(null);
+  const [toutesLignesEcriture, setToutesLignesEcriture] = useState<any[]>([]);
 
   // Filtres
   const [dateDebut, setDateDebut] = useState('');
@@ -334,6 +336,40 @@ export default function BalanceComptablePWA() {
       setEcrituresCompte(ecrituresAvecSolde);
     } catch (err) {
       console.error('Erreur chargement grand-livre:', err);
+    }
+  };
+
+  const chargerDetailEcriture = async (ecriture: any) => {
+    try {
+      const toutesEcritures = await getAllEcritures();
+
+      // Regrouper par pieceRef ou par date si pas de pieceRef
+      const pieceRef = ecriture.pieceRef || ecriture.piece_ref;
+      const journalId = ecriture.journalId || ecriture.journal_id;
+
+      let lignesEcriture: any[];
+
+      if (pieceRef) {
+        // Trouver toutes les écritures avec la même pieceRef
+        lignesEcriture = toutesEcritures.filter((e: any) => {
+          const ref = e.pieceRef || e.piece_ref;
+          return ref === pieceRef;
+        });
+      } else {
+        // Fallback: même date et même journal
+        lignesEcriture = toutesEcritures.filter((e: any) => {
+          const jId = e.journalId || e.journal_id;
+          return e.date === ecriture.date && jId === journalId;
+        });
+      }
+
+      // Trier par ordre d'insertion (id)
+      lignesEcriture.sort((a: any, b: any) => (a.id || 0) - (b.id || 0));
+
+      setEcritureDetaillee(ecriture);
+      setToutesLignesEcriture(lignesEcriture);
+    } catch (err) {
+      console.error('Erreur chargement détail écriture:', err);
     }
   };
 
@@ -856,7 +892,12 @@ export default function BalanceComptablePWA() {
                 </thead>
                 <tbody>
                   {ecrituresCompte.map((ecriture, index) => (
-                    <tr key={index} className="border-b hover:bg-gray-50">
+                    <tr
+                      key={index}
+                      className="border-b hover:bg-blue-100 cursor-pointer transition-colors"
+                      onClick={() => chargerDetailEcriture(ecriture)}
+                      title="Cliquer pour voir le détail de l'écriture complète"
+                    >
                       <td className="p-3 text-sm">
                         {new Date(ecriture.date).toLocaleDateString('fr-FR')}
                       </td>
@@ -893,6 +934,87 @@ export default function BalanceComptablePWA() {
               {ecrituresCompte.length === 0 && (
                 <div className="text-center py-8">
                   <p className="text-gray-500">Aucune écriture pour ce compte</p>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Modal Détail Écriture */}
+      {ecritureDetaillee && (
+        <div
+          className="fixed inset-0 bg-black bg-opacity-60 flex items-center justify-center z-[60] p-4"
+          onClick={() => setEcritureDetaillee(null)}
+        >
+          <div
+            className="bg-white rounded-lg shadow-2xl max-w-5xl w-full max-h-[85vh] overflow-hidden"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Header */}
+            <div className="bg-green-600 text-white p-6">
+              <div className="flex justify-between items-start">
+                <div>
+                  <h2 className="text-2xl font-bold mb-2">
+                    📝 Détail de l'écriture
+                  </h2>
+                  <p className="text-sm text-green-100">
+                    Date: {new Date(ecritureDetaillee.date).toLocaleDateString('fr-FR')} |
+                    N° Pièce: {ecritureDetaillee.pieceRef || ecritureDetaillee.piece_ref || 'N/A'}
+                  </p>
+                </div>
+                <button
+                  onClick={() => setEcritureDetaillee(null)}
+                  className="text-white hover:text-gray-200 text-2xl font-bold"
+                >
+                  ×
+                </button>
+              </div>
+            </div>
+
+            {/* Table toutes les lignes */}
+            <div className="p-6 overflow-auto max-h-[calc(85vh-180px)]">
+              <table className="w-full">
+                <thead className="bg-gray-100 sticky top-0">
+                  <tr>
+                    <th className="text-left p-3 font-semibold text-sm">Compte</th>
+                    <th className="text-left p-3 font-semibold text-sm">Libellé</th>
+                    <th className="text-right p-3 font-semibold text-sm">Débit</th>
+                    <th className="text-right p-3 font-semibold text-sm">Crédit</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {toutesLignesEcriture.map((ligne, index) => (
+                    <tr key={index} className="border-b hover:bg-gray-50">
+                      <td className="p-3 text-sm font-mono font-semibold">
+                        {ligne.compteNumero || ligne.compte_numero}
+                      </td>
+                      <td className="p-3 text-sm">{ligne.libelle || '-'}</td>
+                      <td className="p-3 text-sm text-right font-mono">
+                        {ligne.debit ? formatMontant(ligne.debit) : '-'}
+                      </td>
+                      <td className="p-3 text-sm text-right font-mono">
+                        {ligne.credit ? formatMontant(ligne.credit) : '-'}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+                <tfoot className="bg-gray-100 font-bold sticky bottom-0">
+                  <tr>
+                    <td colSpan={2} className="p-3 text-right">TOTAL</td>
+                    <td className="p-3 text-right font-mono">
+                      {formatMontant(toutesLignesEcriture.reduce((sum, l) => sum + (l.debit || 0), 0))}
+                    </td>
+                    <td className="p-3 text-right font-mono">
+                      {formatMontant(toutesLignesEcriture.reduce((sum, l) => sum + (l.credit || 0), 0))}
+                    </td>
+                  </tr>
+                </tfoot>
+              </table>
+
+              {toutesLignesEcriture.length === 0 && (
+                <div className="text-center py-8">
+                  <p className="text-gray-500">Aucune ligne trouvée</p>
                 </div>
               )}
             </div>
