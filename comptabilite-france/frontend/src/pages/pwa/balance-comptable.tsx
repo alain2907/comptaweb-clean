@@ -60,7 +60,6 @@ export default function BalanceComptablePWA() {
   const [selectedEntrepriseId, setSelectedEntrepriseId] = useState<number | null>(null);
   const [lignesBalance, setLignesBalance] = useState<LigneBalance[]>([]);
   const [loading, setLoading] = useState(false);
-  const [compteSelectionne, setCompteSelectionne] = useState<{ numero: string; libelle: string } | null>(null);
 
   // Filtres
   const [dateDebut, setDateDebut] = useState('');
@@ -623,8 +622,8 @@ export default function BalanceComptablePWA() {
                     <tr
                       key={ligne.numero_compte}
                       className="hover:bg-blue-50 transition-colors cursor-pointer"
-                      onClick={() => setCompteSelectionne({ numero: ligne.numero_compte, libelle: ligne.libelle })}
-                      title="Cliquer pour voir le détail du compte"
+                      onClick={() => router.push(`/pwa/grand-livre-comptable?compte=${ligne.numero_compte}`)}
+                      title="Cliquer pour voir le grand-livre du compte"
                     >
                       <td className="px-4 py-3 text-sm font-mono font-semibold text-blue-600">
                         {ligne.numero_compte}
@@ -742,32 +741,6 @@ export default function BalanceComptablePWA() {
         </div>
       </div>
 
-      {/* Simple modal for compte details (optional - could be enhanced later) */}
-      {compteSelectionne && (
-        <div
-          className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50"
-          onClick={() => setCompteSelectionne(null)}
-        >
-          <div
-            className="bg-white rounded-lg shadow-xl p-8 max-w-md w-full mx-4"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <h3 className="text-xl font-bold text-gray-900 mb-4">
-              Compte {compteSelectionne.numero}
-            </h3>
-            <p className="text-gray-700 mb-6">{compteSelectionne.libelle}</p>
-            <p className="text-sm text-gray-600 mb-6">
-              Fonctionnalité de grand livre à venir dans une prochaine version.
-            </p>
-            <button
-              onClick={() => setCompteSelectionne(null)}
-              className="w-full px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
-            >
-              Fermer
-            </button>
-          </div>
-        </div>
-      )}
     </div>
   );
 }
