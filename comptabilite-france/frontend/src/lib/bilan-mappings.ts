@@ -1360,9 +1360,9 @@ export const BILAN_MAPPINGS: BilanMapping[] = [
     code_cerfa: 'EA',
     niveau: 1,
     ordre_affichage: 379,
-    compte_debut: '41',
-    compte_fin: '48',
-    comptes_specifiques: null,
+    compte_debut: null,
+    compte_fin: null,
+    comptes_specifiques: '["41","42","45","46","47","480","481","482","483","484","485","486","488","489"]',
     actif: true,
   },
   {
