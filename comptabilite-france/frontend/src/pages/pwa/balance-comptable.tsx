@@ -963,12 +963,27 @@ export default function BalanceComptablePWA() {
                     N° Pièce: {ecritureDetaillee.pieceRef || ecritureDetaillee.piece_ref || 'N/A'}
                   </p>
                 </div>
-                <button
-                  onClick={() => setEcritureDetaillee(null)}
-                  className="text-white hover:text-gray-200 text-2xl font-bold"
-                >
-                  ×
-                </button>
+                <div className="flex items-center gap-3">
+                  <button
+                    onClick={() => {
+                      const pieceRef = ecritureDetaillee.pieceRef || ecritureDetaillee.piece_ref;
+                      if (pieceRef) {
+                        router.push(`/pwa/ecritures?piece=${encodeURIComponent(pieceRef)}`);
+                      } else {
+                        alert('Impossible d\'éditer cette écriture : référence manquante');
+                      }
+                    }}
+                    className="px-4 py-2 bg-white text-green-600 rounded hover:bg-green-50 transition-colors font-semibold text-sm"
+                  >
+                    ✏️ Éditer
+                  </button>
+                  <button
+                    onClick={() => setEcritureDetaillee(null)}
+                    className="text-white hover:text-gray-200 text-2xl font-bold"
+                  >
+                    ×
+                  </button>
+                </div>
               </div>
             </div>
 
