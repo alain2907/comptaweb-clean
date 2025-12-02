@@ -146,8 +146,8 @@ export default function GenerationFacturesAutoPWA() {
 
         // Récupérer TVA et comptes depuis le compte ou valeurs par défaut
         const tauxTVA = compte?.taux_tva || compte?.tauxTVA || 20;
-        const compteProduit = compte?.compte_produit || compte?.compteProduit || (typeJournal === 'VE' ? '7' : '6');
-        const compteTVA = compte?.compte_tva || compte?.compteTVA || (typeJournal === 'VE' ? '44571' : '44566');
+        const compteProduit = compte?.compte_charge || compte?.compteCharge || (typeJournal === 'VE' ? '7' : '6');
+        const compteTVA = compte?.compte_tva || compte?.compteTva || compte?.compteTVA || (typeJournal === 'VE' ? '44571' : '44566');
 
         balances.push({
           compteClient: numeroCompte,
