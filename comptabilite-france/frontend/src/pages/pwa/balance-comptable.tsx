@@ -60,6 +60,8 @@ export default function BalanceComptablePWA() {
   const [selectedEntrepriseId, setSelectedEntrepriseId] = useState<number | null>(null);
   const [lignesBalance, setLignesBalance] = useState<LigneBalance[]>([]);
   const [loading, setLoading] = useState(false);
+  const [compteSelectionne, setCompteSelectionne] = useState<{ numero: string; libelle: string } | null>(null);
+  const [ecrituresCompte, setEcrituresCompte] = useState<any[]>([]);
 
   // Filtres
   const [dateDebut, setDateDebut] = useState('');
@@ -285,6 +287,54 @@ export default function BalanceComptablePWA() {
         ? prev.filter(c => c !== classe)
         : [...prev, classe]
     );
+  };
+
+  const chargerGrandLivreCompte = async (numeroCompte: string, libelle: string) => {
+    try {
+      const ecritures = await getAllEcritures();
+
+      // Filtrer les écritures du compte
+      let ecrituresFiltrees = ecritures.filter((e: Ecriture) => {
+        const compte = e.compteNumero || e.compte_numero;
+        return compte === numeroCompte;
+      });
+
+      // Filtrer par exercice si sélectionné
+      if (exerciceId) {
+        ecrituresFiltrees = ecrituresFiltrees.filter((e: Ecriture) => {
+          const exId = e.exerciceId || e.exercice_id;
+          return exId === exerciceId;
+        });
+      }
+
+      // Filtrer par période si spécifiée
+      if (dateDebut) {
+        ecrituresFiltrees = ecrituresFiltrees.filter((e: Ecriture) => e.date >= dateDebut);
+      }
+      if (dateFin) {
+        ecrituresFiltrees = ecrituresFiltrees.filter((e: Ecriture) => e.date <= dateFin);
+      }
+
+      // Trier par date
+      ecrituresFiltrees.sort((a: Ecriture, b: Ecriture) => a.date.localeCompare(b.date));
+
+      // Calculer le solde progressif
+      let solde = 0;
+      const ecrituresAvecSolde = ecrituresFiltrees.map((e: Ecriture) => {
+        const debit = e.debit || 0;
+        const credit = e.credit || 0;
+        solde += debit - credit;
+        return {
+          ...e,
+          solde
+        };
+      });
+
+      setCompteSelectionne({ numero: numeroCompte, libelle });
+      setEcrituresCompte(ecrituresAvecSolde);
+    } catch (err) {
+      console.error('Erreur chargement grand-livre:', err);
+    }
   };
 
   const calculerTotaux = () => {
@@ -622,7 +672,7 @@ export default function BalanceComptablePWA() {
                     <tr
                       key={ligne.numero_compte}
                       className="hover:bg-blue-50 transition-colors cursor-pointer"
-                      onClick={() => router.push(`/pwa/grand-livre-comptable?compte=${ligne.numero_compte}`)}
+                      onClick={() => chargerGrandLivreCompte(ligne.numero_compte, ligne.libelle)}
                       title="Cliquer pour voir le grand-livre du compte"
                     >
                       <td className="px-4 py-3 text-sm font-mono font-semibold text-blue-600">
@@ -741,6 +791,114 @@ export default function BalanceComptablePWA() {
         </div>
       </div>
 
+      {/* Modal Grand-Livre */}
+      {compteSelectionne && (
+        <div
+          className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4"
+          onClick={() => setCompteSelectionne(null)}
+        >
+          <div
+            className="bg-white rounded-lg shadow-xl max-w-6xl w-full max-h-[90vh] overflow-hidden"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Header */}
+            <div className="bg-blue-600 text-white p-6">
+              <div className="flex justify-between items-start">
+                <div>
+                  <h2 className="text-2xl font-bold mb-2">
+                    📘 Grand Livre du compte {compteSelectionne.numero}
+                  </h2>
+                  <p className="text-blue-100">{compteSelectionne.libelle}</p>
+                </div>
+                <button
+                  onClick={() => setCompteSelectionne(null)}
+                  className="text-white hover:text-gray-200 text-2xl font-bold"
+                >
+                  ×
+                </button>
+              </div>
+
+              {/* Totaux */}
+              <div className="mt-4 grid grid-cols-3 gap-4 bg-blue-700 rounded-lg p-4">
+                <div>
+                  <p className="text-sm text-blue-200">Total Débit</p>
+                  <p className="text-xl font-bold">
+                    {formatMontant(ecrituresCompte.reduce((sum, e) => sum + (e.debit || 0), 0))}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-sm text-blue-200">Total Crédit</p>
+                  <p className="text-xl font-bold">
+                    {formatMontant(ecrituresCompte.reduce((sum, e) => sum + (e.credit || 0), 0))}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-sm text-blue-200">Solde</p>
+                  <p className="text-xl font-bold">
+                    {formatMontant(ecrituresCompte[ecrituresCompte.length - 1]?.solde || 0)}
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            {/* Table écritures */}
+            <div className="p-6 overflow-auto max-h-[calc(90vh-280px)]">
+              <table className="w-full">
+                <thead className="bg-gray-100 sticky top-0">
+                  <tr>
+                    <th className="text-left p-3 font-semibold text-sm">Date</th>
+                    <th className="text-left p-3 font-semibold text-sm">N° Pièce</th>
+                    <th className="text-left p-3 font-semibold text-sm">Libellé</th>
+                    <th className="text-right p-3 font-semibold text-sm">Débit</th>
+                    <th className="text-right p-3 font-semibold text-sm">Crédit</th>
+                    <th className="text-right p-3 font-semibold text-sm">Solde</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {ecrituresCompte.map((ecriture, index) => (
+                    <tr key={index} className="border-b hover:bg-gray-50">
+                      <td className="p-3 text-sm">
+                        {new Date(ecriture.date).toLocaleDateString('fr-FR')}
+                      </td>
+                      <td className="p-3 text-sm font-mono">{ecriture.pieceRef || ecriture.piece_ref || '-'}</td>
+                      <td className="p-3 text-sm">{ecriture.libelle || '-'}</td>
+                      <td className="p-3 text-sm text-right font-mono">
+                        {ecriture.debit ? formatMontant(ecriture.debit) : '-'}
+                      </td>
+                      <td className="p-3 text-sm text-right font-mono">
+                        {ecriture.credit ? formatMontant(ecriture.credit) : '-'}
+                      </td>
+                      <td className="p-3 text-sm text-right font-mono font-semibold">
+                        {formatMontant(ecriture.solde)}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+                <tfoot className="bg-gray-100 font-bold sticky bottom-0">
+                  <tr>
+                    <td colSpan={3} className="p-3 text-right">TOTAL {compteSelectionne.numero}</td>
+                    <td className="p-3 text-right font-mono">
+                      {formatMontant(ecrituresCompte.reduce((sum, e) => sum + (e.debit || 0), 0))}
+                    </td>
+                    <td className="p-3 text-right font-mono">
+                      {formatMontant(ecrituresCompte.reduce((sum, e) => sum + (e.credit || 0), 0))}
+                    </td>
+                    <td className="p-3 text-right font-mono">
+                      {formatMontant(ecrituresCompte[ecrituresCompte.length - 1]?.solde || 0)}
+                    </td>
+                  </tr>
+                </tfoot>
+              </table>
+
+              {ecrituresCompte.length === 0 && (
+                <div className="text-center py-8">
+                  <p className="text-gray-500">Aucune écriture pour ce compte</p>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
