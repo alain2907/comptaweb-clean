@@ -13,6 +13,7 @@ import {
   updateEcriture,
   createCompte,
   getEcrituresByExercice,
+  getAllEcritures,
 } from '../../lib/storageAdapter';
 
 // Hardcoded journals list for PWA
@@ -201,6 +202,59 @@ export default function SaisiePWA() {
       setFormData(prev => ({ ...prev, exercice_id: selectedExerciceId }));
     }
   }, [selectedExerciceId]);
+
+  // Charger l'écriture depuis le paramètre URL ?piece=XXX
+  useEffect(() => {
+    const loadEcritureFromUrl = async () => {
+      const pieceRef = router.query.piece as string;
+      if (!pieceRef) return;
+
+      try {
+        const toutesEcritures = await getAllEcritures();
+        const ecrituresGroupe = toutesEcritures.filter((e: any) => {
+          const ref = e.pieceRef || e.piece_ref;
+          return ref === pieceRef;
+        });
+
+        if (ecrituresGroupe.length === 0) {
+          setError(`Aucune écriture trouvée avec la référence ${pieceRef}`);
+          return;
+        }
+
+        // Prendre la première écriture pour les infos communes
+        const premiere = ecrituresGroupe[0];
+        const journalId = premiere.journalId || premiere.journal_id;
+        const exerciceId = premiere.exerciceId || premiere.exercice_id;
+        const date = premiere.date;
+
+        setFormData({
+          journal_id: journalId || 1,
+          exercice_id: exerciceId || selectedExerciceId || 1,
+          date_ecriture: date.split('T')[0],
+          numero_piece: pieceRef,
+          libelle: premiere.libelle || '',
+        });
+
+        // Convertir toutes les écritures en lignes
+        const lignesChargees = ecrituresGroupe.map((e: any) => ({
+          numero_compte: e.compteNumero || e.compte_numero || '',
+          libelle_compte: e.libelle || '',
+          debit: Number(e.debit || 0),
+          credit: Number(e.credit || 0),
+        }));
+
+        setLignes(lignesChargees);
+        setSuccess(`Écriture ${pieceRef} chargée pour modification`);
+      } catch (err) {
+        console.error('Erreur chargement écriture:', err);
+        setError('Impossible de charger l\'écriture');
+      }
+    };
+
+    if (router.isReady) {
+      loadEcritureFromUrl();
+    }
+  }, [router.isReady, router.query.piece]);
 
   // Pré-remplir le formulaire quand on édite une écriture
   useEffect(() => {
