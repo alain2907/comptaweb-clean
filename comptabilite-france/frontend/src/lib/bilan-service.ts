@@ -7,6 +7,37 @@
 import { getDB } from './indexedDB';
 import { BILAN_MAPPINGS, BilanMapping } from './bilan-mappings';
 
+/**
+ * Charge les mappings avec priorité à ceux personnalisés dans IndexedDB
+ */
+async function loadMappings(): Promise<BilanMapping[]> {
+  const db = await getDB();
+  const customMappings = await db.getAll('bilan_mappings');
+
+  if (customMappings.length === 0) {
+    return BILAN_MAPPINGS;
+  }
+
+  // Fusionner les mappings : utiliser les custom quand ils existent, sinon les defaults
+  const mappings = [...BILAN_MAPPINGS];
+  for (const customMapping of customMappings) {
+    const index = mappings.findIndex(m => m.code_poste === customMapping.code_poste);
+    if (index !== -1) {
+      // Remplacer par le mapping personnalisé
+      mappings[index] = {
+        ...mappings[index],
+        compte_debut: customMapping.compte_debut || mappings[index].compte_debut,
+        compte_fin: customMapping.compte_fin || mappings[index].compte_fin,
+        comptes_specifiques: customMapping.comptes_specifiques !== undefined
+          ? customMapping.comptes_specifiques
+          : mappings[index].comptes_specifiques,
+      };
+    }
+  }
+
+  return mappings;
+}
+
 export interface LigneBilan {
   section: string;
   ligne_libelle: string;
@@ -60,8 +91,9 @@ export async function calculerBilan(params: {
     date_cloture_n_1,
   } = params;
 
-  // Récupérer le mapping du bilan
-  const mappings = BILAN_MAPPINGS.filter(m => m.actif);
+  // Récupérer le mapping du bilan (avec les personnalisations depuis IndexedDB)
+  const allMappings = await loadMappings();
+  const mappings = allMappings.filter(m => m.actif);
 
   // Calculer la balance pour l'année N
   const balanceN = await calculerBalanceParCompte(
@@ -347,8 +379,11 @@ export async function getDetailLigne(params: {
   exercice_id: number;
   date_cloture: string;
 }): Promise<DetailLigneBilan> {
+  // Charger les mappings (avec personnalisations)
+  const allMappings = await loadMappings();
+
   // Trouver le mapping
-  const mapping = BILAN_MAPPINGS.find(m => m.code_poste === params.code_poste);
+  const mapping = allMappings.find(m => m.code_poste === params.code_poste);
   if (!mapping) {
     throw new Error(`Ligne bilan non trouvée: ${params.code_poste}`);
   }
@@ -481,39 +516,37 @@ export async function updateMapping(
 ): Promise<void> {
   const db = await getDB();
 
-  // Trouver le mapping dans la liste
-  const mappingIndex = BILAN_MAPPINGS.findIndex(m => m.code_poste === codePoste);
-  if (mappingIndex === -1) {
+  // Trouver le mapping dans la liste par défaut
+  const defaultMapping = BILAN_MAPPINGS.find(m => m.code_poste === codePoste);
+  if (!defaultMapping) {
     throw new Error(`Mapping non trouvé pour le code poste: ${codePoste}`);
   }
 
-  // Mettre à jour le mapping en mémoire
-  BILAN_MAPPINGS[mappingIndex] = {
-    ...BILAN_MAPPINGS[mappingIndex],
-    compte_debut: compteDebut,
-    compte_fin: compteFin,
-  };
+  // Vérifier si une personnalisation existe déjà
+  const existing = await db.get('bilan_mappings', codePoste);
 
-  // Sauvegarder dans IndexedDB pour persistance
-  const tx = db.transaction('bilan_mappings', 'readwrite');
-  const store = tx.objectStore('bilan_mappings');
-
-  // Vérifier si le mapping existe déjà
-  const existing = await store.get(codePoste);
+  // Sauvegarder la personnalisation dans IndexedDB
   if (existing) {
-    await store.put({
+    await db.put('bilan_mappings', {
       ...existing,
       compte_debut: compteDebut,
       compte_fin: compteFin,
     });
   } else {
-    await store.put({
+    await db.put('bilan_mappings', {
       code_poste: codePoste,
       compte_debut: compteDebut,
       compte_fin: compteFin,
-      ...BILAN_MAPPINGS[mappingIndex],
+      // Copier les autres champs du mapping par défaut
+      section: defaultMapping.section,
+      ligne_libelle: defaultMapping.ligne_libelle,
+      code_cerfa: defaultMapping.code_cerfa,
+      niveau: defaultMapping.niveau,
+      ordre_affichage: defaultMapping.ordre_affichage,
+      comptes_specifiques: defaultMapping.comptes_specifiques,
+      actif: defaultMapping.actif,
     });
   }
 
-  await tx.done;
+  console.log(`[MAPPING UPDATE] Sauvegardé: ${codePoste} → ${compteDebut} à ${compteFin}`);
 }
