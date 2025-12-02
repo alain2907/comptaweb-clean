@@ -764,9 +764,9 @@ export const BILAN_MAPPINGS: BilanMapping[] = [
     code_cerfa: 'BZ',
     niveau: 2,
     ordre_affichage: 135,
-    compte_debut: '42',
-    compte_fin: '48',
-    comptes_specifiques: null,
+    compte_debut: null,
+    compte_fin: null,
+    comptes_specifiques: '["40","42","43","44","45","46","47","480","481","482","483","484","485","488","489"]',
     actif: true,
   },
   {
