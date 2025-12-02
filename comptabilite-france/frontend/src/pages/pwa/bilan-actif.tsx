@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/router';
 import PWANavbar from '../../components/PWANavbar';
-import { calculerBilan, LigneBilan, ResultatBilan, getDetailLigne, DetailLigneBilan, updateMapping } from '../../lib/bilan-service';
+import { calculerBilan, LigneBilan, ResultatBilan, getDetailLigne, DetailLigneBilan, updateMapping, resetMapping } from '../../lib/bilan-service';
 import { getDB } from '../../lib/indexedDB';
 
 export default function BilanActifPWA() {
@@ -135,6 +135,34 @@ export default function BilanActifPWA() {
       chargerBilan();
     } catch (err: any) {
       setError(err.message || 'Erreur lors de la sauvegarde du mapping');
+    }
+  };
+
+  const reinitialiserMapping = async () => {
+    if (!detailLigne) return;
+
+    try {
+      // Supprimer la personnalisation
+      await resetMapping(detailLigne.code_poste);
+
+      setEditMode(false);
+
+      // Recharger le détail avec les valeurs par défaut
+      if (exerciceId && dateCloture) {
+        const detail = await getDetailLigne({
+          code_poste: detailLigne.code_poste,
+          exercice_id: exerciceId,
+          date_cloture: dateCloture,
+        });
+        setDetailLigne(detail);
+        setEditCompteDebut(detail.compte_debut || '');
+        setEditCompteFin(detail.compte_fin || '');
+      }
+
+      // Recharger le bilan complet
+      chargerBilan();
+    } catch (err: any) {
+      setError(err.message || 'Erreur lors de la réinitialisation du mapping');
     }
   };
 
@@ -351,9 +379,17 @@ export default function BilanActifPWA() {
               {!editMode ? (
                 <div className="flex items-center gap-4">
                   {detailLigne.comptes_specifiques ? (
-                    <p className="text-sm opacity-90">
-                      Formule: {detailLigne.comptes_specifiques.substring(0, 100)}...
-                    </p>
+                    <>
+                      <p className="text-sm opacity-90">
+                        Formule: {detailLigne.comptes_specifiques.substring(0, 100)}...
+                      </p>
+                      <button
+                        onClick={reinitialiserMapping}
+                        className="text-xs px-3 py-1 bg-yellow-500 text-white rounded hover:bg-yellow-600"
+                      >
+                        Réinitialiser
+                      </button>
+                    </>
                   ) : (
                     <>
                       <p className="text-sm opacity-90">
@@ -366,6 +402,12 @@ export default function BilanActifPWA() {
                         className="text-xs px-3 py-1 bg-white text-blue-600 rounded hover:bg-gray-100"
                       >
                         Modifier
+                      </button>
+                      <button
+                        onClick={reinitialiserMapping}
+                        className="text-xs px-3 py-1 bg-yellow-500 text-white rounded hover:bg-yellow-600"
+                      >
+                        Réinitialiser
                       </button>
                     </>
                   )}

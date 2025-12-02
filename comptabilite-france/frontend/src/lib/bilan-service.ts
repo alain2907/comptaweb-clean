@@ -550,3 +550,12 @@ export async function updateMapping(
 
   console.log(`[MAPPING UPDATE] Sauvegardé: ${codePoste} → ${compteDebut} à ${compteFin}`);
 }
+
+/**
+ * Réinitialise un mapping à sa valeur par défaut (supprime la personnalisation)
+ */
+export async function resetMapping(codePoste: string): Promise<void> {
+  const db = await getDB();
+  await db.delete('bilan_mappings', codePoste);
+  console.log(`[MAPPING RESET] Réinitialisé: ${codePoste}`);
+}
