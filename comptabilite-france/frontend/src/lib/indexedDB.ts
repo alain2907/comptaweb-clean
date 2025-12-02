@@ -83,10 +83,20 @@ interface ComptaDB extends DBSchema {
       updatedAt: string;
     };
   };
+  bilan_mappings: {
+    key: string;
+    value: {
+      code_poste: string;
+      compte_debut?: string | null;
+      compte_fin?: string | null;
+      comptes_specifiques?: string | null;
+      [key: string]: any;
+    };
+  };
 }
 
 const DB_NAME = 'ComptabiliteFrance';
-const DB_VERSION = 4;
+const DB_VERSION = 5;
 
 let dbInstance: IDBPDatabase<ComptaDB> | null = null;
 
@@ -165,6 +175,13 @@ export async function getDB(): Promise<IDBPDatabase<ComptaDB>> {
       if (!db.objectStoreNames.contains('journaux')) {
         db.createObjectStore('journaux', {
           keyPath: 'code',
+        });
+      }
+
+      // Store Bilan Mappings (v5)
+      if (!db.objectStoreNames.contains('bilan_mappings')) {
+        db.createObjectStore('bilan_mappings', {
+          keyPath: 'code_poste',
         });
       }
     },
