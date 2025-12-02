@@ -144,10 +144,15 @@ export default function GenerationFacturesAutoPWA() {
         const compte = comptes.find((c: any) => (c.numero || c.numeroCompte) === numeroCompte);
         const nomClient = compte?.nom || compte?.libelle || `Compte ${numeroCompte}`;
 
+        // DEBUG: Afficher la structure du compte pour diagnostic
+        console.log(`[GenFactures] Compte ${numeroCompte}:`, compte);
+
         // Récupérer TVA et comptes depuis le compte ou valeurs par défaut
-        const tauxTVA = compte?.taux_tva || compte?.tauxTVA || 20;
+        const tauxTVA = compte?.taux_tva || compte?.tauxTva || compte?.tauxTVA || 20;
         const compteProduit = compte?.compte_charge || compte?.compteCharge || (typeJournal === 'VE' ? '7' : '6');
         const compteTVA = compte?.compte_tva || compte?.compteTva || compte?.compteTVA || (typeJournal === 'VE' ? '44571' : '44566');
+
+        console.log(`[GenFactures] ${numeroCompte} -> Taux: ${tauxTVA}%, Compte: ${compteProduit}, TVA: ${compteTVA}`);
 
         balances.push({
           compteClient: numeroCompte,
