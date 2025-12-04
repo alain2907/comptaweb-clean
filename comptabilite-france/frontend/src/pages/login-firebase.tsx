@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { useRouter } from 'next/router';
-import { signInWithEmailAndPassword, createUserWithEmailAndPassword } from 'firebase/auth';
+import { signInWithEmailAndPassword, createUserWithEmailAndPassword, sendPasswordResetEmail } from 'firebase/auth';
 import { auth } from '../lib/firebase';
 
 export default function LoginFirebase() {
@@ -9,8 +9,10 @@ export default function LoginFirebase() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
+  const [success, setSuccess] = useState('');
   const [loading, setLoading] = useState(false);
   const [isSignup, setIsSignup] = useState(false);
+  const [showForgotPassword, setShowForgotPassword] = useState(false);
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -48,15 +50,41 @@ export default function LoginFirebase() {
       console.error('Firebase Auth Error:', err);
 
       if (err.code === 'auth/email-already-in-use') {
-        setError('Cet email est déjà utilisé. Essayez de vous connecter.');
+        setError('⚠️ Cet email est déjà utilisé. Cliquez sur "Déjà un compte ? Se connecter" ci-dessous.');
+        setIsSignup(false); // Basculer automatiquement en mode connexion
       } else if (err.code === 'auth/wrong-password' || err.code === 'auth/user-not-found') {
-        setError('Email ou mot de passe incorrect.');
+        setError('Email ou mot de passe incorrect. Mot de passe oublié ? Cliquez ci-dessous.');
       } else if (err.code === 'auth/weak-password') {
         setError('Le mot de passe doit contenir au moins 6 caractères.');
       } else if (err.code === 'auth/invalid-email') {
         setError('Email invalide.');
       } else {
         setError(err.message || 'Erreur de connexion');
+      }
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleForgotPassword = async () => {
+    if (!email) {
+      setError('Veuillez entrer votre email pour réinitialiser votre mot de passe.');
+      return;
+    }
+
+    setLoading(true);
+    setError('');
+    setSuccess('');
+
+    try {
+      await sendPasswordResetEmail(auth, email);
+      setSuccess('✅ Email de réinitialisation envoyé ! Vérifiez votre boîte mail.');
+      setShowForgotPassword(false);
+    } catch (err: any) {
+      if (err.code === 'auth/user-not-found') {
+        setError('Aucun compte trouvé avec cet email.');
+      } else {
+        setError('Erreur lors de l\'envoi de l\'email : ' + err.message);
       }
     } finally {
       setLoading(false);
@@ -77,6 +105,12 @@ export default function LoginFirebase() {
           {error && (
             <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg">
               {error}
+            </div>
+          )}
+
+          {success && (
+            <div className="bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded-lg">
+              {success}
             </div>
           )}
 
@@ -123,14 +157,66 @@ export default function LoginFirebase() {
           </button>
         </form>
 
-        <div className="mt-6 text-center">
+        <div className="mt-6 text-center space-y-3">
           <button
-            onClick={() => setIsSignup(!isSignup)}
-            className="text-sm text-green-600 hover:text-green-700 font-medium"
+            type="button"
+            onClick={() => {
+              setIsSignup(!isSignup);
+              setError('');
+              setSuccess('');
+            }}
+            className="text-sm text-green-600 hover:text-green-700 font-medium block w-full"
           >
             {isSignup ? 'Déjà un compte ? Se connecter' : 'Pas de compte ? Créer un compte'}
           </button>
+
+          {!isSignup && (
+            <button
+              type="button"
+              onClick={() => {
+                setShowForgotPassword(true);
+                setError('');
+              }}
+              className="text-sm text-gray-600 hover:text-gray-800 block w-full"
+            >
+              Mot de passe oublié ?
+            </button>
+          )}
         </div>
+
+        {/* Modal Mot de passe oublié */}
+        {showForgotPassword && (
+          <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+            <div className="bg-white rounded-lg p-6 max-w-md w-full">
+              <h3 className="text-xl font-bold mb-4">Réinitialiser le mot de passe</h3>
+              <p className="text-gray-600 mb-4">
+                Entrez votre email et nous vous enverrons un lien pour réinitialiser votre mot de passe.
+              </p>
+              <input
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="votre@email.com"
+                className="w-full px-4 py-3 border border-gray-300 rounded-lg mb-4"
+              />
+              <div className="flex gap-3">
+                <button
+                  onClick={handleForgotPassword}
+                  disabled={loading}
+                  className="flex-1 bg-green-600 hover:bg-green-700 text-white py-2 px-4 rounded-lg disabled:opacity-50"
+                >
+                  {loading ? 'Envoi...' : 'Envoyer'}
+                </button>
+                <button
+                  onClick={() => setShowForgotPassword(false)}
+                  className="flex-1 bg-gray-200 hover:bg-gray-300 text-gray-800 py-2 px-4 rounded-lg"
+                >
+                  Annuler
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
 
         <div className="mt-8 pt-6 border-t border-gray-200 text-center">
           <a href="/login" className="text-sm text-gray-600 hover:text-gray-800">
