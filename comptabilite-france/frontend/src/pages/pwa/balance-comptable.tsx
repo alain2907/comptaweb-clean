@@ -349,16 +349,15 @@ export default function BalanceComptablePWA() {
 
       let lignesEcriture: any[];
 
-      // Filtrer par pieceRef + date + journal pour avoir EXACTEMENT cette écriture
+      // Filtrer par pieceRef + journal (SANS date pour les relevés mensuels)
       const ecritureJournal = ecriture.journal || '';
 
       lignesEcriture = toutesEcritures.filter((e: any) => {
         const ref = e.pieceRef || e.piece_ref;
         const eJournal = e.journal || '';
-        const eDate = e.date;
 
-        // Même pieceRef, même date, même journal
-        return ref === pieceRef && eDate === ecriture.date && eJournal === ecritureJournal;
+        // Même pieceRef, même journal (pas de filtre sur date)
+        return ref === pieceRef && eJournal === ecritureJournal;
       });
 
       // Trier par ordre d'insertion (id)

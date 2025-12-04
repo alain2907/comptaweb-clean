@@ -11,11 +11,12 @@ const data = JSON.parse(fs.readFileSync(inputFile, 'utf8'));
 
 console.log('Écritures (lignes v5):', data.data.ecritures.length);
 
-// Grouper par pieceRef + date + journal
+// Grouper par pieceRef + journal (SANS date pour les relevés mensuels)
 const grouped = new Map();
 
 for (const ligne of data.data.ecritures) {
-  const key = `${ligne.pieceRef || 'NO_PIECE'}_${ligne.date}_${ligne.journal}`;
+  // Pour les relevés mensuels, on groupe par pieceRef + journal seulement
+  const key = `${ligne.pieceRef || 'NO_PIECE'}_${ligne.journal}`;
   if (!grouped.has(key)) {
     grouped.set(key, []);
   }
@@ -40,18 +41,22 @@ for (const [key, lignes] of grouped.entries()) {
   const premiere = lignes[0];
   const journal = premiere.journal;
 
+  // Prendre la dernière date comme date de l'écriture (date de solde)
+  const dates = lignes.map(l => l.date).sort();
+  const dateEcriture = dates[dates.length - 1];
+
   // Si déjà équilibré → OK
   if (diff <= 0.01) {
     ecrituresV6.push({
       id: nextId++,
       exerciceId: premiere.exerciceId,
-      date: premiere.date,
+      date: dateEcriture,
       journal: premiere.journal,
       pieceRef: premiere.pieceRef,
-      libelle: premiere.libelle,
+      libelle: premiere.pieceRef || premiere.libelle,
       lignes: lignes.map(l => ({
         compteNumero: l.compteNumero,
-        libelle: l.libelle || premiere.libelle,
+        libelle: l.libelle,
         debit: l.debit || undefined,
         credit: l.credit || undefined,
       })),
