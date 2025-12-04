@@ -168,6 +168,7 @@ export default function GrandLivreComptablePWA() {
 
         compte.lignes.push({
           date: e.date,
+          journal: e.journal || '',
           pieceRef: e.pieceRef || e.numero_piece || '',
           libelle: e.libelle || '',
           debit,
