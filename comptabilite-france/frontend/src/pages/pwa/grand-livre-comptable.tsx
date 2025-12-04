@@ -495,12 +495,13 @@ export default function GrandLivreComptablePWA() {
                         <table className="w-full">
                           <thead>
                             <tr className="bg-gray-100 border-t border-gray-300">
-                              <th className="px-4 py-2 text-left text-xs font-semibold text-gray-700">Date</th>
-                              <th className="px-4 py-2 text-left text-xs font-semibold text-gray-700">N° Pièce</th>
-                              <th className="px-4 py-2 text-left text-xs font-semibold text-gray-700">Libellé</th>
-                              <th className="px-4 py-2 text-right text-xs font-semibold text-gray-700">Débit</th>
-                              <th className="px-4 py-2 text-right text-xs font-semibold text-gray-700">Crédit</th>
-                              <th className="px-4 py-2 text-right text-xs font-semibold text-gray-700">Solde</th>
+                              <th className="px-3 py-2 text-left text-xs font-semibold text-gray-700">Journal</th>
+                              <th className="px-3 py-2 text-left text-xs font-semibold text-gray-700">Date</th>
+                              <th className="px-3 py-2 text-left text-xs font-semibold text-gray-700">N° Pièce</th>
+                              <th className="px-3 py-2 text-left text-xs font-semibold text-gray-700">Libellé</th>
+                              <th className="px-3 py-2 text-right text-xs font-semibold text-gray-700">Débit</th>
+                              <th className="px-3 py-2 text-right text-xs font-semibold text-gray-700">Crédit</th>
+                              <th className="px-3 py-2 text-right text-xs font-semibold text-gray-700">Solde</th>
                             </tr>
                           </thead>
                           <tbody className="divide-y divide-gray-200">
@@ -511,19 +512,22 @@ export default function GrandLivreComptablePWA() {
                                 onClick={() => chargerDetailEcriture(ligne)}
                                 title="Cliquer pour voir le détail de l'écriture complète"
                               >
-                                <td className="px-4 py-2 text-sm">
+                                <td className="px-3 py-2 text-sm font-semibold text-blue-700">
+                                  {ligne.journal || '-'}
+                                </td>
+                                <td className="px-3 py-2 text-sm">
                                   {formatDate(ligne.date)}
                                 </td>
-                                <td className="px-4 py-2 text-sm font-mono text-gray-600">
+                                <td className="px-3 py-2 text-sm font-mono text-gray-600">
                                   {ligne.pieceRef}
                                 </td>
-                                <td className="px-4 py-2 text-sm">
+                                <td className="px-3 py-2 text-sm">
                                   {ligne.libelle}
                                 </td>
-                                <td className="px-4 py-2 text-sm text-right font-mono">
+                                <td className="px-3 py-2 text-sm text-right font-mono">
                                   {ligne.debit > 0 ? formatMontant(ligne.debit) + ' €' : '-'}
                                 </td>
-                                <td className="px-4 py-2 text-sm text-right font-mono">
+                                <td className="px-3 py-2 text-sm text-right font-mono">
                                   {ligne.credit > 0 ? formatMontant(ligne.credit) + ' €' : '-'}
                                 </td>
                                 <td className={`px-4 py-2 text-sm text-right font-mono font-semibold ${
