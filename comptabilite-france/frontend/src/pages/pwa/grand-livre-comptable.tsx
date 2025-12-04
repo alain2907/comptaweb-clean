@@ -235,19 +235,17 @@ export default function GrandLivreComptablePWA() {
 
       let lignesEcriture: any[];
 
-      if (pieceRef) {
-        // Trouver toutes les écritures avec la même pieceRef
-        lignesEcriture = toutesEcritures.filter((e: any) => {
-          const ref = e.pieceRef || e.piece_ref;
-          return ref === pieceRef;
-        });
-      } else {
-        // Fallback: même date et même journal
-        lignesEcriture = toutesEcritures.filter((e: any) => {
-          const jId = e.journalId || e.journal_id;
-          return e.date === ecriturePrincipale.date && jId === journalId;
-        });
-      }
+      // Filtrer par pieceRef + date + journal pour avoir EXACTEMENT cette écriture
+      const principalJournal = ecriturePrincipale.journal || '';
+
+      lignesEcriture = toutesEcritures.filter((e: any) => {
+        const ref = e.pieceRef || e.piece_ref;
+        const eJournal = e.journal || '';
+        const eDate = e.date;
+
+        // Même pieceRef, même date, même journal
+        return ref === pieceRef && eDate === ecriturePrincipale.date && eJournal === principalJournal;
+      });
 
       // Trier par ordre d'insertion (id)
       lignesEcriture.sort((a: any, b: any) => (a.id || 0) - (b.id || 0));

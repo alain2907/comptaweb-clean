@@ -1,0 +1,1065 @@
+{
+  "version": 6,
+  "exportedAt": "2025-12-04T15:39:07.330Z",
+  "db_version": 6,
+  "original_backup": {
+    "version": 1,
+    "exportedAt": "2025-12-04T11:42:27.181Z"
+  },
+  "transformation": {
+    "date": "2025-12-04T15:39:07.330Z",
+    "lignes_v5": 161,
+    "ecritures_v6": 25,
+    "rejected": 60
+  },
+  "data": {
+    "entreprises": [
+      {
+        "raison_sociale": "America Conseil",
+        "siret": "",
+        "forme_juridique": "",
+        "code_naf": "",
+        "adresse": "",
+        "code_postal": "",
+        "ville": "",
+        "telephone": "",
+        "email": "",
+        "numero_tva_intra": "",
+        "regime_fiscal": "Réel Normal",
+        "notes": "",
+        "actif": true,
+        "createdAt": "2025-12-02T12:07:10.256Z",
+        "updatedAt": "2025-12-02T12:07:10.256Z",
+        "id": 1
+      },
+      {
+        "raison_sociale": "B",
+        "siret": "",
+        "forme_juridique": "",
+        "code_naf": "",
+        "adresse": "",
+        "code_postal": "",
+        "ville": "",
+        "telephone": "",
+        "email": "",
+        "numero_tva_intra": "",
+        "regime_fiscal": "Réel Normal",
+        "notes": "",
+        "actif": true,
+        "createdAt": "2025-12-02T12:07:10.258Z",
+        "updatedAt": "2025-12-02T12:07:10.258Z",
+        "id": 2
+      }
+    ],
+    "exercices": [
+      {
+        "id": 1,
+        "entrepriseId": 1,
+        "annee": 2025,
+        "dateDebut": "2025-01-01",
+        "dateFin": "2025-12-31",
+        "cloture": false,
+        "createdAt": "2025-12-02T12:07:10.258Z",
+        "updatedAt": "2025-12-02T12:07:10.258Z"
+      }
+    ],
+    "ecritures": [
+      {
+        "id": 1,
+        "exerciceId": 1,
+        "date": "2025-06-01",
+        "journal": "HA",
+        "pieceRef": "Compte 401QON",
+        "libelle": "Facture Fournisseur 6/2025 Compte 401QON",
+        "lignes": [
+          {
+            "compteNumero": "627",
+            "libelle": "Facture Fournisseur 6/2025 Compte 401QON",
+            "debit": 11
+          },
+          {
+            "compteNumero": "4456651",
+            "libelle": "Facture Fournisseur 6/2025 Compte 401QON",
+            "debit": 2.1999999999999993
+          },
+          {
+            "compteNumero": "401QON",
+            "libelle": "Facture Fournisseur 6/2025 Compte 401QON",
+            "credit": 13.2
+          }
+        ],
+        "createdAt": "2025-12-02T12:07:10.271Z",
+        "updatedAt": "2025-12-04T15:39:07.323Z"
+      },
+      {
+        "id": 2,
+        "exerciceId": 1,
+        "date": "2025-06-01",
+        "journal": "HA",
+        "pieceRef": "Compte 401SY",
+        "libelle": "Facture Fournisseur 6/2025 Compte 401SY",
+        "lignes": [
+          {
+            "compteNumero": "626",
+            "libelle": "Facture Fournisseur 6/2025 Compte 401SY",
+            "debit": 4.658333333333333
+          },
+          {
+            "compteNumero": "4456651",
+            "libelle": "Facture Fournisseur 6/2025 Compte 401SY",
+            "debit": 0.9316666666666666
+          },
+          {
+            "compteNumero": "401SY",
+            "libelle": "Facture Fournisseur 6/2025 Compte 401SY",
+            "credit": 5.59
+          }
+        ],
+        "createdAt": "2025-12-02T12:07:10.272Z",
+        "updatedAt": "2025-12-04T15:39:07.329Z"
+      },
+      {
+        "id": 3,
+        "exerciceId": 1,
+        "date": "2025-06-01",
+        "journal": "HA",
+        "pieceRef": "Compte 401FRE",
+        "libelle": "Facture Fournisseur 6/2025 Compte 401FRE",
+        "lignes": [
+          {
+            "compteNumero": "626",
+            "libelle": "Facture Fournisseur 6/2025 Compte 401FRE",
+            "debit": 8.325000000000001
+          },
+          {
+            "compteNumero": "4456651",
+            "libelle": "Facture Fournisseur 6/2025 Compte 401FRE",
+            "debit": 1.6649999999999991
+          },
+          {
+            "compteNumero": "401FRE",
+            "libelle": "Facture Fournisseur 6/2025 Compte 401FRE",
+            "credit": 9.99
+          }
+        ],
+        "createdAt": "2025-12-02T12:07:10.273Z",
+        "updatedAt": "2025-12-04T15:39:07.329Z"
+      },
+      {
+        "id": 4,
+        "exerciceId": 1,
+        "date": "2025-01-01",
+        "journal": "AN",
+        "pieceRef": "Report",
+        "libelle": "Report exercice précédent",
+        "lignes": [
+          {
+            "compteNumero": "101",
+            "libelle": "Report exercice précédent",
+            "credit": 8000
+          },
+          {
+            "compteNumero": "1061",
+            "libelle": "Report exercice précédent",
+            "credit": 800
+          },
+          {
+            "compteNumero": "1068",
+            "libelle": "Report exercice précédent",
+            "credit": 128495.5
+          },
+          {
+            "compteNumero": "120000",
+            "libelle": "Report exercice précédent",
+            "credit": 976.82
+          },
+          {
+            "compteNumero": "201",
+            "libelle": "Report exercice précédent",
+            "debit": 180
+          },
+          {
+            "compteNumero": "2801",
+            "libelle": "Report exercice précédent",
+            "credit": 180
+          },
+          {
+            "compteNumero": "401",
+            "libelle": "Report exercice précédent",
+            "credit": 25636.26
+          },
+          {
+            "compteNumero": "411",
+            "libelle": "Report exercice précédent",
+            "debit": 38600
+          },
+          {
+            "compteNumero": "4373",
+            "libelle": "Report exercice précédent",
+            "credit": 196
+          },
+          {
+            "compteNumero": "4456651",
+            "libelle": "Report exercice précédent",
+            "debit": 0.02
+          },
+          {
+            "compteNumero": "4456652",
+            "libelle": "Report exercice précédent",
+            "debit": 4272.71
+          },
+          {
+            "compteNumero": "44567",
+            "libelle": "Report exercice précédent",
+            "debit": 2723
+          },
+          {
+            "compteNumero": "4457161",
+            "libelle": "Report exercice précédent",
+            "credit": 0.33
+          },
+          {
+            "compteNumero": "44587",
+            "libelle": "Report exercice précédent",
+            "credit": 6433.33
+          },
+          {
+            "compteNumero": "44588",
+            "libelle": "Report exercice précédent",
+            "credit": 458.17
+          },
+          {
+            "compteNumero": "447",
+            "libelle": "Report exercice précédent",
+            "debit": 389
+          },
+          {
+            "compteNumero": "455",
+            "libelle": "Report exercice précédent",
+            "credit": 1237.69
+          },
+          {
+            "compteNumero": "467CY",
+            "libelle": "Report exercice précédent",
+            "debit": 7758.92
+          },
+          {
+            "compteNumero": "467RE",
+            "libelle": "Report exercice précédent",
+            "debit": 111890.3
+          },
+          {
+            "compteNumero": "467RI",
+            "libelle": "Report exercice précédent",
+            "debit": 2356.17
+          },
+          {
+            "compteNumero": "5121",
+            "libelle": "Report exercice précédent",
+            "debit": 4243.98
+          }
+        ],
+        "createdAt": "2025-12-02T12:07:10.274Z",
+        "updatedAt": "2025-12-04T15:39:07.329Z"
+      },
+      {
+        "id": 5,
+        "exerciceId": 1,
+        "date": "2025-01-31",
+        "journal": "HA",
+        "pieceRef": "FREE",
+        "libelle": "FREE",
+        "lignes": [
+          {
+            "compteNumero": "401FRE",
+            "libelle": "FREE",
+            "credit": 9.99
+          },
+          {
+            "compteNumero": "4456651",
+            "libelle": "FREE",
+            "debit": 1.66
+          },
+          {
+            "compteNumero": "626000",
+            "libelle": "FREE",
+            "debit": 8.33
+          }
+        ],
+        "createdAt": "2025-12-02T12:07:10.281Z",
+        "updatedAt": "2025-12-04T15:39:07.329Z"
+      },
+      {
+        "id": 6,
+        "exerciceId": 1,
+        "date": "2025-01-31",
+        "journal": "HA",
+        "pieceRef": "Qonto",
+        "libelle": "Qonto",
+        "lignes": [
+          {
+            "compteNumero": "401QON",
+            "libelle": "Qonto",
+            "credit": 13.2
+          },
+          {
+            "compteNumero": "4456651",
+            "libelle": "Qonto",
+            "debit": 2.2
+          },
+          {
+            "compteNumero": "627000",
+            "libelle": "Qonto",
+            "debit": 11
+          }
+        ],
+        "createdAt": "2025-12-02T12:07:10.281Z",
+        "updatedAt": "2025-12-04T15:39:07.329Z"
+      },
+      {
+        "id": 7,
+        "exerciceId": 1,
+        "date": "2025-01-31",
+        "journal": "HA",
+        "pieceRef": "SYMAMOBILE",
+        "libelle": "SYMAMOBILE",
+        "lignes": [
+          {
+            "compteNumero": "401SY",
+            "libelle": "SYMAMOBILE",
+            "credit": 5.59
+          },
+          {
+            "compteNumero": "4456651",
+            "libelle": "SYMAMOBILE",
+            "debit": 0.93
+          },
+          {
+            "compteNumero": "626000",
+            "libelle": "SYMAMOBILE",
+            "debit": 4.66
+          }
+        ],
+        "createdAt": "2025-12-02T12:07:10.282Z",
+        "updatedAt": "2025-12-04T15:39:07.329Z"
+      },
+      {
+        "id": 8,
+        "exerciceId": 1,
+        "date": "2025-01-31",
+        "journal": "OD",
+        "pieceRef": "TVA JANVIER",
+        "libelle": "TVA JANVIER",
+        "lignes": [
+          {
+            "compteNumero": "4456651",
+            "libelle": "TVA JANVIER",
+            "credit": 5
+          },
+          {
+            "compteNumero": "44567",
+            "libelle": "TVA JANVIER",
+            "credit": 2718
+          },
+          {
+            "compteNumero": "44567",
+            "libelle": "TVA JANVIER",
+            "debit": 2723
+          }
+        ],
+        "createdAt": "2025-12-02T12:07:10.288Z",
+        "updatedAt": "2025-12-04T15:39:07.329Z"
+      },
+      {
+        "id": 9,
+        "exerciceId": 1,
+        "date": "2025-02-28",
+        "journal": "OD",
+        "pieceRef": "TVA FEVRIER",
+        "libelle": "TVA FEVRIER",
+        "lignes": [
+          {
+            "compteNumero": "4456651",
+            "libelle": "TVA FEVRIER",
+            "credit": 8
+          },
+          {
+            "compteNumero": "44567",
+            "libelle": "TVA FEVRIER",
+            "credit": 2723
+          },
+          {
+            "compteNumero": "44567",
+            "libelle": "TVA FEVRIER",
+            "debit": 2731
+          },
+          {
+            "compteNumero": "44567",
+            "libelle": "TVA FEVRIER",
+            "credit": 5
+          },
+          {
+            "compteNumero": "44588",
+            "libelle": "TVA FEVRIER",
+            "debit": 5
+          }
+        ],
+        "createdAt": "2025-12-02T12:07:10.293Z",
+        "updatedAt": "2025-12-04T15:39:07.330Z"
+      },
+      {
+        "id": 10,
+        "exerciceId": 1,
+        "date": "2025-04-30",
+        "journal": "HA",
+        "pieceRef": "FREE",
+        "libelle": "FREE",
+        "lignes": [
+          {
+            "compteNumero": "401FRE",
+            "libelle": "FREE",
+            "credit": 9.99
+          },
+          {
+            "compteNumero": "4456651",
+            "libelle": "FREE",
+            "debit": 1.66
+          },
+          {
+            "compteNumero": "626000",
+            "libelle": "FREE",
+            "debit": 8.33
+          }
+        ],
+        "createdAt": "2025-12-02T12:07:10.295Z",
+        "updatedAt": "2025-12-04T15:39:07.330Z"
+      },
+      {
+        "id": 11,
+        "exerciceId": 1,
+        "date": "2025-04-30",
+        "journal": "HA",
+        "pieceRef": "Qonto",
+        "libelle": "Qonto",
+        "lignes": [
+          {
+            "compteNumero": "401QON",
+            "libelle": "Qonto",
+            "credit": 13.2
+          },
+          {
+            "compteNumero": "4456651",
+            "libelle": "Qonto",
+            "debit": 2.2
+          },
+          {
+            "compteNumero": "627000",
+            "libelle": "Qonto",
+            "debit": 11
+          }
+        ],
+        "createdAt": "2025-12-02T12:07:10.295Z",
+        "updatedAt": "2025-12-04T15:39:07.330Z"
+      },
+      {
+        "id": 12,
+        "exerciceId": 1,
+        "date": "2025-04-30",
+        "journal": "HA",
+        "pieceRef": "SYMAMOBILE",
+        "libelle": "SYMAMOBILE",
+        "lignes": [
+          {
+            "compteNumero": "401SY",
+            "libelle": "SYMAMOBILE",
+            "credit": 5.59
+          },
+          {
+            "compteNumero": "4456651",
+            "libelle": "SYMAMOBILE",
+            "debit": 0.93
+          },
+          {
+            "compteNumero": "626000",
+            "libelle": "SYMAMOBILE",
+            "debit": 4.66
+          }
+        ],
+        "createdAt": "2025-12-02T12:07:10.296Z",
+        "updatedAt": "2025-12-04T15:39:07.330Z"
+      },
+      {
+        "id": 13,
+        "exerciceId": 1,
+        "date": "2025-03-31",
+        "journal": "OD",
+        "pieceRef": "TVA MARS",
+        "libelle": "TVA MARS",
+        "lignes": [
+          {
+            "compteNumero": "4456651",
+            "libelle": "TVA MARS",
+            "credit": 1
+          },
+          {
+            "compteNumero": "44567",
+            "libelle": "TVA MARS",
+            "credit": 2731
+          },
+          {
+            "compteNumero": "44567",
+            "libelle": "TVA MARS",
+            "debit": 2732
+          }
+        ],
+        "createdAt": "2025-12-02T12:07:10.297Z",
+        "updatedAt": "2025-12-04T15:39:07.330Z"
+      },
+      {
+        "id": 14,
+        "exerciceId": 1,
+        "date": "2025-07-01",
+        "journal": "HA",
+        "pieceRef": "QONTO",
+        "libelle": "Facture Fournisseur 7/2025 QONTO",
+        "lignes": [
+          {
+            "compteNumero": "627",
+            "libelle": "Facture Fournisseur 7/2025 QONTO",
+            "debit": 11
+          },
+          {
+            "compteNumero": "4456651",
+            "libelle": "Facture Fournisseur 7/2025 QONTO",
+            "debit": 2.1999999999999993
+          },
+          {
+            "compteNumero": "401QON",
+            "libelle": "Facture Fournisseur 7/2025 QONTO",
+            "credit": 13.2
+          }
+        ],
+        "createdAt": "2025-12-02T19:43:19.028Z",
+        "updatedAt": "2025-12-04T15:39:07.330Z"
+      },
+      {
+        "id": 15,
+        "exerciceId": 1,
+        "date": "2025-07-01",
+        "journal": "HA",
+        "pieceRef": "SYMA",
+        "libelle": "Facture Fournisseur 7/2025 SYMA",
+        "lignes": [
+          {
+            "compteNumero": "626",
+            "libelle": "Facture Fournisseur 7/2025 SYMA",
+            "debit": 4.658333333333333
+          },
+          {
+            "compteNumero": "4456651",
+            "libelle": "Facture Fournisseur 7/2025 SYMA",
+            "debit": 0.9316666666666666
+          },
+          {
+            "compteNumero": "401SY",
+            "libelle": "Facture Fournisseur 7/2025 SYMA",
+            "credit": 5.59
+          }
+        ],
+        "createdAt": "2025-12-02T19:43:19.033Z",
+        "updatedAt": "2025-12-04T15:39:07.330Z"
+      },
+      {
+        "id": 16,
+        "exerciceId": 1,
+        "date": "2025-07-01",
+        "journal": "HA",
+        "pieceRef": "FRE",
+        "libelle": "Facture Fournisseur 7/2025 FRE",
+        "lignes": [
+          {
+            "compteNumero": "626",
+            "libelle": "Facture Fournisseur 7/2025 FRE",
+            "debit": 8.325000000000001
+          },
+          {
+            "compteNumero": "4456651",
+            "libelle": "Facture Fournisseur 7/2025 FRE",
+            "debit": 1.6649999999999991
+          },
+          {
+            "compteNumero": "401FRE",
+            "libelle": "Facture Fournisseur 7/2025 FRE",
+            "credit": 9.99
+          }
+        ],
+        "createdAt": "2025-12-02T19:43:19.035Z",
+        "updatedAt": "2025-12-04T15:39:07.330Z"
+      },
+      {
+        "id": 17,
+        "exerciceId": 1,
+        "date": "2025-08-01",
+        "journal": "HA",
+        "pieceRef": "QONTO",
+        "libelle": "Facture Fournisseur 8/2025 QONTO",
+        "lignes": [
+          {
+            "compteNumero": "627",
+            "libelle": "Facture Fournisseur 8/2025 QONTO",
+            "debit": 11
+          },
+          {
+            "compteNumero": "4456651",
+            "libelle": "Facture Fournisseur 8/2025 QONTO",
+            "debit": 2.1999999999999993
+          },
+          {
+            "compteNumero": "401QON",
+            "libelle": "Facture Fournisseur 8/2025 QONTO",
+            "credit": 13.2
+          }
+        ],
+        "createdAt": "2025-12-02T19:43:31.808Z",
+        "updatedAt": "2025-12-04T15:39:07.330Z"
+      },
+      {
+        "id": 18,
+        "exerciceId": 1,
+        "date": "2025-08-01",
+        "journal": "HA",
+        "pieceRef": "SYMA",
+        "libelle": "Facture Fournisseur 8/2025 SYMA",
+        "lignes": [
+          {
+            "compteNumero": "626",
+            "libelle": "Facture Fournisseur 8/2025 SYMA",
+            "debit": 4.658333333333333
+          },
+          {
+            "compteNumero": "4456651",
+            "libelle": "Facture Fournisseur 8/2025 SYMA",
+            "debit": 0.9316666666666666
+          },
+          {
+            "compteNumero": "401SY",
+            "libelle": "Facture Fournisseur 8/2025 SYMA",
+            "credit": 5.59
+          }
+        ],
+        "createdAt": "2025-12-02T19:43:31.811Z",
+        "updatedAt": "2025-12-04T15:39:07.330Z"
+      },
+      {
+        "id": 19,
+        "exerciceId": 1,
+        "date": "2025-08-01",
+        "journal": "HA",
+        "pieceRef": "FRE",
+        "libelle": "Facture Fournisseur 8/2025 FRE",
+        "lignes": [
+          {
+            "compteNumero": "626",
+            "libelle": "Facture Fournisseur 8/2025 FRE",
+            "debit": 8.325000000000001
+          },
+          {
+            "compteNumero": "4456651",
+            "libelle": "Facture Fournisseur 8/2025 FRE",
+            "debit": 1.6649999999999991
+          },
+          {
+            "compteNumero": "401FRE",
+            "libelle": "Facture Fournisseur 8/2025 FRE",
+            "credit": 9.99
+          }
+        ],
+        "createdAt": "2025-12-02T19:43:31.813Z",
+        "updatedAt": "2025-12-04T15:39:07.330Z"
+      },
+      {
+        "id": 20,
+        "exerciceId": 1,
+        "date": "2025-09-01",
+        "journal": "HA",
+        "pieceRef": "QONTO",
+        "libelle": "Facture Fournisseur 9/2025 QONTO",
+        "lignes": [
+          {
+            "compteNumero": "627",
+            "libelle": "Facture Fournisseur 9/2025 QONTO",
+            "debit": 11
+          },
+          {
+            "compteNumero": "4456651",
+            "libelle": "Facture Fournisseur 9/2025 QONTO",
+            "debit": 2.1999999999999993
+          },
+          {
+            "compteNumero": "401QON",
+            "libelle": "Facture Fournisseur 9/2025 QONTO",
+            "credit": 13.2
+          }
+        ],
+        "createdAt": "2025-12-02T19:43:41.242Z",
+        "updatedAt": "2025-12-04T15:39:07.330Z"
+      },
+      {
+        "id": 21,
+        "exerciceId": 1,
+        "date": "2025-09-01",
+        "journal": "HA",
+        "pieceRef": "SYMA",
+        "libelle": "Facture Fournisseur 9/2025 SYMA",
+        "lignes": [
+          {
+            "compteNumero": "626",
+            "libelle": "Facture Fournisseur 9/2025 SYMA",
+            "debit": 4.658333333333333
+          },
+          {
+            "compteNumero": "4456651",
+            "libelle": "Facture Fournisseur 9/2025 SYMA",
+            "debit": 0.9316666666666666
+          },
+          {
+            "compteNumero": "401SY",
+            "libelle": "Facture Fournisseur 9/2025 SYMA",
+            "credit": 5.59
+          }
+        ],
+        "createdAt": "2025-12-02T19:43:41.246Z",
+        "updatedAt": "2025-12-04T15:39:07.330Z"
+      },
+      {
+        "id": 22,
+        "exerciceId": 1,
+        "date": "2025-09-01",
+        "journal": "HA",
+        "pieceRef": "FRE",
+        "libelle": "Facture Fournisseur 9/2025 FRE",
+        "lignes": [
+          {
+            "compteNumero": "626",
+            "libelle": "Facture Fournisseur 9/2025 FRE",
+            "debit": 8.325000000000001
+          },
+          {
+            "compteNumero": "4456651",
+            "libelle": "Facture Fournisseur 9/2025 FRE",
+            "debit": 1.6649999999999991
+          },
+          {
+            "compteNumero": "401FRE",
+            "libelle": "Facture Fournisseur 9/2025 FRE",
+            "credit": 9.99
+          }
+        ],
+        "createdAt": "2025-12-02T19:43:41.248Z",
+        "updatedAt": "2025-12-04T15:39:07.330Z"
+      },
+      {
+        "id": 23,
+        "exerciceId": 1,
+        "date": "2025-10-01",
+        "journal": "HA",
+        "pieceRef": "QONTO",
+        "libelle": "Facture Fournisseur 10/2025 QONTO",
+        "lignes": [
+          {
+            "compteNumero": "627",
+            "libelle": "Facture Fournisseur 10/2025 QONTO",
+            "debit": 11
+          },
+          {
+            "compteNumero": "4456651",
+            "libelle": "Facture Fournisseur 10/2025 QONTO",
+            "debit": 2.1999999999999993
+          },
+          {
+            "compteNumero": "401QON",
+            "libelle": "Facture Fournisseur 10/2025 QONTO",
+            "credit": 13.2
+          }
+        ],
+        "createdAt": "2025-12-02T19:43:50.858Z",
+        "updatedAt": "2025-12-04T15:39:07.330Z"
+      },
+      {
+        "id": 24,
+        "exerciceId": 1,
+        "date": "2025-10-01",
+        "journal": "HA",
+        "pieceRef": "SYMA",
+        "libelle": "Facture Fournisseur 10/2025 SYMA",
+        "lignes": [
+          {
+            "compteNumero": "626",
+            "libelle": "Facture Fournisseur 10/2025 SYMA",
+            "debit": 4.658333333333333
+          },
+          {
+            "compteNumero": "4456651",
+            "libelle": "Facture Fournisseur 10/2025 SYMA",
+            "debit": 0.9316666666666666
+          },
+          {
+            "compteNumero": "401SY",
+            "libelle": "Facture Fournisseur 10/2025 SYMA",
+            "credit": 5.59
+          }
+        ],
+        "createdAt": "2025-12-02T19:43:50.861Z",
+        "updatedAt": "2025-12-04T15:39:07.330Z"
+      },
+      {
+        "id": 25,
+        "exerciceId": 1,
+        "date": "2025-10-01",
+        "journal": "HA",
+        "pieceRef": "FRE",
+        "libelle": "Facture Fournisseur 10/2025 FRE",
+        "lignes": [
+          {
+            "compteNumero": "626",
+            "libelle": "Facture Fournisseur 10/2025 FRE",
+            "debit": 8.325000000000001
+          },
+          {
+            "compteNumero": "4456651",
+            "libelle": "Facture Fournisseur 10/2025 FRE",
+            "debit": 1.6649999999999991
+          },
+          {
+            "compteNumero": "401FRE",
+            "libelle": "Facture Fournisseur 10/2025 FRE",
+            "credit": 9.99
+          }
+        ],
+        "createdAt": "2025-12-02T19:43:50.863Z",
+        "updatedAt": "2025-12-04T15:39:07.330Z"
+      }
+    ],
+    "journaux": [],
+    "comptes": [
+      {
+        "numero": "101",
+        "nom": "Capital",
+        "type": "autre",
+        "createdAt": "2025-12-02T12:07:10.258Z",
+        "updatedAt": "2025-12-02T12:07:10.258Z"
+      },
+      {
+        "numero": "1061",
+        "nom": "Réserve légale",
+        "type": "autre",
+        "createdAt": "2025-12-02T12:07:10.258Z",
+        "updatedAt": "2025-12-02T12:07:10.258Z"
+      },
+      {
+        "numero": "1068",
+        "nom": "Autres réserves",
+        "type": "autre",
+        "createdAt": "2025-12-02T12:07:10.258Z",
+        "updatedAt": "2025-12-02T12:07:10.258Z"
+      },
+      {
+        "numero": "120000",
+        "nom": "Résultat de l'exercice (bénéfice)",
+        "type": "autre",
+        "createdAt": "2025-12-02T12:07:10.258Z",
+        "updatedAt": "2025-12-02T12:07:10.258Z"
+      },
+      {
+        "numero": "201",
+        "nom": "Frais d?établissement",
+        "type": "autre",
+        "createdAt": "2025-12-02T12:07:10.258Z",
+        "updatedAt": "2025-12-02T12:07:10.258Z"
+      },
+      {
+        "numero": "2801",
+        "nom": "Frais d'établissement",
+        "type": "autre",
+        "createdAt": "2025-12-02T12:07:10.258Z",
+        "updatedAt": "2025-12-02T12:07:10.258Z"
+      },
+      {
+        "numero": "401",
+        "nom": "Fournisseurs",
+        "type": "autre",
+        "createdAt": "2025-12-02T12:07:10.259Z",
+        "updatedAt": "2025-12-02T12:07:10.259Z"
+      },
+      {
+        "numero": "401FRE",
+        "nom": "FRE",
+        "type": "produit",
+        "createdAt": "2025-12-02T12:07:10.259Z",
+        "updatedAt": "2025-12-02T12:07:10.259Z",
+        "tauxTva": 20,
+        "compteCharge": "626",
+        "compteTva": "4456651"
+      },
+      {
+        "numero": "401QON",
+        "nom": "QONTO",
+        "type": "produit",
+        "createdAt": "2025-12-02T12:07:10.259Z",
+        "updatedAt": "2025-12-02T12:07:10.259Z",
+        "tauxTva": 20,
+        "compteCharge": "627",
+        "compteTva": "4456651"
+      },
+      {
+        "numero": "401SY",
+        "nom": "SYMA",
+        "type": "produit",
+        "createdAt": "2025-12-02T12:07:10.259Z",
+        "updatedAt": "2025-12-02T12:07:10.259Z",
+        "tauxTva": 20,
+        "compteCharge": "626",
+        "compteTva": "4456651"
+      },
+      {
+        "numero": "411",
+        "nom": "Clients",
+        "type": "autre",
+        "createdAt": "2025-12-02T12:07:10.260Z",
+        "updatedAt": "2025-12-02T12:07:10.260Z"
+      },
+      {
+        "numero": "411CHECK",
+        "nom": "Nouveau compte",
+        "type": "autre",
+        "createdAt": "2025-12-02T12:07:10.260Z",
+        "updatedAt": "2025-12-02T12:07:10.260Z"
+      },
+      {
+        "numero": "4373",
+        "nom": "Caisses de retraites",
+        "type": "autre",
+        "createdAt": "2025-12-02T12:07:10.260Z",
+        "updatedAt": "2025-12-02T12:07:10.260Z"
+      },
+      {
+        "numero": "4456651",
+        "nom": "Compte 4456651",
+        "type": "tiers",
+        "createdAt": "2025-12-02T12:07:10.260Z",
+        "updatedAt": "2025-12-02T12:07:10.260Z"
+      },
+      {
+        "numero": "4456652",
+        "nom": "A NOUVEAU TVA DEDUCTIBLE",
+        "type": "autre",
+        "createdAt": "2025-12-02T12:07:10.260Z",
+        "updatedAt": "2025-12-02T12:07:10.260Z"
+      },
+      {
+        "numero": "44567",
+        "nom": "Crédit de TVA é reporter",
+        "type": "autre",
+        "createdAt": "2025-12-02T12:07:10.261Z",
+        "updatedAt": "2025-12-02T12:07:10.261Z"
+      },
+      {
+        "numero": "4457161",
+        "nom": "TVA COLLECTEE 20%",
+        "type": "autre",
+        "createdAt": "2025-12-02T12:07:10.262Z",
+        "updatedAt": "2025-12-02T12:07:10.262Z"
+      },
+      {
+        "numero": "44587",
+        "nom": "Taxes sur le chiffre d'affaires sur factures é établir",
+        "type": "autre",
+        "createdAt": "2025-12-02T12:07:10.262Z",
+        "updatedAt": "2025-12-02T12:07:10.262Z"
+      },
+      {
+        "numero": "44588",
+        "nom": "TVA A REGULARISER",
+        "type": "autre",
+        "createdAt": "2025-12-02T12:07:10.262Z",
+        "updatedAt": "2025-12-02T12:07:10.262Z"
+      },
+      {
+        "numero": "447",
+        "nom": "Autres impéts, taxes et versements assimilés",
+        "type": "autre",
+        "createdAt": "2025-12-02T12:07:10.262Z",
+        "updatedAt": "2025-12-02T12:07:10.262Z"
+      },
+      {
+        "numero": "455",
+        "nom": "Associés  Comptes courants",
+        "type": "autre",
+        "createdAt": "2025-12-02T12:07:10.262Z",
+        "updatedAt": "2025-12-02T12:07:10.262Z"
+      },
+      {
+        "numero": "467CY",
+        "nom": "CYRIAL IMMOBILIER",
+        "type": "autre",
+        "createdAt": "2025-12-02T12:07:10.262Z",
+        "updatedAt": "2025-12-02T12:07:10.262Z"
+      },
+      {
+        "numero": "467RE",
+        "nom": "REALTY IN",
+        "type": "autre",
+        "createdAt": "2025-12-02T12:07:10.263Z",
+        "updatedAt": "2025-12-02T12:07:10.263Z"
+      },
+      {
+        "numero": "467RI",
+        "nom": "RISOLETTO",
+        "type": "produit",
+        "createdAt": "2025-12-02T12:07:10.263Z",
+        "updatedAt": "2025-12-02T12:07:10.263Z",
+        "tauxTva": null,
+        "compteCharge": null,
+        "compteTva": null
+      },
+      {
+        "numero": "5121",
+        "nom": "BANQUE QONTO",
+        "type": "produit",
+        "createdAt": "2025-12-02T12:07:10.263Z",
+        "updatedAt": "2025-12-02T12:07:10.263Z",
+        "tauxTva": null,
+        "compteCharge": null,
+        "compteTva": null
+      },
+      {
+        "numero": "626",
+        "nom": "Compte 626",
+        "type": "charge",
+        "createdAt": "2025-12-02T12:07:10.264Z",
+        "updatedAt": "2025-12-02T12:07:10.264Z"
+      },
+      {
+        "numero": "626000",
+        "nom": "Frais postes telecom internet",
+        "type": "charge",
+        "createdAt": "2025-12-02T12:07:10.264Z",
+        "updatedAt": "2025-12-02T12:07:10.264Z"
+      },
+      {
+        "numero": "627",
+        "nom": "Compte 627",
+        "type": "charge",
+        "createdAt": "2025-12-02T12:07:10.264Z",
+        "updatedAt": "2025-12-02T12:07:10.264Z"
+      },
+      {
+        "numero": "627000",
+        "nom": "Frais bancaires",
+        "type": "charge",
+        "createdAt": "2025-12-02T12:07:10.264Z",
+        "updatedAt": "2025-12-02T12:07:10.264Z"
+      }
+    ]
+  }
+}

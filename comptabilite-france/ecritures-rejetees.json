@@ -1,0 +1,1274 @@
+[
+  {
+    "key": "Relevé 06/2025_2025-06-01_BQ",
+    "lignes": [
+      {
+        "exerciceId": 1,
+        "date": "2025-06-01",
+        "journal": "BQ",
+        "pieceRef": "Relevé 06/2025",
+        "libelle": "Qonto",
+        "compteNumero": "401QON",
+        "debit": 13.2,
+        "createdAt": "2025-12-02T12:07:10.265Z",
+        "updatedAt": "2025-12-02T12:07:10.265Z",
+        "id": 1
+      }
+    ],
+    "totalDebit": 13.2,
+    "totalCredit": 0,
+    "diff": 13.2
+  },
+  {
+    "key": "Relevé 06/2025_2025-06-05_BQ",
+    "lignes": [
+      {
+        "exerciceId": 1,
+        "date": "2025-06-05",
+        "journal": "BQ",
+        "pieceRef": "Relevé 06/2025",
+        "libelle": "Risoletto",
+        "compteNumero": "467RI",
+        "debit": 50,
+        "createdAt": "2025-12-02T12:07:10.265Z",
+        "updatedAt": "2025-12-02T12:07:10.265Z",
+        "id": 2
+      },
+      {
+        "exerciceId": 1,
+        "date": "2025-06-05",
+        "journal": "BQ",
+        "pieceRef": "Relevé 06/2025",
+        "libelle": "Risoletto",
+        "compteNumero": "467RI",
+        "debit": 20,
+        "createdAt": "2025-12-02T12:07:10.266Z",
+        "updatedAt": "2025-12-02T12:07:10.266Z",
+        "id": 3
+      }
+    ],
+    "totalDebit": 70,
+    "totalCredit": 0,
+    "diff": 70
+  },
+  {
+    "key": "Relevé 06/2025_2025-06-09_BQ",
+    "lignes": [
+      {
+        "exerciceId": 1,
+        "date": "2025-06-09",
+        "journal": "BQ",
+        "pieceRef": "Relevé 06/2025",
+        "libelle": "SYMAMOBILE",
+        "compteNumero": "401SY",
+        "debit": 5.59,
+        "createdAt": "2025-12-02T12:07:10.266Z",
+        "updatedAt": "2025-12-02T12:07:10.266Z",
+        "id": 4
+      }
+    ],
+    "totalDebit": 5.59,
+    "totalCredit": 0,
+    "diff": 5.59
+  },
+  {
+    "key": "Relevé 06/2025_2025-06-25_BQ",
+    "lignes": [
+      {
+        "exerciceId": 1,
+        "date": "2025-06-25",
+        "journal": "BQ",
+        "pieceRef": "Relevé 06/2025",
+        "libelle": "FREE MOBILE",
+        "compteNumero": "401FRE",
+        "debit": 9.99,
+        "createdAt": "2025-12-02T12:07:10.266Z",
+        "updatedAt": "2025-12-02T12:07:10.266Z",
+        "id": 5
+      },
+      {
+        "exerciceId": 1,
+        "date": "2025-06-25",
+        "journal": "BQ",
+        "pieceRef": "Relevé 06/2025",
+        "libelle": "Solde 2025-06",
+        "compteNumero": "5121",
+        "credit": 98.78,
+        "createdAt": "2025-12-02T12:07:10.266Z",
+        "updatedAt": "2025-12-02T12:07:10.266Z",
+        "id": 6
+      }
+    ],
+    "totalDebit": 9.99,
+    "totalCredit": 98.78,
+    "diff": 88.79
+  },
+  {
+    "key": "Relevé 07/2025_2025-07-01_BQ",
+    "lignes": [
+      {
+        "exerciceId": 1,
+        "date": "2025-07-01",
+        "journal": "BQ",
+        "pieceRef": "Relevé 07/2025",
+        "libelle": "Qonto",
+        "compteNumero": "401QON",
+        "debit": 13.2,
+        "createdAt": "2025-12-02T12:07:10.266Z",
+        "updatedAt": "2025-12-02T12:07:10.266Z",
+        "id": 7
+      }
+    ],
+    "totalDebit": 13.2,
+    "totalCredit": 0,
+    "diff": 13.2
+  },
+  {
+    "key": "Relevé 07/2025_2025-07-08_BQ",
+    "lignes": [
+      {
+        "exerciceId": 1,
+        "date": "2025-07-08",
+        "journal": "BQ",
+        "pieceRef": "Relevé 07/2025",
+        "libelle": "SYMAMOBILE",
+        "compteNumero": "401SY",
+        "debit": 5.59,
+        "createdAt": "2025-12-02T12:07:10.267Z",
+        "updatedAt": "2025-12-02T12:07:10.267Z",
+        "id": 8
+      }
+    ],
+    "totalDebit": 5.59,
+    "totalCredit": 0,
+    "diff": 5.59
+  },
+  {
+    "key": "Relevé 07/2025_2025-07-25_BQ",
+    "lignes": [
+      {
+        "exerciceId": 1,
+        "date": "2025-07-25",
+        "journal": "BQ",
+        "pieceRef": "Relevé 07/2025",
+        "libelle": "FREE MOBILE",
+        "compteNumero": "401FRE",
+        "debit": 9.99,
+        "createdAt": "2025-12-02T12:07:10.267Z",
+        "updatedAt": "2025-12-02T12:07:10.267Z",
+        "id": 9
+      },
+      {
+        "exerciceId": 1,
+        "date": "2025-07-25",
+        "journal": "BQ",
+        "pieceRef": "Relevé 07/2025",
+        "libelle": "Solde 2025-07",
+        "compteNumero": "5121",
+        "credit": 28.78,
+        "createdAt": "2025-12-02T12:07:10.267Z",
+        "updatedAt": "2025-12-02T12:07:10.267Z",
+        "id": 10
+      }
+    ],
+    "totalDebit": 9.99,
+    "totalCredit": 28.78,
+    "diff": 18.79
+  },
+  {
+    "key": "Relevé 08/2025_2025-08-01_BQ",
+    "lignes": [
+      {
+        "exerciceId": 1,
+        "date": "2025-08-01",
+        "journal": "BQ",
+        "pieceRef": "Relevé 08/2025",
+        "libelle": "Qonto",
+        "compteNumero": "401QON",
+        "debit": 13.2,
+        "createdAt": "2025-12-02T12:07:10.267Z",
+        "updatedAt": "2025-12-02T12:07:10.267Z",
+        "id": 11
+      }
+    ],
+    "totalDebit": 13.2,
+    "totalCredit": 0,
+    "diff": 13.2
+  },
+  {
+    "key": "Relevé 08/2025_2025-08-07_BQ",
+    "lignes": [
+      {
+        "exerciceId": 1,
+        "date": "2025-08-07",
+        "journal": "BQ",
+        "pieceRef": "Relevé 08/2025",
+        "libelle": "SYMAMOBILE",
+        "compteNumero": "401SY",
+        "debit": 5.59,
+        "createdAt": "2025-12-02T12:07:10.268Z",
+        "updatedAt": "2025-12-02T12:07:10.268Z",
+        "id": 12
+      }
+    ],
+    "totalDebit": 5.59,
+    "totalCredit": 0,
+    "diff": 5.59
+  },
+  {
+    "key": "Relevé 08/2025_2025-08-27_BQ",
+    "lignes": [
+      {
+        "exerciceId": 1,
+        "date": "2025-08-27",
+        "journal": "BQ",
+        "pieceRef": "Relevé 08/2025",
+        "libelle": "FREE MOBILE",
+        "compteNumero": "401FRE",
+        "debit": 9.99,
+        "createdAt": "2025-12-02T12:07:10.268Z",
+        "updatedAt": "2025-12-02T12:07:10.268Z",
+        "id": 13
+      },
+      {
+        "exerciceId": 1,
+        "date": "2025-08-27",
+        "journal": "BQ",
+        "pieceRef": "Relevé 08/2025",
+        "libelle": "Solde 2025-08",
+        "compteNumero": "5121",
+        "credit": 28.78,
+        "createdAt": "2025-12-02T12:07:10.268Z",
+        "updatedAt": "2025-12-02T12:07:10.268Z",
+        "id": 14
+      }
+    ],
+    "totalDebit": 9.99,
+    "totalCredit": 28.78,
+    "diff": 18.79
+  },
+  {
+    "key": "Relevé 09/2025_2025-09-01_BQ",
+    "lignes": [
+      {
+        "exerciceId": 1,
+        "date": "2025-09-01",
+        "journal": "BQ",
+        "pieceRef": "Relevé 09/2025",
+        "libelle": "Qonto",
+        "compteNumero": "401QON",
+        "debit": 13.2,
+        "createdAt": "2025-12-02T12:07:10.269Z",
+        "updatedAt": "2025-12-02T12:07:10.269Z",
+        "id": 15
+      }
+    ],
+    "totalDebit": 13.2,
+    "totalCredit": 0,
+    "diff": 13.2
+  },
+  {
+    "key": "Relevé 09/2025_2025-09-09_BQ",
+    "lignes": [
+      {
+        "exerciceId": 1,
+        "date": "2025-09-09",
+        "journal": "BQ",
+        "pieceRef": "Relevé 09/2025",
+        "libelle": "SYMAMOBILE",
+        "compteNumero": "401SY",
+        "debit": 5.59,
+        "createdAt": "2025-12-02T12:07:10.270Z",
+        "updatedAt": "2025-12-02T12:07:10.270Z",
+        "id": 16
+      }
+    ],
+    "totalDebit": 5.59,
+    "totalCredit": 0,
+    "diff": 5.59
+  },
+  {
+    "key": "Relevé 09/2025_2025-09-25_BQ",
+    "lignes": [
+      {
+        "exerciceId": 1,
+        "date": "2025-09-25",
+        "journal": "BQ",
+        "pieceRef": "Relevé 09/2025",
+        "libelle": "FREE MOBILE",
+        "compteNumero": "401FRE",
+        "debit": 9.99,
+        "createdAt": "2025-12-02T12:07:10.270Z",
+        "updatedAt": "2025-12-02T12:07:10.270Z",
+        "id": 17
+      },
+      {
+        "exerciceId": 1,
+        "date": "2025-09-25",
+        "journal": "BQ",
+        "pieceRef": "Relevé 09/2025",
+        "libelle": "Solde 2025-09",
+        "compteNumero": "5121",
+        "credit": 28.78,
+        "createdAt": "2025-12-02T12:07:10.270Z",
+        "updatedAt": "2025-12-02T12:07:10.270Z",
+        "id": 18
+      }
+    ],
+    "totalDebit": 9.99,
+    "totalCredit": 28.78,
+    "diff": 18.79
+  },
+  {
+    "key": "Relevé 10/2025_2025-10-01_BQ",
+    "lignes": [
+      {
+        "exerciceId": 1,
+        "date": "2025-10-01",
+        "journal": "BQ",
+        "pieceRef": "Relevé 10/2025",
+        "libelle": "Qonto",
+        "compteNumero": "401QON",
+        "debit": 13.2,
+        "createdAt": "2025-12-02T12:07:10.270Z",
+        "updatedAt": "2025-12-02T12:07:10.270Z",
+        "id": 19
+      }
+    ],
+    "totalDebit": 13.2,
+    "totalCredit": 0,
+    "diff": 13.2
+  },
+  {
+    "key": "Relevé 10/2025_2025-10-07_BQ",
+    "lignes": [
+      {
+        "exerciceId": 1,
+        "date": "2025-10-07",
+        "journal": "BQ",
+        "pieceRef": "Relevé 10/2025",
+        "libelle": "SYMAMOBILE",
+        "compteNumero": "401SY",
+        "debit": 5.59,
+        "createdAt": "2025-12-02T12:07:10.270Z",
+        "updatedAt": "2025-12-02T12:07:10.270Z",
+        "id": 20
+      }
+    ],
+    "totalDebit": 5.59,
+    "totalCredit": 0,
+    "diff": 5.59
+  },
+  {
+    "key": "Relevé 10/2025_2025-10-27_BQ",
+    "lignes": [
+      {
+        "exerciceId": 1,
+        "date": "2025-10-27",
+        "journal": "BQ",
+        "pieceRef": "Relevé 10/2025",
+        "libelle": "FREE MOBILE",
+        "compteNumero": "401FRE",
+        "debit": 9.99,
+        "createdAt": "2025-12-02T12:07:10.270Z",
+        "updatedAt": "2025-12-02T12:07:10.270Z",
+        "id": 21
+      },
+      {
+        "exerciceId": 1,
+        "date": "2025-10-27",
+        "journal": "BQ",
+        "pieceRef": "Relevé 10/2025",
+        "libelle": "Solde 2025-10",
+        "compteNumero": "5121",
+        "credit": 28.78,
+        "createdAt": "2025-12-02T12:07:10.271Z",
+        "updatedAt": "2025-12-02T12:07:10.271Z",
+        "id": 22
+      }
+    ],
+    "totalDebit": 9.99,
+    "totalCredit": 28.78,
+    "diff": 18.79
+  },
+  {
+    "key": "Qonto_2025-01-01_BQ",
+    "lignes": [
+      {
+        "exerciceId": 1,
+        "date": "2025-01-01",
+        "journal": "BQ",
+        "pieceRef": "Qonto",
+        "libelle": "Qonto",
+        "compteNumero": "401QON",
+        "debit": 13.2,
+        "createdAt": "2025-12-02T12:07:10.280Z",
+        "updatedAt": "2025-12-02T12:07:10.280Z",
+        "id": 53
+      }
+    ],
+    "totalDebit": 13.2,
+    "totalCredit": 0,
+    "diff": 13.2
+  },
+  {
+    "key": "CHECK & SHAKE_2025-01-06_BQ",
+    "lignes": [
+      {
+        "exerciceId": 1,
+        "date": "2025-01-06",
+        "journal": "BQ",
+        "pieceRef": "CHECK & SHAKE",
+        "libelle": "CHECK & SHAKE",
+        "compteNumero": "411CHECK",
+        "credit": 25000,
+        "createdAt": "2025-12-02T12:07:10.280Z",
+        "updatedAt": "2025-12-02T12:07:10.280Z",
+        "id": 54
+      }
+    ],
+    "totalDebit": 0,
+    "totalCredit": 25000,
+    "diff": 25000
+  },
+  {
+    "key": "SYMAMOBILE_2025-01-07_BQ",
+    "lignes": [
+      {
+        "exerciceId": 1,
+        "date": "2025-01-07",
+        "journal": "BQ",
+        "pieceRef": "SYMAMOBILE",
+        "libelle": "SYMAMOBILE",
+        "compteNumero": "401SY",
+        "debit": 5.59,
+        "createdAt": "2025-12-02T12:07:10.280Z",
+        "updatedAt": "2025-12-02T12:07:10.280Z",
+        "id": 55
+      }
+    ],
+    "totalDebit": 5.59,
+    "totalCredit": 0,
+    "diff": 5.59
+  },
+  {
+    "key": "FREE MOBILE_2025-01-27_BQ",
+    "lignes": [
+      {
+        "exerciceId": 1,
+        "date": "2025-01-27",
+        "journal": "BQ",
+        "pieceRef": "FREE MOBILE",
+        "libelle": "FREE MOBILE",
+        "compteNumero": "401FRE",
+        "debit": 9.99,
+        "createdAt": "2025-12-02T12:07:10.280Z",
+        "updatedAt": "2025-12-02T12:07:10.280Z",
+        "id": 56
+      }
+    ],
+    "totalDebit": 9.99,
+    "totalCredit": 0,
+    "diff": 9.99
+  },
+  {
+    "key": "banque janvier_2025-01-31_BQ",
+    "lignes": [
+      {
+        "exerciceId": 1,
+        "date": "2025-01-31",
+        "journal": "BQ",
+        "pieceRef": "banque janvier",
+        "libelle": "banque janvier",
+        "compteNumero": "5121",
+        "debit": 24971.22,
+        "createdAt": "2025-12-02T12:07:10.281Z",
+        "updatedAt": "2025-12-02T12:07:10.281Z",
+        "id": 57
+      }
+    ],
+    "totalDebit": 24971.22,
+    "totalCredit": 0,
+    "diff": 24971.22
+  },
+  {
+    "key": "RISOLETTO_2025-02-25_OD",
+    "lignes": [
+      {
+        "exerciceId": 1,
+        "date": "2025-02-25",
+        "journal": "OD",
+        "pieceRef": "RISOLETTO",
+        "libelle": "RISOLETTO",
+        "compteNumero": "467RI",
+        "credit": 40,
+        "createdAt": "2025-12-02T12:07:10.284Z",
+        "updatedAt": "2025-12-02T12:07:10.284Z",
+        "id": 67
+      }
+    ],
+    "totalDebit": 0,
+    "totalCredit": 40,
+    "diff": 40
+  },
+  {
+    "key": "RISOLETTO_2025-02-18_OD",
+    "lignes": [
+      {
+        "exerciceId": 1,
+        "date": "2025-02-18",
+        "journal": "OD",
+        "pieceRef": "RISOLETTO",
+        "libelle": "RISOLETTO",
+        "compteNumero": "467RI",
+        "credit": 40,
+        "createdAt": "2025-12-02T12:07:10.285Z",
+        "updatedAt": "2025-12-02T12:07:10.285Z",
+        "id": 68
+      }
+    ],
+    "totalDebit": 0,
+    "totalCredit": 40,
+    "diff": 40
+  },
+  {
+    "key": "RISOLETTO_2025-02-11_OD",
+    "lignes": [
+      {
+        "exerciceId": 1,
+        "date": "2025-02-11",
+        "journal": "OD",
+        "pieceRef": "RISOLETTO",
+        "libelle": "RISOLETTO",
+        "compteNumero": "467RI",
+        "credit": 40,
+        "createdAt": "2025-12-02T12:07:10.285Z",
+        "updatedAt": "2025-12-02T12:07:10.285Z",
+        "id": 69
+      }
+    ],
+    "totalDebit": 0,
+    "totalCredit": 40,
+    "diff": 40
+  },
+  {
+    "key": "SYMAMOBILE_2025-02-10_OD",
+    "lignes": [
+      {
+        "exerciceId": 1,
+        "date": "2025-02-10",
+        "journal": "OD",
+        "pieceRef": "SYMAMOBILE",
+        "libelle": "SYMAMOBILE",
+        "compteNumero": "401SY",
+        "debit": 5.59,
+        "createdAt": "2025-12-02T12:07:10.285Z",
+        "updatedAt": "2025-12-02T12:07:10.285Z",
+        "id": 70
+      }
+    ],
+    "totalDebit": 5.59,
+    "totalCredit": 0,
+    "diff": 5.59
+  },
+  {
+    "key": "Qonto_2025-02-01_OD",
+    "lignes": [
+      {
+        "exerciceId": 1,
+        "date": "2025-02-01",
+        "journal": "OD",
+        "pieceRef": "Qonto",
+        "libelle": "Qonto",
+        "compteNumero": "401QON",
+        "debit": 13.2,
+        "createdAt": "2025-12-02T12:07:10.285Z",
+        "updatedAt": "2025-12-02T12:07:10.285Z",
+        "id": 71
+      }
+    ],
+    "totalDebit": 13.2,
+    "totalCredit": 0,
+    "diff": 13.2
+  },
+  {
+    "key": "banque fevrier_2025-02-28_OD",
+    "lignes": [
+      {
+        "exerciceId": 1,
+        "date": "2025-02-28",
+        "journal": "OD",
+        "pieceRef": "banque fevrier",
+        "libelle": "banque fevrier",
+        "compteNumero": "5121",
+        "debit": 101.21,
+        "createdAt": "2025-12-02T12:07:10.286Z",
+        "updatedAt": "2025-12-02T12:07:10.286Z",
+        "id": 72
+      }
+    ],
+    "totalDebit": 101.21,
+    "totalCredit": 0,
+    "diff": 101.21
+  },
+  {
+    "key": "Qonto_2025-02-25_HA",
+    "lignes": [
+      {
+        "exerciceId": 1,
+        "date": "2025-02-25",
+        "journal": "HA",
+        "pieceRef": "Qonto",
+        "libelle": "Qonto",
+        "compteNumero": "401QON",
+        "credit": 13.2,
+        "createdAt": "2025-12-02T12:07:10.286Z",
+        "updatedAt": "2025-12-02T12:07:10.286Z",
+        "id": 73
+      }
+    ],
+    "totalDebit": 0,
+    "totalCredit": 13.2,
+    "diff": 13.2
+  },
+  {
+    "key": "Qonto_2025-02-18_HA",
+    "lignes": [
+      {
+        "exerciceId": 1,
+        "date": "2025-02-18",
+        "journal": "HA",
+        "pieceRef": "Qonto",
+        "libelle": "Qonto",
+        "compteNumero": "4456651",
+        "debit": 2.2,
+        "createdAt": "2025-12-02T12:07:10.286Z",
+        "updatedAt": "2025-12-02T12:07:10.286Z",
+        "id": 74
+      }
+    ],
+    "totalDebit": 2.2,
+    "totalCredit": 0,
+    "diff": 2.2
+  },
+  {
+    "key": "Qonto_2025-02-11_HA",
+    "lignes": [
+      {
+        "exerciceId": 1,
+        "date": "2025-02-11",
+        "journal": "HA",
+        "pieceRef": "Qonto",
+        "libelle": "Qonto",
+        "compteNumero": "627000",
+        "debit": 11,
+        "createdAt": "2025-12-02T12:07:10.287Z",
+        "updatedAt": "2025-12-02T12:07:10.287Z",
+        "id": 75
+      }
+    ],
+    "totalDebit": 11,
+    "totalCredit": 0,
+    "diff": 11
+  },
+  {
+    "key": "SYMAMOBILE_2025-02-10_HA",
+    "lignes": [
+      {
+        "exerciceId": 1,
+        "date": "2025-02-10",
+        "journal": "HA",
+        "pieceRef": "SYMAMOBILE",
+        "libelle": "SYMAMOBILE",
+        "compteNumero": "401SY",
+        "credit": 5.59,
+        "createdAt": "2025-12-02T12:07:10.287Z",
+        "updatedAt": "2025-12-02T12:07:10.287Z",
+        "id": 76
+      }
+    ],
+    "totalDebit": 0,
+    "totalCredit": 5.59,
+    "diff": 5.59
+  },
+  {
+    "key": "SYMAMOBILE_2025-02-01_HA",
+    "lignes": [
+      {
+        "exerciceId": 1,
+        "date": "2025-02-01",
+        "journal": "HA",
+        "pieceRef": "SYMAMOBILE",
+        "libelle": "SYMAMOBILE",
+        "compteNumero": "4456651",
+        "debit": 0.93,
+        "createdAt": "2025-12-02T12:07:10.287Z",
+        "updatedAt": "2025-12-02T12:07:10.287Z",
+        "id": 77
+      }
+    ],
+    "totalDebit": 0.93,
+    "totalCredit": 0,
+    "diff": 0.93
+  },
+  {
+    "key": "SYMAMOBILE_2025-02-28_HA",
+    "lignes": [
+      {
+        "exerciceId": 1,
+        "date": "2025-02-28",
+        "journal": "HA",
+        "pieceRef": "SYMAMOBILE",
+        "libelle": "SYMAMOBILE",
+        "compteNumero": "626000",
+        "debit": 4.66,
+        "createdAt": "2025-12-02T12:07:10.287Z",
+        "updatedAt": "2025-12-02T12:07:10.287Z",
+        "id": 78
+      }
+    ],
+    "totalDebit": 4.66,
+    "totalCredit": 0,
+    "diff": 4.66
+  },
+  {
+    "key": "Qonto_2025-03-01_BQ",
+    "lignes": [
+      {
+        "exerciceId": 1,
+        "date": "2025-03-01",
+        "journal": "BQ",
+        "pieceRef": "Qonto",
+        "libelle": "Qonto",
+        "compteNumero": "401QON",
+        "debit": 13.2,
+        "createdAt": "2025-12-02T12:07:10.288Z",
+        "updatedAt": "2025-12-02T12:07:10.288Z",
+        "id": 82
+      }
+    ],
+    "totalDebit": 13.2,
+    "totalCredit": 0,
+    "diff": 13.2
+  },
+  {
+    "key": "FREE MOBILE_2025-03-26_BQ",
+    "lignes": [
+      {
+        "exerciceId": 1,
+        "date": "2025-03-26",
+        "journal": "BQ",
+        "pieceRef": "FREE MOBILE",
+        "libelle": "FREE MOBILE",
+        "compteNumero": "401FRE",
+        "debit": 9.99,
+        "createdAt": "2025-12-02T12:07:10.288Z",
+        "updatedAt": "2025-12-02T12:07:10.288Z",
+        "id": 83
+      }
+    ],
+    "totalDebit": 9.99,
+    "totalCredit": 0,
+    "diff": 9.99
+  },
+  {
+    "key": "FREE MOBILE_2025-03-12_BQ",
+    "lignes": [
+      {
+        "exerciceId": 1,
+        "date": "2025-03-12",
+        "journal": "BQ",
+        "pieceRef": "FREE MOBILE",
+        "libelle": "FREE MOBILE",
+        "compteNumero": "401FRE",
+        "debit": 9.99,
+        "createdAt": "2025-12-02T12:07:10.289Z",
+        "updatedAt": "2025-12-02T12:07:10.289Z",
+        "id": 84
+      }
+    ],
+    "totalDebit": 9.99,
+    "totalCredit": 0,
+    "diff": 9.99
+  },
+  {
+    "key": "SYMAMOBILE_2025-03-10_BQ",
+    "lignes": [
+      {
+        "exerciceId": 1,
+        "date": "2025-03-10",
+        "journal": "BQ",
+        "pieceRef": "SYMAMOBILE",
+        "libelle": "SYMAMOBILE",
+        "compteNumero": "401SY",
+        "debit": 5.59,
+        "createdAt": "2025-12-02T12:07:10.289Z",
+        "updatedAt": "2025-12-02T12:07:10.289Z",
+        "id": 85
+      }
+    ],
+    "totalDebit": 5.59,
+    "totalCredit": 0,
+    "diff": 5.59
+  },
+  {
+    "key": "RISOLETTO_2025-03-18_BQ",
+    "lignes": [
+      {
+        "exerciceId": 1,
+        "date": "2025-03-18",
+        "journal": "BQ",
+        "pieceRef": "RISOLETTO",
+        "libelle": "RISOLETTO",
+        "compteNumero": "467RI",
+        "credit": 40,
+        "createdAt": "2025-12-02T12:07:10.289Z",
+        "updatedAt": "2025-12-02T12:07:10.289Z",
+        "id": 86
+      }
+    ],
+    "totalDebit": 0,
+    "totalCredit": 40,
+    "diff": 40
+  },
+  {
+    "key": "RISOLETTO_2025-03-11_BQ",
+    "lignes": [
+      {
+        "exerciceId": 1,
+        "date": "2025-03-11",
+        "journal": "BQ",
+        "pieceRef": "RISOLETTO",
+        "libelle": "RISOLETTO",
+        "compteNumero": "467RI",
+        "credit": 40,
+        "createdAt": "2025-12-02T12:07:10.289Z",
+        "updatedAt": "2025-12-02T12:07:10.289Z",
+        "id": 87
+      }
+    ],
+    "totalDebit": 0,
+    "totalCredit": 40,
+    "diff": 40
+  },
+  {
+    "key": "RISOLETTO_2025-03-04_BQ",
+    "lignes": [
+      {
+        "exerciceId": 1,
+        "date": "2025-03-04",
+        "journal": "BQ",
+        "pieceRef": "RISOLETTO",
+        "libelle": "RISOLETTO",
+        "compteNumero": "467RI",
+        "credit": 40,
+        "createdAt": "2025-12-02T12:07:10.290Z",
+        "updatedAt": "2025-12-02T12:07:10.290Z",
+        "id": 88
+      }
+    ],
+    "totalDebit": 0,
+    "totalCredit": 40,
+    "diff": 40
+  },
+  {
+    "key": "RISOLETTO_2025-03-28_BQ",
+    "lignes": [
+      {
+        "exerciceId": 1,
+        "date": "2025-03-28",
+        "journal": "BQ",
+        "pieceRef": "RISOLETTO",
+        "libelle": "RISOLETTO",
+        "compteNumero": "467RI",
+        "credit": 50,
+        "createdAt": "2025-12-02T12:07:10.290Z",
+        "updatedAt": "2025-12-02T12:07:10.290Z",
+        "id": 89
+      }
+    ],
+    "totalDebit": 0,
+    "totalCredit": 50,
+    "diff": 50
+  },
+  {
+    "key": "RISOLETTO_2025-03-21_BQ",
+    "lignes": [
+      {
+        "exerciceId": 1,
+        "date": "2025-03-21",
+        "journal": "BQ",
+        "pieceRef": "RISOLETTO",
+        "libelle": "RISOLETTO",
+        "compteNumero": "467RI",
+        "credit": 50,
+        "createdAt": "2025-12-02T12:07:10.290Z",
+        "updatedAt": "2025-12-02T12:07:10.290Z",
+        "id": 90
+      }
+    ],
+    "totalDebit": 0,
+    "totalCredit": 50,
+    "diff": 50
+  },
+  {
+    "key": "BANQUE FRVRIER_2025-03-31_BQ",
+    "lignes": [
+      {
+        "exerciceId": 1,
+        "date": "2025-03-31",
+        "journal": "BQ",
+        "pieceRef": "BANQUE FRVRIER",
+        "libelle": "BANQUE FRVRIER",
+        "compteNumero": "5121",
+        "debit": 181.23,
+        "createdAt": "2025-12-02T12:07:10.290Z",
+        "updatedAt": "2025-12-02T12:07:10.290Z",
+        "id": 91
+      }
+    ],
+    "totalDebit": 181.23,
+    "totalCredit": 0,
+    "diff": 181.23
+  },
+  {
+    "key": "FREE_2025-03-01_HA",
+    "lignes": [
+      {
+        "exerciceId": 1,
+        "date": "2025-03-01",
+        "journal": "HA",
+        "pieceRef": "FREE",
+        "libelle": "FREE",
+        "compteNumero": "401FRE",
+        "credit": 19.98,
+        "createdAt": "2025-12-02T12:07:10.290Z",
+        "updatedAt": "2025-12-02T12:07:10.290Z",
+        "id": 92
+      }
+    ],
+    "totalDebit": 0,
+    "totalCredit": 19.98,
+    "diff": 19.98
+  },
+  {
+    "key": "FREE_2025-03-26_HA",
+    "lignes": [
+      {
+        "exerciceId": 1,
+        "date": "2025-03-26",
+        "journal": "HA",
+        "pieceRef": "FREE",
+        "libelle": "FREE",
+        "compteNumero": "4456651",
+        "debit": 3.33,
+        "createdAt": "2025-12-02T12:07:10.291Z",
+        "updatedAt": "2025-12-02T12:07:10.291Z",
+        "id": 93
+      }
+    ],
+    "totalDebit": 3.33,
+    "totalCredit": 0,
+    "diff": 3.33
+  },
+  {
+    "key": "FREE_2025-03-12_HA",
+    "lignes": [
+      {
+        "exerciceId": 1,
+        "date": "2025-03-12",
+        "journal": "HA",
+        "pieceRef": "FREE",
+        "libelle": "FREE",
+        "compteNumero": "626000",
+        "debit": 16.65,
+        "createdAt": "2025-12-02T12:07:10.291Z",
+        "updatedAt": "2025-12-02T12:07:10.291Z",
+        "id": 94
+      }
+    ],
+    "totalDebit": 16.65,
+    "totalCredit": 0,
+    "diff": 16.65
+  },
+  {
+    "key": "Qonto_2025-03-10_HA",
+    "lignes": [
+      {
+        "exerciceId": 1,
+        "date": "2025-03-10",
+        "journal": "HA",
+        "pieceRef": "Qonto",
+        "libelle": "Qonto",
+        "compteNumero": "401QON",
+        "credit": 13.2,
+        "createdAt": "2025-12-02T12:07:10.291Z",
+        "updatedAt": "2025-12-02T12:07:10.291Z",
+        "id": 95
+      }
+    ],
+    "totalDebit": 0,
+    "totalCredit": 13.2,
+    "diff": 13.2
+  },
+  {
+    "key": "Qonto_2025-03-18_HA",
+    "lignes": [
+      {
+        "exerciceId": 1,
+        "date": "2025-03-18",
+        "journal": "HA",
+        "pieceRef": "Qonto",
+        "libelle": "Qonto",
+        "compteNumero": "4456651",
+        "debit": 2.2,
+        "createdAt": "2025-12-02T12:07:10.291Z",
+        "updatedAt": "2025-12-02T12:07:10.291Z",
+        "id": 96
+      }
+    ],
+    "totalDebit": 2.2,
+    "totalCredit": 0,
+    "diff": 2.2
+  },
+  {
+    "key": "Qonto_2025-03-11_HA",
+    "lignes": [
+      {
+        "exerciceId": 1,
+        "date": "2025-03-11",
+        "journal": "HA",
+        "pieceRef": "Qonto",
+        "libelle": "Qonto",
+        "compteNumero": "627000",
+        "debit": 11,
+        "createdAt": "2025-12-02T12:07:10.292Z",
+        "updatedAt": "2025-12-02T12:07:10.292Z",
+        "id": 97
+      }
+    ],
+    "totalDebit": 11,
+    "totalCredit": 0,
+    "diff": 11
+  },
+  {
+    "key": "SYMAMOBILE_2025-03-04_HA",
+    "lignes": [
+      {
+        "exerciceId": 1,
+        "date": "2025-03-04",
+        "journal": "HA",
+        "pieceRef": "SYMAMOBILE",
+        "libelle": "SYMAMOBILE",
+        "compteNumero": "401SY",
+        "credit": 5.59,
+        "createdAt": "2025-12-02T12:07:10.292Z",
+        "updatedAt": "2025-12-02T12:07:10.292Z",
+        "id": 98
+      }
+    ],
+    "totalDebit": 0,
+    "totalCredit": 5.59,
+    "diff": 5.59
+  },
+  {
+    "key": "SYMAMOBILE_2025-03-28_HA",
+    "lignes": [
+      {
+        "exerciceId": 1,
+        "date": "2025-03-28",
+        "journal": "HA",
+        "pieceRef": "SYMAMOBILE",
+        "libelle": "SYMAMOBILE",
+        "compteNumero": "4456651",
+        "debit": 0.93,
+        "createdAt": "2025-12-02T12:07:10.292Z",
+        "updatedAt": "2025-12-02T12:07:10.292Z",
+        "id": 99
+      }
+    ],
+    "totalDebit": 0.93,
+    "totalCredit": 0,
+    "diff": 0.93
+  },
+  {
+    "key": "SYMAMOBILE_2025-03-21_HA",
+    "lignes": [
+      {
+        "exerciceId": 1,
+        "date": "2025-03-21",
+        "journal": "HA",
+        "pieceRef": "SYMAMOBILE",
+        "libelle": "SYMAMOBILE",
+        "compteNumero": "626000",
+        "debit": 4.66,
+        "createdAt": "2025-12-02T12:07:10.292Z",
+        "updatedAt": "2025-12-02T12:07:10.292Z",
+        "id": 100
+      }
+    ],
+    "totalDebit": 4.66,
+    "totalCredit": 0,
+    "diff": 4.66
+  },
+  {
+    "key": "Qonto_2025-04-01_BQ",
+    "lignes": [
+      {
+        "exerciceId": 1,
+        "date": "2025-04-01",
+        "journal": "BQ",
+        "pieceRef": "Qonto",
+        "libelle": "Qonto",
+        "compteNumero": "401QON",
+        "debit": 13.2,
+        "createdAt": "2025-12-02T12:07:10.293Z",
+        "updatedAt": "2025-12-02T12:07:10.293Z",
+        "id": 106
+      }
+    ],
+    "totalDebit": 13.2,
+    "totalCredit": 0,
+    "diff": 13.2
+  },
+  {
+    "key": "RISOLETTO_2025-04-04_BQ",
+    "lignes": [
+      {
+        "exerciceId": 1,
+        "date": "2025-04-04",
+        "journal": "BQ",
+        "pieceRef": "RISOLETTO",
+        "libelle": "RISOLETTO",
+        "compteNumero": "467RI",
+        "credit": 50,
+        "createdAt": "2025-12-02T12:07:10.294Z",
+        "updatedAt": "2025-12-02T12:07:10.294Z",
+        "id": 107
+      }
+    ],
+    "totalDebit": 0,
+    "totalCredit": 50,
+    "diff": 50
+  },
+  {
+    "key": "SYMAMOBILE_2025-04-08_BQ",
+    "lignes": [
+      {
+        "exerciceId": 1,
+        "date": "2025-04-08",
+        "journal": "BQ",
+        "pieceRef": "SYMAMOBILE",
+        "libelle": "SYMAMOBILE",
+        "compteNumero": "401SY",
+        "debit": 5.59,
+        "createdAt": "2025-12-02T12:07:10.294Z",
+        "updatedAt": "2025-12-02T12:07:10.294Z",
+        "id": 108
+      }
+    ],
+    "totalDebit": 5.59,
+    "totalCredit": 0,
+    "diff": 5.59
+  },
+  {
+    "key": "RISOLETTO_2025-04-11_BQ",
+    "lignes": [
+      {
+        "exerciceId": 1,
+        "date": "2025-04-11",
+        "journal": "BQ",
+        "pieceRef": "RISOLETTO",
+        "libelle": "RISOLETTO",
+        "compteNumero": "467RI",
+        "credit": 50,
+        "createdAt": "2025-12-02T12:07:10.294Z",
+        "updatedAt": "2025-12-02T12:07:10.294Z",
+        "id": 109
+      }
+    ],
+    "totalDebit": 0,
+    "totalCredit": 50,
+    "diff": 50
+  },
+  {
+    "key": "RISOLETTO_2025-04-18_BQ",
+    "lignes": [
+      {
+        "exerciceId": 1,
+        "date": "2025-04-18",
+        "journal": "BQ",
+        "pieceRef": "RISOLETTO",
+        "libelle": "RISOLETTO",
+        "compteNumero": "467RI",
+        "credit": 50,
+        "createdAt": "2025-12-02T12:07:10.294Z",
+        "updatedAt": "2025-12-02T12:07:10.294Z",
+        "id": 110
+      }
+    ],
+    "totalDebit": 0,
+    "totalCredit": 50,
+    "diff": 50
+  },
+  {
+    "key": "RISOLETTO_2025-04-25_BQ",
+    "lignes": [
+      {
+        "exerciceId": 1,
+        "date": "2025-04-25",
+        "journal": "BQ",
+        "pieceRef": "RISOLETTO",
+        "libelle": "RISOLETTO",
+        "compteNumero": "467RI",
+        "credit": 50,
+        "createdAt": "2025-12-02T12:07:10.294Z",
+        "updatedAt": "2025-12-02T12:07:10.294Z",
+        "id": 111
+      }
+    ],
+    "totalDebit": 0,
+    "totalCredit": 50,
+    "diff": 50
+  },
+  {
+    "key": "FREE MOBILE_2025-04-28_BQ",
+    "lignes": [
+      {
+        "exerciceId": 1,
+        "date": "2025-04-28",
+        "journal": "BQ",
+        "pieceRef": "FREE MOBILE",
+        "libelle": "FREE MOBILE",
+        "compteNumero": "401FRE",
+        "debit": 9.99,
+        "createdAt": "2025-12-02T12:07:10.294Z",
+        "updatedAt": "2025-12-02T12:07:10.294Z",
+        "id": 112
+      }
+    ],
+    "totalDebit": 9.99,
+    "totalCredit": 0,
+    "diff": 9.99
+  },
+  {
+    "key": "Banque avril_2025-04-30_BQ",
+    "lignes": [
+      {
+        "exerciceId": 1,
+        "date": "2025-04-30",
+        "journal": "BQ",
+        "pieceRef": "Banque avril",
+        "libelle": "Banque avril",
+        "compteNumero": "5121",
+        "debit": 171.22,
+        "createdAt": "2025-12-02T12:07:10.295Z",
+        "updatedAt": "2025-12-02T12:07:10.295Z",
+        "id": 113
+      }
+    ],
+    "totalDebit": 171.22,
+    "totalCredit": 0,
+    "diff": 171.22
+  }
+]
