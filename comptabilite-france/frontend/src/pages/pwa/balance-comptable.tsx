@@ -886,6 +886,7 @@ export default function BalanceComptablePWA() {
               <table className="w-full">
                 <thead className="bg-gray-100 sticky top-0">
                   <tr>
+                    <th className="text-left p-3 font-semibold text-sm">Journal</th>
                     <th className="text-left p-3 font-semibold text-sm">Date</th>
                     <th className="text-left p-3 font-semibold text-sm">N° Pièce</th>
                     <th className="text-left p-3 font-semibold text-sm">Libellé</th>
@@ -902,6 +903,9 @@ export default function BalanceComptablePWA() {
                       onClick={() => chargerDetailEcriture(ecriture)}
                       title="Cliquer pour voir le détail de l'écriture complète"
                     >
+                      <td className="p-3 text-sm font-semibold text-blue-700">
+                        {ecriture.journal || '-'}
+                      </td>
                       <td className="p-3 text-sm">
                         {new Date(ecriture.date).toLocaleDateString('fr-FR')}
                       </td>
