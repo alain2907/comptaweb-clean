@@ -11,12 +11,25 @@ const data = JSON.parse(fs.readFileSync(inputFile, 'utf8'));
 
 console.log('Écritures (lignes v5):', data.data.ecritures.length);
 
-// Grouper par pieceRef + journal (SANS date pour les relevés mensuels)
+// Grouper intelligemment : relevés mensuels sans date, autres avec date
 const grouped = new Map();
 
 for (const ligne of data.data.ecritures) {
-  // Pour les relevés mensuels, on groupe par pieceRef + journal seulement
-  const key = `${ligne.pieceRef || 'NO_PIECE'}_${ligne.journal}`;
+  const pieceRef = ligne.pieceRef || 'NO_PIECE';
+
+  // Si c'est un relevé mensuel (commence par "Relevé", "banque", etc.)
+  // → grouper SANS date
+  const isReleveMensuel = /^(Relevé|banque|BANQUE)/i.test(pieceRef);
+
+  let key;
+  if (isReleveMensuel) {
+    // Relevé mensuel : pieceRef + journal seulement
+    key = `${pieceRef}_${ligne.journal}`;
+  } else {
+    // Écriture normale : pieceRef + date + journal
+    key = `${pieceRef}_${ligne.date}_${ligne.journal}`;
+  }
+
   if (!grouped.has(key)) {
     grouped.set(key, []);
   }

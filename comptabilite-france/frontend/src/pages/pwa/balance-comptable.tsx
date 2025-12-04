@@ -349,15 +349,22 @@ export default function BalanceComptablePWA() {
 
       let lignesEcriture: any[];
 
-      // Filtrer par pieceRef + journal (SANS date pour les relevés mensuels)
+      // Filtrage intelligent : relevés mensuels SANS date, autres AVEC date
       const ecritureJournal = ecriture.journal || '';
+      const isReleveMensuel = /^(Relevé|banque|BANQUE)/i.test(pieceRef || '');
 
       lignesEcriture = toutesEcritures.filter((e: any) => {
         const ref = e.pieceRef || e.piece_ref;
         const eJournal = e.journal || '';
+        const eDate = e.date;
 
-        // Même pieceRef, même journal (pas de filtre sur date)
-        return ref === pieceRef && eJournal === ecritureJournal;
+        if (isReleveMensuel) {
+          // Relevé mensuel : même pieceRef + même journal (SANS date)
+          return ref === pieceRef && eJournal === ecritureJournal;
+        } else {
+          // Écriture normale : même pieceRef + même date + même journal
+          return ref === pieceRef && eDate === ecriture.date && eJournal === ecritureJournal;
+        }
       });
 
       // Trier par ordre d'insertion (id)
